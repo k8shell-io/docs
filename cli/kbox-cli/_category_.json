@@ -1,0 +1,10 @@
+{
+  "label": "kbox CLI",
+  "position": 3,
+  "link": {
+    "type": "doc",
+    "id": "cli/kbox-cli/index"
+  },
+  "collapsible": false,
+  "collapsed": false
+}
