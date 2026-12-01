@@ -4,17 +4,33 @@ sidebar_position: 5
 
 # Credential Helpers
 
-Identity acts as the credential helper backend for workspaces. When a tool running inside a workspace needs to authenticate against an external service — a Git host, a container registry, or the Kubernetes API — it calls the credential helper endpoint inside the workspace, which in turn calls Identity to resolve the credential. This keeps secrets off the workspace filesystem and out of environment variables.
+Identity is the credential helper backend for workspaces. When a tool inside a workspace needs to authenticate against an external service, such as a git host, a container registry, or the Kubernetes API, it calls the credential helper inside the workspace, which gets the credential from Identity. Secrets stay off the workspace filesystem and out of environment variables.
 
-Identity supports three categories of credential helper:
+There are three types of credentials:
 
-- **Git** — OAuth tokens for Git hosts such as GitHub or GitLab. Provisioned automatically after onboarding.
-- **Docker / registry** — static credentials for container registries. Configured manually via the Identity API.
-- **Kubernetes** — short-lived bound service account tokens. Always resolved dynamically via the Kubernetes TokenRequest API. Configured manually via the Identity API.
+- **Git**: tokens for git hosts. For GitHub users, a git credential is created automatically at onboarding; other git credentials are added by the user.
+- **Registry**: stored credentials for container registries, added by the user.
+- **Kubernetes**: short-lived tokens for a Kubernetes service account, always requested from the Kubernetes API when needed.
+
+Users add, update and remove their credentials in the Console or through the API. Each type has its own permissions (`user:read:credentials:<type>` and `user:write:credentials:<type>`), so a policy or a [personal access token](./tokens.md) can allow, for example, registry credentials but not git ones.
+
+## Workspace setup
+
+When a workspace starts and the API Server is deployed, `k8shelld` configures the helpers for the workspace user:
+
+- **git**: sets `credential.helper` to the k8shell helper, and sets `user.name` and `user.email`;
+- **Docker / Podman**: when the [Podman sidecar](/architecture/workspace/podman-sidecar) is enabled, creates `~/.docker/config.json` with the k8shell credential store;
+- **kubectl**: when Kubernetes credentials are enabled, creates `~/.kube/config` with an exec plugin that asks k8shell for a token.
+
+Existing `~/.docker/config.json` and `~/.kube/config` files are left unchanged.
+
+## Credential resolution
+
+A helper inside the workspace calls `k8shelld`, which calls the API Server. The API Server calls Identity's `GetUserCredential` RPC with the username, the credential type, and the target, such as a registry or git URL or a Kubernetes namespace. Identity resolves the matching credential according to its source, records when it was used, and returns the secret.
 
 ## Credential record
 
-Each credential is stored as a row in the `identity.user_credentials` table.
+Each credential is a row in the `identity.user_credentials` table. A user has at most one credential per type and target.
 
 <StandardInlineTable data={`
 columns:
@@ -23,44 +39,49 @@ columns:
   - header: Description
 rows:
   - - "\`username\`"
-    - "The user this credential belongs to."
+    - "The user the credential belongs to."
   - - "\`service_name\`"
-    - "The type of service: \`git\`, \`registry\`, or \`kubernetes\`."
+    - "The type: \`git\`, \`registry\`, or \`kubernetes\`."
   - - "\`service_scope\`"
-    - "Scopes the credential to a specific target: a Git or registry URL for \`git\`/\`registry\`; a Kubernetes namespace for \`kubernetes\`."
+    - "The target: a git or registry URL, or a Kubernetes namespace."
   - - "\`subject\`"
-    - "The principal the credential is valid for — a login name for Git and registry credentials, or a Kubernetes service account name."
+    - "The principal the credential is for: a login name for git and registry credentials, or a Kubernetes service account."
   - - "\`credential_source\`"
-    - "Controls how the secret is resolved at request time. One of \`stored\`, \`kubernetes\`, or a named IdP (e.g. \`github\`) for dynamic Git credentials."
+    - "How the secret is resolved: \`stored\`, \`kubernetes\`, or the name of an identity provider."
   - - "\`secret\`"
-    - "The stored secret (OAuth token, API key, password). \`NULL\` for dynamic credentials whose secret is resolved at runtime."
+    - "The stored secret (token, API key, or password). Empty for credentials resolved at request time."
   - - "\`is_active\`"
-    - "When \`false\` the credential is ignored during resolution."
+    - "When \`false\`, the credential is ignored."
+  - - "\`created_at\`, \`updated_at\`, \`last_used_at\`"
+    - "When the credential was added, last changed, and last used."
 `} />
 
 ### Credential sources
 
-The `credential_source` field controls how Identity resolves the secret when the credential helper is called:
+The `credential_source` field decides how Identity resolves the secret:
 
-- **`stored`** — the secret is read directly from the database. Used for registry credentials and statically configured Git tokens. Both registry and stored credentials must have a non-null `secret`.
-- **`kubernetes`** — no secret is stored. At request time Identity calls the Kubernetes TokenRequest API to issue a fresh bound service account token for the namespace and service account named in `service_scope` and `subject`. Registry credentials cannot use this source.
-- **IdP name (e.g. `github`, `gitlab`)** — no secret is stored. At request time Identity fetches a live OAuth token from the named identity provider. Used for Git credentials provisioned during onboarding. Only `git` credentials may use an IdP name as the source.
-
-## Credential resolution
-
-The credential helper backend is surfaced to workspaces via the API Server. When a Git, Docker, or Kubernetes client inside a workspace needs credentials, it calls the workspace credential helper, which calls the API Server's credential proxy endpoint. The API Server in turn calls Identity's `GetUserCredential` RPC, passing the username, service name, and service scope. Identity resolves the credential according to the `credential_source` of the matching row and returns the secret to the caller.
+- **`stored`**: the secret is read from the database. Registry credentials always use this source; git credentials added by the user do too.
+- **`kubernetes`**: nothing is stored. Identity requests a fresh service account token from the Kubernetes API. Kubernetes credentials always use this source.
+- **An identity provider** (for example `idp.k8shell.io/github`): nothing is stored. Identity gets a current git token from the provider. Only git credentials created at onboarding use this source.
 
 ## Kubernetes credentials
 
-Kubernetes credentials are always dynamic. A credential row is created manually via the Identity API with `service_name = 'kubernetes'`, `credential_source = 'kubernetes'`, `service_scope` set to the target namespace, and `subject` set to the service account name. No secret is stored.
+A Kubernetes credential names a namespace (`service_scope`) and a service account in it (`subject`). No secret is stored. When the credential is used:
 
-At request time Identity calls the Kubernetes TokenRequest API:
-
-* Identity calls `ServiceAccounts.CreateToken` for the specified namespace and service account.
-* Kubernetes returns a short-lived bound token with the configured audience (`https://kubernetes.default.svc.cluster.local`) and TTL (default one hour).
-* The token and its expiry timestamp are returned to the workspace credential helper. The token is not stored in the database.
-
+* Identity asks the Kubernetes API to create a token for the service account.
+* Kubernetes returns a short-lived bound token for the audience `https://kubernetes.default.svc.cluster.local`, valid for one hour by default (`identity.kubernetes.saToken.ttl`).
+* Identity returns the token and its expiry to the workspace. The token is not stored.
 
 :::info
-Identity does not create the Kubernetes service account or configure any RBAC for it. The service account must be created and granted the appropriate permissions by a Kubernetes administrator before the credential record is added. The service account name is then referenced in the `subject` field of the credential record, and Identity requests tokens for it at runtime.
+Identity doesn't create the service account or grant it any permissions. A Kubernetes administrator creates the service account and its RBAC first; the user then adds the credential that references it.
+
+Identity can only request tokens in namespaces where the Helm chart allows it: the workspace namespace (`provisioner.targetNamespace`) and the namespaces workspaces can be injected into (`provisioner.injectNamespaces`).
 :::
+
+## Git proxy
+
+As an alternative to handing git tokens to tools, the API Server has a git proxy at `/git/<host>/...`. A git client authenticates to it with a [personal access token](./tokens.md) with the `git:fetch` or `git:push` scope, used as the HTTP Basic password. The proxy forwards the request to the git host with the user's stored git credential, so the git token itself never reaches the client. The proxy accepts requests only from the user's own running workspaces, which reach it through the API Server's Service inside the cluster. For example, to send all GitHub traffic through the proxy:
+
+```bash
+git config --global url."http://<api-server-service>/git/github.com/".insteadOf "https://github.com/"
+```

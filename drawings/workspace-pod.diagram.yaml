@@ -1,0 +1,55 @@
+# Workspace pod structure (architecture overview)
+# All boxes 9x4. Arrows meet a box side at its middle; SSH Proxy and API Server fan in to the gRPC tab.
+title: Workspace pod structure
+nodes:
+  - id: proxy
+    label: SSH Proxy
+    category: access
+    at: [0, 6.5]
+    size: [9, 4]
+    link: /architecture/ssh-proxy/
+  - id: api
+    label: API Server
+    category: access
+    at: [0, 11.5]
+    size: [9, 4]
+    link: /architecture/api-server/
+  - id: init
+    label: Init container
+    sub: "copies k8shelld\nand kbox"
+    category: workspace
+    at: [17, 2]
+    size: [9, 4]
+  - id: main
+    label: Main container
+    sub: "k8shelld (PID 1)\nuser processes"
+    category: core
+    at: [17, 9]
+    size: [9, 4]
+    link: /architecture/workspace/
+    ports: [{side: left, label: gRPC, kind: grpc}]
+  - id: podman
+    label: Podman
+    sub: rootless sidecar
+    category: workspace
+    optional: true
+    at: [30, 9]
+    size: [9, 4]
+    link: /architecture/workspace/podman-sidecar
+  - id: volumes
+    label: Volumes
+    sub: "persistent,\nlocal or shared"
+    category: infra
+    at: [17, 17]
+    size: [9, 4]
+    link: /architecture/workspace/storage
+groups:
+  - label: Workspace pod
+    at: [15.3, 0]
+    size: [24.5, 14.3]
+edges:
+  - {from: init.bottom, to: main.top, label: prepares}
+  - {from: proxy.right, to: main.left, label: SSH channels, labelAt: start, via: [[14.5, 8.5], [14.5, 11]]}
+  - {from: api.right, to: main.left, label: "Console,\napps", labelAt: start, via: [[14.5, 13.5], [14.5, 11]]}
+  - {from: main.right, to: podman.left, label: socket}
+  - {from: main.bottom, to: volumes.top, label: mounts}

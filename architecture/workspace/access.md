@@ -5,62 +5,55 @@ title: Access
 
 # Access
 
-Workspace access encompasses both network connectivity and Kubernetes API access. Network policies control traffic between workspace pods and other endpoints, while Kubernetes access is managed through service accounts and RBAC.
+Workspace access covers how tools in the workspace authenticate to other services, and which network traffic the workspace may send and receive.
 
-## Kubernetes Access
+## Credential helpers
 
-Kubernetes API access from within a workspace is controlled through a credential helper that dynamically retrieves authentication tokens from the Kubernetes API server. The service account is not mounted directly to the workspace pod. Instead, when tools like `kubectl` or `helm` attempt to access the Kubernetes API, the credential helper obtains a token on-demand.
+Tools in the workspace authenticate through credential helpers that `k8shelld` configures at startup, so users don't manage credentials and no long-lived secrets are stored in the workspace:
 
-RBAC can be assigned to an arbitrary service account and provided in the identity to supply tokens for workspace access bound to a specific user. Once RBAC is configured, users can access the Kubernetes API from within the workspace using standard tools such as `kubectl` and `helm`.
+- **Kubernetes**: `kubectl`, `helm` and other clients get a short-lived token for a service account when they need one. The service account is not mounted into the pod; an administrator creates it and its RBAC, and the user adds a Kubernetes credential that names it.
+- **Container registries**: Docker and Podman get registry credentials on demand.
+- **Git**: git gets a token for the user's repositories. Users onboarded through GitHub get one automatically.
 
-## Credential Helpers
-
-k8shell provides credential helpers that integrate with various tools to provide seamless authentication without requiring users to manage credentials manually. 
-
-**Kubernetes credential helper** — Dynamically retrieves authentication tokens from the Kubernetes API server when tools like `kubectl` or `helm` need to authenticate. This eliminates the need to mount service account tokens directly into the workspace pod and allows for fine-grained, on-demand access control.
-
-**Docker credential helper** — Provides authentication for container registries when pulling or pushing images. The credential helper integrates with Docker and Podman to retrieve registry credentials securely without storing them in configuration files.
-
-**Git credential helper** — Supplies authentication credentials for Git operations when accessing private repositories. When a user is onboarded via a git-based identity provider (GitHub or GitLab), the credential helper automatically provides a token associated with the user account. This allows users to clone, push, and pull from Git repositories without manually configuring credentials in the workspace.
-
-Credentials are managed by the [Identity credential helper backend](../identity/credential-helpers.md).
+How credentials are stored and resolved is described in [Credential Helpers](/architecture/identity/credential-helpers).
 
 ## SSH Keys
 
-SSH keys enable secure authentication for remote connections. Workspaces support SSH agent forwarding, which allows users to leverage SSH keys from their local machine without copying private keys into the workspace environment.
+Workspaces support SSH agent forwarding, which lets users use the SSH keys on their own machine, for example for git over SSH, without copying private keys into the workspace.
 
-## Network Policy
+## Network policy
 
-Network policies control traffic between workspace pods and other network endpoints. Policies are defined in the blueprint under the `network` key and are implemented as Kubernetes NetworkPolicy resources applied to the workspace pod. The policy is applied to the workspace pod using pod selectors based on workspace identity labels (`k8shell.io/user`, `k8shell.io/blueprint`, `k8shell.io/organization`).
+Network policies control traffic between the workspace pod and other endpoints. They are defined in the blueprint under the `network` key (see [Blueprint](/architecture/provisioner/blueprint#network) for the fields) and rendered as Kubernetes NetworkPolicy resources that select the workspace's own pod by its `k8shell.io/organization` and `k8shell.io/canonical-id` labels. Standalone workspaces of different organizations also run in different namespaces. Administrators can change the class and egress rules of a running workspace; provisioning it again goes back to the blueprint's.
 
-There are following fields:
-
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 220px
-  - header: Description
-rows:
-  - - "\`networkPolicyClass\`"
-    - "Predefined policy template: \`user\`, \`workspace\`, \`organization\`, or \`system\`. When omitted, no policy is applied."
-  - - "\`allowEgressToCIDRs\`"
-    - "List of CIDR ranges permitted for egress. Each entry must be valid CIDR notation."
-  - - "\`allowEgressToPods\`"
-    - "List of label selectors for pods permitted for egress. Each entry is a map of label key-value pairs."
-`} />
-
+Injected workspaces get no network policy of their own: they use the network of the workload's pod.
 
 ### Network policy classes
 
-The `networkPolicyClass` field selects a predefined policy template that controls which workspaces can communicate with each other. When no class is specified, no network policy is applied and all traffic is permitted.
+The `networkPolicyClass` field selects a predefined policy. When omitted, the class is `workspace`. Every class except `system` allows:
 
-**`user`** — allows communication with workspaces owned by the same user, regardless of blueprint. Workspaces from different users are isolated from each other. This restricts traffic to the user's own workspace namespace.
+- traffic from and to the SSH Proxy and the API Server;
+- egress to the internet, but not to private address ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`);
+- egress to the cluster DNS, and to the Kubernetes service range `10.96.0.0/12`, so clients such as `kubectl` reach the Kubernetes API.
 
-**`workspace`** — allows communication with workspaces provisioned from the same blueprint, regardless of user. Users working in the same blueprint can reach each other's workspaces. Workspaces from different blueprints are isolated.
+Beyond that, each class allows traffic to and from other workspaces of the same organization:
 
-**`organization`** — allows communication with any workspace in the same organization. Cross-user and cross-blueprint traffic is permitted as long as both workspaces belong to the organization. Workspaces from different organizations are isolated.
-
-**`system`** — allows communication with any network endpoint. No restrictions are applied. This is equivalent to not setting a network policy class, but makes the intent explicit in the blueprint.
+<StandardInlineTable data={`
+columns:
+  - header: Class
+    width: 150px
+  - header: Allows traffic with
+rows:
+  - - "\`workspace\`"
+    - "Workspaces built from the same blueprint, and incoming traffic from the organization's \`system\` workspaces. The default."
+  - - "\`user\`"
+    - "The same user's other workspaces, and incoming traffic from the organization's \`system\` workspaces."
+  - - "\`organization\`"
+    - "All workspaces of the organization."
+  - - "\`isolated\`"
+    - "No other workspace."
+  - - "\`system\`"
+    - "Any namespace and any address, in both directions. For trusted, platform-level workspaces. On a cluster with Cilium, a \`CiliumNetworkPolicy\` also allows traffic to and from outside the cluster."
+`} />
 
 Example:
 
@@ -71,25 +64,20 @@ network:
 
 ### Egress to CIDRs
 
-The `allowEgressToCIDRs` field specifies CIDR ranges that the workspace is permitted to reach. This is a convenience shorthand for adding egress rules without writing a full NetworkPolicy spec. Each entry must be a valid CIDR notation (e.g., `10.0.0.0/8`, `192.168.1.0/24`).
-
-This is typically used to allow access to on-premises services, databases, or other infrastructure that is not part of the Kubernetes cluster:
+The `allowEgressToCIDRs` field lists CIDR ranges the workspace may also reach, typically private addresses that the classes leave out, such as on-premises services or databases:
 
 ```yaml
 network:
   networkPolicyClass: user
   allowEgressToCIDRs:
-    - 10.96.0.0/12      # cluster service network
     - 192.168.1.0/24    # on-prem database subnet
 ```
 
-When combined with a network policy class, the CIDR rules are added to the policy generated from the class.
+The ranges are added to the policy of the class.
 
 ### Egress to pods
 
-The `allowEgressToPods` field specifies label selectors for pods that the workspace is permitted to reach. This is a convenience shorthand for permitting egress to specific services or workloads running in the cluster. Each entry is a map of label key-value pairs that must all match for the rule to apply.
-
-This is useful for allowing access to shared services, monitoring agents, or other workspaces that are not covered by the network policy class:
+The `allowEgressToPods` field lists label selectors for pods the workspace may also reach, in any namespace. Each entry is a map of labels that must all match:
 
 ```yaml
 network:
@@ -101,3 +89,7 @@ network:
 ```
 
 The first rule allows egress to pods with both labels `app=prometheus` and `role=server`. The second rule allows egress to any pod with the label `app=jaeger`.
+
+## Web proxy
+
+A workspace can publish one TCP port through the web proxy of the API Server, at `<port>--<workspace>.<domain>`, for example a web application under development. Its owner can always reach it; the blueprint's `network.webProxy.allowedRoles` lists the roles that may reach it as well. An optional alias gives it a friendlier name, unique in the organization. See [Blueprint](/architecture/provisioner/blueprint#network) for the fields.

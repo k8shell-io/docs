@@ -3,33 +3,70 @@ sidebar_position: 3
 title: Licensing
 ---
 
-import FeatureComparisonTable from '@site/src/components/FeatureComparisonTable';
-
 # Licensing
 
-k8shell core services are licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. In addition, some components are available as **Early Access** — production-ready capabilities you can start using today, before they reach general availability. 
+k8shell is commercial software. Every installation can be used without a license on the free tier; a license
+raises or removes its limits.
 
-## Early Access
+## Free tier
 
-import EarlyAccessBadge from '@site/src/components/EarlyAccessBadge';
+Without a valid license, an installation runs the free tier:
 
-Join our Early Access program and help shape what comes next. We onboard new teams gradually as our capacity allows — to register, use the [Early Access registration page](https://k8shell.io/early-access).
+<StandardInlineTable data={`
+columns:
+  - header: Limit
+    width: 300px
+  - header: Free tier
+rows:
+  - - "Organizations"
+    - "1"
+  - - "Users per organization"
+    - "3"
+  - - "Workspaces per organization"
+    - "5"
+`} />
 
-Early Access gives you access to the full k8shell platform — everything in the open-source release plus the production-ready components and integrations needed to run k8shell at scale, along with prioritized triage and a response commitment from the k8shell team.
+Every workspace counts, including stopped workspaces and workspaces injected into existing workloads. All
+k8shell features are available on the free tier; only these limits differ.
 
-Any feature marked with the badge <EarlyAccessBadge inline noLink /> in this documentation falls under the Early Access program.
+## Licensed installations
 
-## Feature comparison
- 
-<FeatureComparisonTable id="core" />
+A license raises or removes the free-tier limits. It names the licensee and has an ID, an issue date and an
+expiry date. A license can be bound to the hostnames the installation is reached at.
 
-<FeatureComparisonTable id="ea" />
+To get a license, [contact us](https://k8shell.io/early-access).
 
-## AGPL-v3.0
+## Applying a license
 
-Unless indicated otherwise, k8shell open-source components are released under the AGPL — a copyleft license that ensures k8shell and any derivative works remain open. If you distribute a modified version, or run one as a network service accessible to others, you must make the source of your modifications available under the same license. 
+Administrators manage the license in the Console: open the user menu, choose **License**, then **Upload
+license**. Paste the license or choose the license file. The Console checks it first and shows the limits it
+would apply; nothing changes until you choose **Apply license**. The same page shows the license status, the
+limits and the current usage, and lets you remove the license.
 
-Your own workloads running inside k8shell workspaces are not affected by this license.
+You can also provide the license when you install k8shell with the Helm chart:
 
-The full license text is available in the [k8shell repository](https://github.com/k8shell-io/k8shell/blob/main/LICENSE).
+```yaml
+license:
+  token:
+    # the license, or secretName / secretKey of an existing Secret
+    value: "<license>"
+  # hostnames the installation is reached at (default: frontend.host)
+  hosts: []
+```
 
+The chart's license is imported when the installation has no license yet, or when it was issued later than the
+license in use. A license uploaded in the Console is kept until the chart's license changes again. Set
+`license.force: true` to import an older license, for example to go back to it. A license bound to
+hostnames must cover every host in `license.hosts`.
+
+## Expiry and limits
+
+- **Before expiry:** the Console warns administrators when the license expires soon.
+- **After expiry:** the license's limits stay in place for a grace period, 14 days unless the license sets its
+  own. Afterwards the free tier applies.
+- **At a limit:** creating another organization, user or workspace beyond the limit is refused.
+- **Over a limit:** while the installation is over any of its limits, for example after a license expired or
+  was removed, nothing new can be created until usage is back within the limits or a license is applied.
+
+Nothing existing is ever locked or deleted because of a license: running workspaces keep running, and users
+keep signing in.

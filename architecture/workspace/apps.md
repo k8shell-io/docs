@@ -44,7 +44,7 @@ Apps are defined in the blueprint. Most workspaces define a single app, but mult
 ```yaml
 apps:
   vscode:
-    enabled: false
+    enabled: true
     listen: 8080
     installAsRoot: true
     binary: "/usr/bin/code-server"
@@ -53,49 +53,24 @@ apps:
     install: |
       curl -fsSL https://code-server.dev/install.sh | sh
     start: ["/usr/bin/code-server", "--auth=none", "--bind-addr=127.0.0.1:8080", "."]
+    autoStart: true
     restartPolicy: always
     protocol: "http"
 ```
 
-### Fields
-
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 120px
-  - header: Description
-rows:
-  - - "\`enabled\`"
-    - "Whether this app is active in this blueprint."
-  - - "\`listen\`"
-    - "The app listen port. The API Server reverse proxy forwards to this port."
-  - - "\`installAsRoot\`"
-    - "Run the install script as root. Required for package-manager-based installs."
-  - - "\`binary\`"
-    - "Path to the app binary. Used to detect whether the app is already installed."
-  - - "\`versionCmd\`"
-    - "Command to retrieve the installed version."
-  - - "\`versionRegex\`"
-    - "Regex to extract the version string from \`versionCmd\` output. Used for version tracking."
-  - - "\`install\`"
-    - "Shell script run once if the binary is absent. Handles installation."
-  - - "\`start\`"
-    - "Command and arguments to launch the app."
-  - - "\`restartPolicy\`"
-    - "\`always\` \u2014 restart on failure."
-  - - "\`protocol\`"
-    - "Protocol used by the reverse proxy (\`http\` or \`https\`)."
-`} />
+All app fields are listed in [Blueprint](/architecture/provisioner/blueprint#apps).
 
 ## Lifecycle
 
-At workspace boot, the app manager runs for each enabled app:
+For each enabled app, the app manager:
 
-1. **Install check** — if the binary is absent, the app manager runs the `install` script. The install script is a fallback — the preferred approach is to bake the app binary into the workspace image.
-2. **Start** — launches the process using the `start` command.
-3. **Supervision** — monitors the process and restarts it on failure according to `restartPolicy`.
+1. **Installs** the app when it is needed and its `binary` is absent, by running the `install` script, as root with `installAsRoot`. The install script is a fallback: the preferred approach is to bake the app binary into the workspace image.
+2. **Starts** the process with the `start` command: automatically after all init scripts have finished when `autoStart` is `true`, otherwise when a user starts it from the Console or with `kbox apps start`.
+3. **Supervises** the process and restarts it when it exits, according to `restartPolicy`: `always`, `on-failure` (only after a failed exit), or `never` (the default). Restarts back off from 1 second up to `maxRestartBackoff`, 5 minutes by default.
 
-The app binds to `127.0.0.1` (loopback only). The API Server reverse proxy forwards Console traffic to the app over the `k8shelld` gRPC channel — no port needs to be exposed outside the pod.
+Users can also install, start, stop and read the logs of apps from the Console or with `kbox apps`; the [authorization policy](/architecture/authz/domain-workspace#workspaceconnect-workspacefiles-workspaceapp) decides who may.
+
+The app binds to `127.0.0.1` (loopback only). The API Server reverse proxy forwards Console traffic to the app over the `k8shelld` gRPC channel — no port needs to be exposed outside the pod. `protocol` tells the proxy how to talk to it: `http`, `https`, `ws` or `wss`, or `tcp` or `udp` for apps that are not web applications.
 
 :::tip
 When an app is installed at workspace startup via the `install` script, it writes to the container's ephemeral storage. In environments where workspaces are short-lived or frequently reprovisioned, this means the install runs on every new workspace. Baking the binary into the image avoids this overhead and keeps startup time predictable.

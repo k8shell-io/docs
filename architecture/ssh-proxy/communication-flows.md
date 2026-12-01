@@ -2,9 +2,9 @@
 sidebar_position: 3
 ---
 
-# Comminication Flows 
+# Communication Flows
 
-This document describes the flow between **SSH Client**, **SSH Proxy**, **Identity**, **Provisioner**, and **k8shelld**.Please refer to the [architecture overview](Architecture) for component details.
+This document describes the flow between **SSH Client**, **SSH Proxy**, **Identity**, **Provisioner**, and **k8shelld**. Please refer to the [architecture overview](../overview/index.md) for component details.
 
 The flow is divided into three phases:  
 
@@ -16,13 +16,12 @@ The flow is divided into three phases:
 
 Users connect to SSH Proxy using a *user string* that contains their username and configuration parameters like blueprint name or repository details (see [User string specification](/architecture/overview/user-string) for details). SSH Proxy parses this user string to extract the username and parameters, then looks up the corresponding internal user identity. 
 
-When no user identity is found, SSH Proxy checks whether the user can be onboarded through available identity providers. If onboarding is supported, it automatically initiates the onboarding process. When authentication fails, SSH proxy publishes the failed authentication attempt via NATS messaging middleware. See [IP Address Protection](ip-protection) for more details.
+When no user identity is found, SSH Proxy checks whether the user can be onboarded through available identity providers. If onboarding is supported, it automatically initiates the onboarding process. Onboarding follows the installation's onboarding rules, which can admit a new user, reject them, or put them on a waitlist until an administrator approves them. When authentication fails, SSH proxy publishes the failed authentication attempt via NATS messaging middleware. See [IP Address Protection](ip-protection) for more details.
 
 
-The diagram below illustrates the communication flow for user discovery and onboarding using the [OAuth Device Flow](https://auth0.com/docs/get-started/authentication-and-authorization-flow/device-authorization-flow), with GitHub shown as the example identity provider.
+The diagram below illustrates the communication flow for user discovery and onboarding using the [OAuth Device Flow](https://auth0.com/docs/get-started/authentication-and-authorization-flow/device-authorization-flow), with GitHub shown as the example identity provider. Local users, defined in k8shell itself, can also authenticate with a password instead of a public key.
 
 ```mermaid
-%%{init:{ "theme": "base", "fontSize": 26 }}%%
 sequenceDiagram
     autonumber
     participant C as SSH Client
@@ -30,45 +29,44 @@ sequenceDiagram
     participant I as Identity Service
     participant G as Identity Provider<br/>(GitHub)
 
-    C->>P: Open SSH connection (handshake)
-    note right of P: Parse login (user~bp@addr)
+  C->>P: Open SSH connection (handshake)
+  note right of P: Parse login (user~bp@addr)
 
     %% Find user 
-    P->>I: Find user
+  P->>I: Find user
     alt User found
-        I-->>P: User
+    I-->>P: User
     else User not found
-        P->>I: Start onboarding<br/>(device flow)
-        I-->G: Request OAuth device code
-        G-->>I: Device, user code
-        I-->>P: User code
-        P-->>C: SSH keyboard-interactive<br/>(show user code, URL) 
+    P->>I: Start onboarding (device flow)
+    I-->G: Request OAuth device code
+    G-->>I: Device, user code
+    I-->>P: User code
+    P-->>C: SSH keyboard-interactive (show user code, URL) 
         alt Onboarding successful
-            G-->>I: Token (polling)
-            I-->>P: User created
+      G-->>I: Token (polling)
+      I-->>P: User created
         else Onboarding failed
-            I-->>P: No user
-            P-->>C: Access denied
+      I-->>P: No user
+      P-->>C: Access denied
         end
     end
 
     %% Key verification with GitHub
-    P->>I: Auth public key
-    I->>G: Verify with GitHub
-    G-->>I: Verification result
-    I-->>P: Auth result
+  P->>I: Auth public key (or password)
+  I->>G: Verify with GitHub
+  G-->>I: Verification result
+  I-->>P: Auth result
 
-    P-->>C: Access granted / denied
+  P-->>C: Access granted / denied
 ```
 
 ## Workspace Provisioning 
 
-Users can request workspace access through the user string in two ways: by specifying a blueprint name, or by specifying a Git repository name (for users onboarded via git-based identity providers). The Provisioner service manages workspace blueprints and retrieves blueprint definitions from Git repositories. SSH Proxy uses the user string to check if the requested workspace is running and requests to provision it when necessary.
+Users can request workspace access through the user string in two ways: by specifying a blueprint name, or by specifying a Git repository name (for users onboarded via GitHub). The Provisioner service manages workspace blueprints and retrieves blueprint definitions from Git repositories. SSH Proxy uses the user string to check if the requested workspace is running, starts it when it is stopped, and requests to provision it when it doesn't exist. Before creating a workspace, the Provisioner checks the organization's workspace limit and quota, and creates the workspace in the organization's namespace.
 
 The following diagram shows the communication flow for workspace provisioning. For more details on how the Provisioner service retrieves blueprint information and provisions workspaces, see the Provisioner service documentation.
 
 ```mermaid
-%%{init:{ "theme": "base", "fontSize": 26 }}%%
 sequenceDiagram
     autonumber
     participant C as SSH Client
@@ -76,23 +74,30 @@ sequenceDiagram
     participant R as Provisioner
     participant K8s as Kubernetes API
 
-    P->>R: Get workspace for user and blueprint
-    R->>K8s: Find workspace
-    K8s-->>R: Workspace details
+  P->>R: Get workspace for user and blueprint
+  R->>K8s: Find workspace
+  K8s-->>R: Workspace details
     alt Workspace running
-        R-->>P: Workspace status (IP, host)
-    else Workspace not running
-        P->>R: Provision workspace
-        R->>K8s: Create workspace resources
+    R-->>P: Workspace status (IP, host)
+    else Workspace stopped
+    P->>R: Start workspace
+    R->>K8s: Start workspace pod
+    else No workspace
+    P->>R: Provision workspace
+    R->>R: Check workspace limit and quota
+    R->>K8s: Create workspace resources (organization namespace)
     end
 
-    note over P,K8s: Workspace provisioning events (stream)
+  note over P,K8s: Workspace provisioning events (stream)
     alt Failure
-        R-->>P: Failed (reason)
-        P-->>C: Report failure
+    R-->>P: Failed (reason: quota exceeded, limit reached, outside schedule, ...)
+    P-->>C: Report failure
+    else Pod can't be scheduled
+    R-->>P: Warning (scheduler's reason)
+    P-->>C: Show warning, keep waiting
     else Running
-        K8s-->>R: Pod Ready (IP, host)
-        R-->>P: Workspace status (IP, host)
+    K8s-->>R: Pod Ready (IP, host)
+    R-->>P: Workspace status (IP, host)
     end
 ```
 
@@ -111,7 +116,6 @@ Session channels support shell access with or without PTY, SSH agent forwarding,
 The following diagram shows the communication flow in a session channel after the handshake is completed. 
 
 ```mermaid
-%%{init:{ "theme": "base", "fontSize": 26 }}%%
 sequenceDiagram
     autonumber
     participant C as SSH Client
@@ -119,33 +123,33 @@ sequenceDiagram
     participant K as k8shelld/<br/>shell process
     participant S as Session
 
-    note over C,K: Open session channel and handle requests
+  note over C,K: Open session channel and handle requests
     
-    C->>P: Open session channel
-    P-->>C: Accepted
+  C->>P: Open session channel
+  P-->>C: Accepted
 
-    C->>P: Channel request (PTY, env, agent-forward)
-    P-->>C: Accepted
+  C->>P: Channel request (PTY, env, agent-forward)
+  P-->>C: Accepted
 
-    P->>K: start shell, exec, sftp, scp
+  P->>K: start shell, exec, sftp, scp
     
-    note over C,K: Data Exchange
+  note over C,K: Data Exchange
     loop Data transfer
         alt Client to shell
-            C->>P: stdin data
-            P->>K: Write to stdin stream
-            P-->>S: Report ingress
+      C->>P: stdin data
+      P->>K: Write to stdin stream
+      P-->>S: Report ingress
         else Shell to client
-            K->>P: Read from stdout/stderr stream
-            P->>C: stdout data
-            P-->>S: Report egress
+      K->>P: Read from stdout/stderr stream
+      P->>C: stdout data
+      P-->>S: Report egress
         end
     end    
 
-    note over C,K: Resize terminal (shell with PTY)
+  note over C,K: Resize terminal (shell with PTY)
 
-    C->>P: Terminal size (width, height)
-    P->>K: Set terminal size (width, height)
+  C->>P: Terminal size (width, height)
+  P->>K: Set terminal size (width, height)
 ```
 
 ### Direct TCP/IP Channels
@@ -159,13 +163,12 @@ Typical use cases:
 
 
 :::info
-The port-forward **target** (destination host/port) can be controlled by configuration in the **workspace blueprint** (for example, to restrict which hosts/ports are allowed for `direct-tcpip` forwarding from within the workspace network).
+The port-forward **target** (destination host/port) can be controlled by the **SSH authorization policy**: the `ssh:direct-tcpip` action carries the destination host and port, so a policy can restrict which hosts and ports may be forwarded to. See [SSH and Sessions](../authz/domain-ssh.md#ssh).
 :::
 
 The following diagram shows the communication flow for a single `direct-tcpip` channel.
 
 ```mermaid
-%%{init:{ "theme": "base", "fontSize": 26 }}%%
 sequenceDiagram
     autonumber
     participant C as SSH Client
@@ -174,36 +177,36 @@ sequenceDiagram
     participant T as Target<br/>TCP service
     participant S as Session
 
-    note over C,T: Client sets up local port forwarding (ssh -L).<br/>When a connection hits the local forwarded port,the client opens a direct-tcpip channel.
+  note over C,T: Local port forwarding (ssh -L): a connection to the forwarded port opens a direct-tcpip channel
 
-    C->>P: Open channel: direct-tcpip<br/>(destHost, destPort, originHost, originPort)
-    P-->>C: Accepted
+  C->>P: Open channel: direct-tcpip (destHost, destPort, originHost, originPort)
+  P-->>C: Accepted
 
-    P->>K: Start port-forward<br/>(destHost, destPort)
+  P->>K: Start port-forward (destHost, destPort)
     alt Dial successful
-        K->>T: TCP connect (destHost:destPort)
-        T-->>K: Connected
-        K-->>P: Stream ready
-        note over C,T: Bidirectional byte stream over the SSH channel
+    K->>T: TCP connect (destHost:destPort)
+    T-->>K: Connected
+    K-->>P: Stream ready
+    note over C,T: Bidirectional byte stream over the SSH channel
         loop Data transfer
             alt Client to target
-                C->>P: channel data
-                P->>K: forward bytes
-                K->>T: write bytes
-                P-->>S: Report ingress
+        C->>P: channel data
+        P->>K: forward bytes
+        K->>T: write bytes
+        P-->>S: Report ingress
             else Target to client
-                T->>K: read bytes
-                K->>P: forward bytes
-                P->>C: channel data
-                P-->>S: Report egress
+        T->>K: read bytes
+        K->>P: forward bytes
+        P->>C: channel data
+        P-->>S: Report egress
             end
         end
-        C->>P: Channel close
-        P->>K: Close stream
-        K->>T: TCP close
+    C->>P: Channel close
+    P->>K: Close stream
+    K->>T: TCP close
     else Dial failed (e.g., refused/timeout)
-        K-->>P: Dial error
-        P-->>C: Channel failure / close
+    K-->>P: Dial error
+    P-->>C: Channel failure / close
     end
 ```
 
@@ -219,7 +222,6 @@ Typical use cases:
 The following diagram shows the communication flow for a single `direct-streamlocal@openssh.com` channel.
 
 ```mermaid
-%%{init:{ "theme": "base", "fontSize": 26 }}%%
 sequenceDiagram
     autonumber
     participant C as SSH Client
@@ -228,36 +230,36 @@ sequenceDiagram
     participant T as Target<br/>Unix socket
     participant S as Session
 
-    note over C,T: Client sets up streamlocal forwarding (ssh -L for Unix sockets).<br/>When a connection hits the forwarded endpoint, the client opens a direct-streamlocal channel.
+  note over C,T: Unix socket forwarding (ssh -L): a connection to the forwarded endpoint opens a direct-streamlocal channel
 
-    C->>P: Open channel: direct-streamlocal@openssh.com<br/>(socketPath, originHost, originPort)
-    P-->>C: Accepted
+  C->>P: Open channel: direct-streamlocal@openssh.com (socketPath, originHost, originPort)
+  P-->>C: Accepted
 
-    P->>K: Start streamlocal forward<br/>(socketPath)
+  P->>K: Start streamlocal forward (socketPath)
     alt Dial successful
-        K->>T: Connect to Unix socket (socketPath)
-        T-->>K: Connected
-        K-->>P: Stream ready
-        note over C,T: Bidirectional byte stream over the SSH channel
+    K->>T: Connect to Unix socket (socketPath)
+    T-->>K: Connected
+    K-->>P: Stream ready
+    note over C,T: Bidirectional byte stream over the SSH channel
         loop Data transfer
             alt Client to socket
-                C->>P: channel data
-                P->>K: forward bytes
-                K->>T: write bytes
-                P-->>S: Report ingress
+        C->>P: channel data
+        P->>K: forward bytes
+        K->>T: write bytes
+        P-->>S: Report ingress
             else Socket to client
-                T->>K: read bytes
-                K->>P: forward bytes
-                P->>C: channel data
-                P-->>S: Report egress
+        T->>K: read bytes
+        K->>P: forward bytes
+        P->>C: channel data
+        P-->>S: Report egress
             end
         end
-        C->>P: Channel close
-        P->>K: Close stream
-        K->>T: Socket close
+    C->>P: Channel close
+    P->>K: Close stream
+    K->>T: Socket close
     else Dial failed (e.g., not found/permission denied)
-        K-->>P: Dial error
-        P-->>C: Channel failure / close
+    K-->>P: Dial error
+    P-->>C: Channel failure / close
     end
 ```
 
@@ -266,7 +268,6 @@ sequenceDiagram
 SFTP and SCP are handled using k8shelld `exec` operations when the corresponding binary (`sftp` or `scp`) is executed directly in the workspace. Both binaries must be present in the workspace as part of the container image. SFTP is installed automatically during workspace initialization, while scp must be pre-installed in the image. Note that scp is a legacy protocol that many modern operating systems have replaced with SFTP.
 
 ```mermaid
-%%{init:{ "theme": "base", "fontSize": 26 }}%%
 sequenceDiagram
     autonumber
     participant C as SSH Client (sftp)
@@ -274,41 +275,41 @@ sequenceDiagram
     participant K as k8shelld/<br/>sftp-server process
     participant S as Session
 
-    note over C,K: SFTP runs as an SSH2 subsystem over a single channel (no PTY).<br/>The sftp-server binary must be present inside the workspace (auto-installed).
+  note over C,K: SFTP: an SSH2 subsystem on one channel (no PTY), sftp-server is installed in the workspace automatically
 
     %% Channel setup
-    C->>P: Open session channel
-    P-->>C: Accepted
+  C->>P: Open session channel
+  P-->>C: Accepted
 
-    C->>P: Channel request: subsystem = "sftp"
-    P-->>C: Accepted
+  C->>P: Channel request: subsystem = "sftp"
+  P-->>C: Accepted
 
     %% Start server-side handler inside workspace
-    P->>K: exec("sftp-server")
-    K-->>P: Process started (sftp-server)
+  P->>K: exec("sftp-server")
+  K-->>P: Process started (sftp-server)
 
     %% Typical SFTP request/response flow
-    note over C,K: File and directory operations via request/response
+  note over C,K: File and directory operations via request/response
     loop Operations
-        C->>P: oper (open, read, write, stat)
-        P->>K: forward oper
-        K-->>P: HANDLE(h)
-        P-->>C: Forward HANDLE(h)
+    C->>P: oper (open, read, write, stat)
+    P->>K: forward oper
+    K-->>P: HANDLE(h)
+    P-->>C: Forward HANDLE(h)
 
         %% Optional accounting/telemetry
-        P-->>S: Report ingress/egress (bytes)
+    P-->>S: Report ingress/egress (bytes)
     end
 
     %% Tear down
-    C->>P: Channel close
-    P->>K: SIGTERM/EOF to sftp-server
-    K-->>P: Exit code
-    P-->>C: Exit code, channel close ack
+  C->>P: Channel close
+  P->>K: SIGTERM/EOF to sftp-server
+  K-->>P: Exit code
+  P-->>C: Exit code, channel close ack
 ```
 
 ### Agent Forwarding
 
-Agent forwarding lets processes inside the workspace request signatures from the SSH agent on the user’s machine. When the SSH client requests agent forwarding (`auth-agent-req@openssh.com`), the SSH Proxy (via k8shelld) creates a Unix domain socket at `/var/run/ssh-agent-ux-{proxy-id}-{proxy-pid}-{channel-num}.sock` in the workspace and sets the environment variable `SSH_AUTH_SOCK` for the session. 
+Agent forwarding lets processes inside the workspace request signatures from the SSH agent on the user’s machine. When the SSH client requests agent forwarding (`auth-agent-req@openssh.com`), the SSH Proxy (via k8shelld) creates a Unix domain socket at `/var/run/ssh-agent-ux-<id>.sock` in the workspace, unique to the session, and sets the environment variable `SSH_AUTH_SOCK` for the session. 
 
 :::warning
 Agent forwarding is a standard SSH feature (OpenSSH: `ssh -A` / `ForwardAgent yes`), but it can introduce security risks. Any process on the forwarded-to host that can access the forwarded agent socket may be able to use your agent to authenticate to other systems *as you* (without extracting your private key), so it should only be enabled for trusted hosts.
@@ -319,7 +320,6 @@ For accessing remote systems (for example, Git repositories), we recommend using
 The following sequence diagram shows how agent forwarding works in the workspace when a user uses a GIT CLI to clone a remote repository e.g. `git clone git@github.com:user/repo.git` for which there exists a key on the host machine. This assumes that the session with `auth-agent-req@openssh.com` request has been established. Please note that the same protocol flow applies when accessing any remote SSH server, not only when using Git.
 
 ```mermaid
-%%{init:{ "theme": "base", "fontSize": 26 }}%%
 sequenceDiagram
     autonumber
     participant C as Client<br/>(SSH Client and Agent)
@@ -327,22 +327,22 @@ sequenceDiagram
     participant K as k8shelld/<br/>Git CLI
     participant R as Git Server
 
-    note over C,R: Agent forwarding session established
+  note over C,R: Agent forwarding session established
 
-    K->>K: Read SSH_AUTH_SOCK env var
-    K->>P: Connect to Unix socket<br/>/var/run/ssh-agent-ux-*
-    P->>C: Forward agent request
-    C->>C: Request SSH identities<br/>with SSH agent
-    C-->>P: Forward identities
-    P-->>K: Return identities to Git
+  K->>K: Read SSH_AUTH_SOCK env var
+  K->>P: Connect to Unix socket /var/run/ssh-agent-ux-*
+  P->>C: Forward agent request
+  C->>C: Request SSH identities with SSH agent
+  C-->>P: Forward identities
+  P-->>K: Return identities to Git
 
-    K->>R: SSH connection to Git server
-    R->>K: SSH challenge (public key auth)
-    K->>P: Request signature<br/>via Unix socket
-    P->>C: Forward signature request
-    C->>C: Sign challenge with private key
-    C-->>P: Forward signature
-    P-->>K: Return signature to Git
-    K->>R: Send signed response
-    R-->>K: Authentication successful
+  K->>R: SSH connection to Git server
+  R->>K: SSH challenge (public key auth)
+  K->>P: Request signature via Unix socket
+  P->>C: Forward signature request
+  C->>C: Sign challenge with private key
+  C-->>P: Forward signature
+  P-->>K: Return signature to Git
+  K->>R: Send signed response
+  R-->>K: Authentication successful
 ```

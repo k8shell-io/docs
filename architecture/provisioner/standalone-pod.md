@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Standalone Pod
 
-In the standalone model the Provisioner provisions the workspace by running `helm install` with the `k8shell-workspace` chart against the resolved blueprint. The chart creates the following Kubernetes resources:
+In the standalone model the Provisioner creates the workspace as its own pod, by installing the embedded `workspace` Helm chart with the resolved blueprint. The release is installed in the organization's namespace, see [Organization namespaces](#organization-namespaces). The chart creates the following Kubernetes resources:
 
 <StandardInlineTable data={`
 columns:
@@ -13,114 +13,128 @@ columns:
   - header: Description
 rows:
   - - Pod
-    - "The workspace pod containing an init container, the main workspace container running \`k8shelld\` as PID 1, and an optional [Podman sidecar](blueprint#podman)."
+    - "The workspace pod: an init container, the main workspace container running \`k8shelld\` as PID 1, and an optional [Podman sidecar](/architecture/provisioner/blueprint#podman)."
   - - Service
-    - "A ClusterIP service exposing the \`k8shelld\` gRPC port for SSH Proxy and API Server connectivity."
-  - - Headless Service
-    - "A headless service that allocates a stable DNS name for the workspace pod. See [DNS allocation](#dns-allocation) below."
+    - "A headless Service named after the workspace, for the \`k8shelld\` gRPC port (2822) the SSH Proxy and API Server connect to. It also gives the workspace a DNS name, see [DNS](#dns)."
   - - ConfigMaps
-    - "Workspace configuration and any external files defined in the blueprint."
+    - "\`<workspace>-k8shelld-config\` with the k8shelld configuration, the blueprint and the user's profile; and the blueprint's files and external files."
+  - - Secret
+    - "\`<workspace>-pat\`: a personal access token for the workspace, available as \`K8SHELL_PAT_TOKEN\` and mounted at \`/var/run/secrets/k8shell-pat\`."
   - - PersistentVolumeClaims
-    - "One PVC per [storage volume](blueprint#storage) defined in the blueprint."
+    - "One PVC per [storage volume](/architecture/provisioner/blueprint#storage) defined in the blueprint."
   - - NetworkPolicy
-    - "The [network policy](blueprint#network) variant selected by the blueprint (\`workspace\`, \`system\`, \`isolated\`, \`user\`, or \`organization\`)."
+    - "The [network policy](/architecture/provisioner/blueprint#network) class selected by the blueprint. For the \`system\` class on a cluster with Cilium, also a \`CiliumNetworkPolicy\`."
   - - Certificate
-    - "A TLS certificate for the \`k8shelld\` gRPC server."
+    - "A TLS certificate for the \`k8shelld\` gRPC server, when cert-manager is enabled."
 `} />
 
 ## Pod metadata
 
-The Provisioner sets annotations and labels on the workspace pod at creation time. These are used by the provisioner to inspect, filter, and audit workspaces. The Pod name is the workspace [canonical ID](../overview/user-string.md#canonical-id).
-
-### Annotations
-
-<StandardInlineTable data={`
-columns:
-  - header: Annotation
-    width: 240px
-  - header: Description
-rows:
-  - - "\`k8shell.io/identity\`"
-    - "The identity provider and organization used to authenticate the workspace owner, in the form \`<provider>/<organization>\`."
-  - - "\`k8shell.io/manifest-hash\`"
-    - "SHA-256 hash of the resolved blueprint manifest used to create the workspace. Changes when the blueprint is modified."
-  - - "\`k8shell.io/userstr\`"
-    - "Base64-encoded canonical user string used for workspace provisioning."
-`} />
+The Provisioner sets labels and annotations on the workspace pod. It uses them to find, filter and manage workspaces. The pod name is the workspace [canonical ID](../overview/user-string.md#canonical-id).
 
 ### Labels
 
 <StandardInlineTable data={`
 columns:
   - header: Label
-    width: 240px
+    width: 270px
   - header: Description
 rows:
-  - - "\`k8shell.io/blueprint\`"
-    - "Name of the blueprint used to provision the workspace."
-  - - "\`k8shell.io/canonical-id\`"
-    - "[Canonical ID](../overview/user-string#canonical-id) of the workspace in the form \`<username>-<short-hash>\`. Matches the Helm release name and pod name."
-  - - "\`k8shell.io/job-id\`"
-    - "UUID of the [provisioning job](provisioning-flow#job-tracking) that created the workspace."
-  - - "\`k8shell.io/k8shelld-version\`"
-    - "Version of the \`k8shelld\` binary running inside the workspace container."
-  - - "\`k8shell.io/network-policy\`"
-    - "Network policy class applied to the workspace pod."
-  - - "\`k8shell.io/organization\`"
-    - "Organization the workspace owner belongs to."
-  - - "\`k8shell.io/subdomain\`"
-    - "Subdomain used for DNS routing, derived from the identity provider organization."
   - - "\`k8shell.io/username\`"
     - "Username of the workspace owner."
+  - - "\`k8shell.io/organization\`"
+    - "Organization of the owner."
+  - - "\`k8shell.io/canonical-id\`"
+    - "[Canonical ID](/architecture/overview/user-string#canonical-id) of the workspace, \`<username>-<short-hash>\`. Also the Helm release name and the pod name."
+  - - "\`k8shell.io/blueprint\`"
+    - "Name of the blueprint the workspace was provisioned from."
+  - - "\`k8shell.io/blueprint-revision\`"
+    - "[Revision](/architecture/provisioner/blueprint-manager#revisions) of that blueprint."
+  - - "\`k8shell.io/job-id\`"
+    - "ID of the [provisioning job](/architecture/provisioner/provisioning-flow#job-tracking) that created the workspace."
+  - - "\`k8shell.io/k8shelld-version\`"
+    - "Version of \`k8shelld\` in the workspace."
+  - - "\`k8shell.io/network-policy\`"
+    - "Network policy class of the workspace."
+  - - "\`k8shell.io/hostname\`, \`k8shell.io/subdomain\`"
+    - "The workspace's DNS name, see [DNS](#dns)."
+  - - "\`k8shell.io/web-proxy\`, \`k8shell.io/web-proxy-alias\`"
+    - "Set when the workspace publishes a port through the web proxy, and its alias."
+  - - "\`k8shell.io/stop-requested\`"
+    - "Set just before the workspace is stopped, so its pod is not reported as failed."
 `} />
 
-## Namespace prerequisites
+### Annotations
 
-Before workspaces can be provisioned into a namespace, the namespace must have the following resources in place. The Provisioner creates these automatically the first time it provisions a workspace into a namespace if they are not already present.
+<StandardInlineTable data={`
+columns:
+  - header: Annotation
+    width: 270px
+  - header: Description
+rows:
+  - - "\`k8shell.io/userstr\`"
+    - "The canonical [user string](/architecture/overview/user-string) the workspace was provisioned from, base64-encoded."
+  - - "\`k8shell.io/identity\`"
+    - "The identity provider and organization of the owner, as \`<provider>/<organization>\`."
+  - - "\`k8shell.io/manifest-hash\`"
+    - "SHA-256 hash of the resolved blueprint."
+  - - "\`k8shell.io/egress-rules\`"
+    - "The egress rules applied to the workspace, as JSON."
+  - - "\`k8shell.io/web-proxy-port\`, \`k8shell.io/web-proxy-roles\`"
+    - "The port published through the web proxy and the roles allowed to reach it."
+  - - "\`k8shell.io/web-proxy-alias-message\`"
+    - "Why the workspace has no web proxy alias, when another workspace of the organization holds it."
+  - - "\`k8shell.io/schedule-from\`, \`-to\`, \`-stop-grace\`, \`-terminate-grace\`"
+    - "The workspace's [schedule](/architecture/provisioner/blueprint#schedule)."
+  - - "\`k8shell.io/schedule-warned\`"
+    - "Set once the owner has been warned that the workspace expires."
+`} />
+
+## Organization namespaces
+
+Each organization's standalone workspaces run in their own namespace, `<targetNamespace>-<organization>`, for example `k8shell-workspaces-acme`. The Provisioner creates the namespace when the organization's first workspace is provisioned, and sets it up again when the organization's settings change and at every Provisioner start:
+
+- labels naming the installation and the organization;
+- a RoleBinding that gives the Provisioner its rights for workspaces in the namespace;
+- the private registry's pull secret and CA bundle, see below;
+- the organization's ResourceQuota, when it has a quota, and a LimitRange that gives default requests and limits to containers that set none, which a quota requires.
+
+When the organization is deleted, its namespace is deleted once it holds no workspaces. When organizations are turned off in the Helm chart (`organizations.enabled: false`), all workspaces run in a single namespace that the chart sets up.
 
 ### Registry credentials
 
-When the Provisioner's default registry is configured with a `username` and `password`, it automatically creates an image pull secret of type `kubernetes.io/dockerconfigjson` in each workspace namespace and passes it to the Helm chart, which sets it as `imagePullSecrets` on the pod spec. This allows workspace images to be pulled from a private registry without any manual secret management.
+When the Provisioner's private registry is configured with a username and password, it creates an image pull secret (`kubernetes.io/dockerconfigjson`) in each organization namespace and sets it as `imagePullSecrets` on the workspace pod, so workspace images can be pulled from a private registry without any manual secret management. Without credentials, the pod relies on the node's pull access.
 
-If the default registry is configured without credentials or is not configured at all, no pull secret is created and the pod relies on the node's existing pull access.
+## DNS
 
-### DNS allocation
-
-Each workspace pod is allocated a stable DNS name derived from its [canonical ID](../overview/user-string#canonical-id):
+Each workspace has a stable DNS name in the cluster, through its headless Service:
 
 ```
-<canonical-id>.<target-namespace>.svc.cluster.local
+<canonical-id>.<namespace>.svc.cluster.local
 ```
 
-For example, a workspace with canonical ID `alice-3b6e5f4` provisioned into the `workspaces-staging` namespace is reachable at:
+For example, `alice-3b6e5f4.k8shell-workspaces-acme.svc.cluster.local`.
 
-```
-alice-3b6e5f4.workspaces-staging.svc.cluster.local
-```
+A workspace also gets a hostname and a subdomain. The blueprint can set them (`hostname`, `subdomain`); by default the hostname is the workspace name and the subdomain is the organization. The Provisioner creates a headless Service per subdomain, outside the Helm release, so the workspace is also reachable as `<hostname>.<subdomain>` within its namespace.
 
-This is achieved via a **headless Service** (`clusterIP: None`) per workspace namespace. In Kubernetes, a headless service causes each pod selected by the service to receive its own DNS A record in the form `<pod-name>.<service-name>.<namespace>.svc.cluster.local`. The Provisioner creates this service automatically when provisioning the first workspace into a namespace.
-
-The stable DNS name allows users to reach a workspace — or another user's workspace — by a predictable address without needing to look up the pod IP. This is useful when accessing workspaces directly from within the cluster, for example from scripts, tooling, or cross-workspace communication.
+These names let users and tools reach a workspace, or another user's workspace if the network policy allows it, by a predictable address.
 
 ## Helm
 
-The `k8shell-workspace` chart is embedded directly in the Provisioner binary and versioned together with it. The chart cannot be used independently — a successful installation requires provisioner-side logic that runs before and after the Helm operation (identity resolution, secret injection, annotation management, and status reporting). Attempting to install the chart manually without the Provisioner will produce an incomplete workspace.
+The `workspace` chart is embedded in the Provisioner binary and versioned with it. It can't be used on its own: the Provisioner runs logic before and after each Helm operation (identity resolution, secret injection, labels and status reporting). The Provisioner installs and removes releases with the Helm SDK; no `helm` CLI is involved.
 
-Because each workspace is a standard Helm release, it is fully visible and manageable with standard Helm tooling independently of k8shell. The Provisioner installs and uninstalls releases via the Helm SDK — no `helm` CLI invocation is involved at runtime.
-
-Platform operators can inspect, audit, or forcibly remove workspaces using the Helm CLI:
+Because each workspace is a standard Helm release, operators can inspect it, or remove it when the normal k8shell flow is unavailable, with the Helm CLI:
 
 ```
-$ helm list -n workspaces-staging
-NAME             NAMESPACE          REVISION  UPDATED                    STATUS    CHART                     APP VERSION
-alice-3b6e5f4    workspaces-staging 1         2026-05-16 22:16:55 UTC    deployed  k8shell-workspace-1.2.0   0.13.0
-alice-85a782e    workspaces-staging 1         2026-05-15 22:02:39 UTC    deployed  k8shell-workspace-1.2.0   0.13.0
-bob-bd7395d      workspaces-staging 1         2026-05-16 22:19:47 UTC    deployed  k8shell-workspace-1.2.0   0.13.0
+$ helm list -n k8shell-workspaces-acme
+NAME           NAMESPACE                 REVISION  STATUS    CHART
+alice-3b6e5f4  k8shell-workspaces-acme   1         deployed  workspace-<version>
+bob-bd7395d    k8shell-workspaces-acme   1         deployed  workspace-<version>
 ```
 
-Each row is one active workspace. The release name is the workspace canonical ID (username + short hash). The chart version reflects the `k8shell-workspace` chart version, and the app version identifies the k8shell platform build the workspace was created from.
+Each row is one workspace; the release name is its canonical ID.
 
-Useful operations:
+- `helm get all <name> -n <namespace>`: the full rendered manifest and values.
+- `helm uninstall <name> -n <namespace>`: remove a workspace and all its resources.
 
-- `helm get all <name> -n <namespace>` — inspect the full rendered manifest and values;
-- `helm uninstall <name> -n <namespace>` — forcibly remove a workspace and all its resources; useful for recovery when the normal k8shell deletion flow is unavailable.
+Stopping a workspace deletes only its pod and keeps the release; starting it again recreates the pod from the release. Provisioning the workspace again (re-provisioning) applies the current blueprint and discards changes made to the running workspace, such as a new size or schedule.

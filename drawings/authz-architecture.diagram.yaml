@@ -1,0 +1,58 @@
+# Authz service: callers, policies and dependencies (steps match the list on the page)
+# All boxes 9x3. Arrows meet a box side at its middle: straight where aligned, otherwise one elbow.
+title: Authz architecture
+nodes:
+  - id: sshproxy
+    label: SSH Proxy
+    category: access
+    at: [4.5, 0]
+    size: [9, 3]
+    link: /architecture/ssh-proxy/
+  - id: apiserver
+    label: API Server
+    category: access
+    at: [15, 0]
+    size: [9, 3]
+    link: /architecture/api-server/
+  - id: provisioner
+    label: Provisioner
+    category: core
+    at: [25.5, 0]
+    size: [9, 3]
+    link: /architecture/provisioner/
+  - id: identity
+    label: Identity
+    category: core
+    at: [0, 8]
+    size: [9, 3]
+    link: /architecture/identity/
+  - id: authz
+    label: Authz
+    category: core
+    at: [15, 8]
+    size: [9, 3]
+  - id: postgres
+    label: PostgreSQL
+    category: infra
+    at: [28.5, 8]
+    size: [9, 3]
+  - id: policies
+    label: Policies
+    sub: Rego files
+    category: security
+    at: [12, 14]
+    size: [9, 3]
+  - id: nats
+    label: NATS
+    category: infra
+    at: [26, 14]
+    size: [9, 3]
+edges:
+  - {from: sshproxy.bottom, to: authz.top@0.25, via: [[9, 7], [17.25, 7]], label: "SSH, recording", step: 1}
+  - {from: apiserver.bottom, to: authz.top, label: requests, step: 2}
+  - {from: identity.right@0.2, to: authz.left@0.2, label: "sign-in, tokens", step: 3}
+  - {from: provisioner.bottom, to: authz.top@0.75, via: [[30, 7], [21.75, 7]], label: provisioning, step: 4}
+  - {from: policies.top, to: authz.bottom@0.1667, label: "load,\nhot reload", step: 5}
+  - {from: authz.left@0.8, to: identity.right@0.8, label: user lookup, step: 6}
+  - {from: authz.right, to: postgres.left, label: audit, step: 7}
+  - {from: authz.bottom@0.8333, to: nats.left, label: cache, step: 8}

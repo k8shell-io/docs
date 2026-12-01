@@ -5,13 +5,13 @@ title: Support
 
 # Support
 
-Reach out if you've hit a bug, have a feature idea, or need direct help as an Early Access user.
+Reach out if you've hit a bug, have a feature idea, or need help with your installation.
 
 ## GitHub
 
 We use a single GitHub issue tracker for all bugs and feature requests across k8shell services. You don't need to know which service is responsible — file everything in the [k8shell issue tracker](https://github.com/k8shell-io/k8shell/issues) and the team will triage and route it internally.
 
-All users can file bugs and feature requests — issues are community-supported and triaged on a best-effort basis. Early Access users get prioritized triage and a response commitment from the k8shell team.
+Everyone can file bugs and feature requests, and every issue is triaged the same way by the k8shell team.
 
 If you think you've found a bug, or you have a new feature idea:
 
@@ -43,11 +43,12 @@ Since k8shell is composed of multiple services, the most useful information you 
   kbox logs
   ```
 
-  or use the equivalent `kubectl` command:
+  or use the equivalent `kubectl` command. Workspaces run in the namespace of their organization, `<workspaces-namespace>-<organization>`:
   ```bash
-  kubectl logs <workspace-pod> -n <workspaces-namespace>
+  kubectl logs <workspace-pod> -n <workspaces-namespace>-<organization>
   ```
 
+- **k8shell release and service versions**, shown in the Console on the **About** page
 - **k8shell Helm chart version** and any values overrides
 - **Kubernetes distribution and version**
 
@@ -55,20 +56,12 @@ Please attach large files (drag-and-drop a `.txt` file onto the issue comment bo
 
 The team will use the logs to identify which service is involved and route the issue accordingly.
 
-## Early Access support
+## Contact
 
-:::info
-Technical support is available to [Early Access](/licensing#early-access) users.
-:::
-
-Early Access users file issues in the same [GitHub issue tracker](https://github.com/k8shell-io/k8shell/issues/new/choose) as everyone else — mention your Early Access account in the issue and the team will prioritize it accordingly.
-
-For sensitive or confidential information (internal architecture details, security concerns, environment specifics), use email instead: [support@k8shell.io](mailto:support@k8shell.io).
-
-Once onboarded for Early Access, you'll receive an invite to our [Discord server](https://discord.gg/k8shell) where the `#early-access` channel is the place to ask questions, share feedback, and follow the platform as it evolves.
+For sensitive or confidential information, such as security concerns, internal architecture details or environment specifics, email [support@k8shell.io](mailto:support@k8shell.io) instead of opening a public issue.
 
 ## Community
 
-The k8shell community is on [GitHub Discussions](https://github.com/k8shell-io/k8shell/discussions) and [Discord](https://discord.gg/k8shell) — a good place to ask how-to questions, share what you're building, and connect with other users and the k8shell team.
+The k8shell community is on [GitHub Discussions](https://github.com/k8shell-io/k8shell/discussions) and [Discord](https://discord.com/invite/gjpZumkNgZ) — a good place to ask how-to questions, share what you're building, and connect with other users and the k8shell team.
 
-Follow us on [X/Twitter](https://x.com/k8shell_io) and [LinkedIn](https://www.linkedin.com/company/k8shell) for updates and announcements.
+Follow us on [LinkedIn](https://www.linkedin.com/company/k8shell) for updates and announcements.

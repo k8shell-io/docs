@@ -9,28 +9,29 @@ import Link from '@docusaurus/Link';
 
 k8shell is a platform built around a simple idea: developer workspaces run in Kubernetes. Developers can have direct access to backends, databases, and internal services - the same resources available to apps in test or production. 
 
-For AI agents, k8shell workspaces provide a natural isolation boundary. Agents run with no credentials on disk, no access to the host filesystem, and workspace configuration restricted by OPA policy rules. Using the [k8shell MCP server](/roadmap#ai-agent-support), AI agents can spawn workspaces on demand and perform their tasks in a fully isolated, auditable environment — with access scoped to exactly what the workspace allows.
+For AI agents, k8shell workspaces provide a natural isolation boundary. Agents run with no credentials on disk, no access to the host filesystem, and workspace configuration restricted by OPA policy rules. With the planned [k8shell MCP server](/roadmap#ai-agent-support), AI agents will be able to spawn workspaces on demand and perform their tasks in a fully isolated, auditable environment — with access scoped to exactly what the workspace allows.
 
 A workspace is provisioned on demand and accessible over SSH, a browser-based Console, or API. 
 
 :::info Prefer learning by doing?
-Follow the [Quick Start](/installation/k8shell-oss/quickstart) to get a working installation up in minutes and explore k8shell hands-on.
+Follow the [Quick Start](/installation/quickstart) to get a working installation up in minutes and explore k8shell hands-on.
 :::
 
 ## How the docs are organized
 
-**Introduction** — covers the open-source license, Early Access program, how to get help, and roadmap.
+**Introduction** — covers licensing, support, releases, the roadmap and how k8shell compares to alternatives.
 
-<div class="service-grid">
+<div className="service-grid">
   <Link className="service-card" to="/licensing">Licensing</Link>
   <Link className="service-card" to="/support">Support</Link>
+  <Link className="service-card" to="/releases">Releases</Link>
   <Link className="service-card" to="/roadmap">Roadmap</Link>
   <Link className="service-card" to="/comparison">Comparison</Link>
 </div>
 
 **Overview** — explains how k8shell works: the architecture, core services, security model, and workspace lifecycle. Start here to understand the platform before going deeper.
 
-<div class="service-grid">
+<div className="service-grid">
   <Link className="service-card" to="/architecture/overview">Overview</Link>
   <Link className="service-card" to="/architecture/overview/security">Security</Link>
   <Link className="service-card" to="/architecture/overview/blueprint">Blueprint</Link>
@@ -40,9 +41,10 @@ Follow the [Quick Start](/installation/k8shell-oss/quickstart) to get a working 
 
 **Services** — documentation for each k8shell service and how they interact:
 
-<div class="service-grid">
+<div className="service-grid">
   <Link className="service-card" to="/architecture/ssh-proxy">SSH Proxy</Link>
   <Link className="service-card" to="/architecture/identity">Identity</Link>
+  <Link className="service-card" to="/architecture/authz">Authz</Link>
   <Link className="service-card" to="/architecture/provisioner">Provisioner</Link>
   <Link className="service-card" to="/architecture/workspace">Workspace</Link>
   <Link className="service-card" to="/architecture/api-server">API Server</Link>
@@ -53,24 +55,24 @@ Follow the [Quick Start](/installation/k8shell-oss/quickstart) to get a working 
 
 **Installation** — step-by-step guides for deploying k8shell. 
 
-<div class="service-grid">
-  <Link className="service-card" to="/installation/k8shell-oss">k8shell OSS</Link>
-  <Link className="service-card" to="/installation/k8shell-oss/quickstart">Quickstart</Link>
+<div className="service-grid">
+  <Link className="service-card" to="/installation/">Installation</Link>
+  <Link className="service-card" to="/installation/quickstart">Quick Start</Link>
 </div>
 
 **Configuration** — Helm Charts reference and guides for configuring k8shell. 
 
-<div class="service-grid">
+<div className="service-grid">
   <Link className="service-card" to="/configuration/helm-charts">Helm Charts</Link>
   <Link className="service-card" to="/configuration/basic-configuration">Basic Configuration</Link>
 </div>
 
-**User Guide** — How to connect to and work within k8shell workspaces via Console, CLI, and SSH. 
+**User Guide** — How to connect to and work within k8shell workspaces via the Console and SSH. 
 
-<div class="service-grid">
-  <Link className="service-card" to="/user-guide/console">Console</Link>
-  <Link className="service-card" to="/user-guide/k8shell-cli">k8shell CLI</Link>
-  <Link className="service-card" to="/user-guide/ssh">SSH</Link>
-  <Link className="service-card" to="/user-guide/kbox-cli">kbox CLI</Link>
+<div className="service-grid">
+  <Link className="service-card" to="/user-guide/console-tour">Console</Link>
+  <Link className="service-card" to="/user-guide/workspaces/">Workspaces</Link>
+  <Link className="service-card" to="/user-guide/workspaces/connecting/">Connecting</Link>
 </div>
+
 

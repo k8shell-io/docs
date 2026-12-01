@@ -1,0 +1,56 @@
+# Workspace: k8shelld and what it talks to (steps match the list on the page)
+# All boxes 9x3. Arrows meet a box side at its middle: straight where aligned, otherwise one elbow.
+title: Workspace architecture
+nodes:
+  - id: sshproxy
+    label: SSH Proxy
+    category: access
+    at: [16, 0]
+    size: [9, 3]
+    link: /architecture/ssh-proxy/
+  - id: init
+    label: Init container
+    category: workspace
+    at: [1, 5]
+    size: [9, 3]
+  - id: kbox
+    label: kbox CLI
+    category: workspace
+    at: [1, 8.5]
+    size: [9, 3]
+  - id: apps
+    label: Apps
+    category: workspace
+    at: [1, 12]
+    size: [9, 3]
+    link: /architecture/workspace/apps
+  - id: k8shelld
+    label: k8shelld
+    sub: PID 1
+    category: core
+    at: [16, 8.5]
+    size: [9, 3]
+  - id: processes
+    label: User processes
+    sub: shells, commands
+    category: workspace
+    at: [16, 15.5]
+    size: [9, 3]
+  - id: apiserver
+    label: API Server
+    category: access
+    at: [32, 8.5]
+    size: [9, 3]
+    link: /architecture/api-server/
+groups:
+  - label: Workspace pod
+    at: [0.2, 3.6]
+    size: [25.9, 15.7]
+edges:
+  - {from: init.right, to: k8shelld.left@0.0833, via: [[13.5, 6.5], [13.5, 8.75]], label: copy tools, step: 1}
+  - {from: sshproxy.bottom, to: k8shelld.top, label: SSH channels, step: 2}
+  - {from: apiserver.left@0.2, to: k8shelld.right@0.2, label: web access, step: 3}
+  - {from: k8shelld.bottom, to: processes.top, label: "start, attach", step: 4}
+  - {from: kbox.right, to: k8shelld.left, label: "REST, socket", step: 5}
+  - {from: k8shelld.right@0.8, to: apiserver.left@0.8, label: credentials, step: 6}
+  - {from: k8shelld.left@0.9167, to: apps.right, via: [[13.5, 11.25], [13.5, 13.5]], label: supervise, step: 7}

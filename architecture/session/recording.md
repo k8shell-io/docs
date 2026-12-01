@@ -1,104 +1,75 @@
 ---
 sidebar_position: 2
+title: Session Recording
 ---
 
-import StandardInlineTable from '@site/src/components/StandardInlineTable';
+# Session Recording
 
-# Recording
+The Session Service can record the content of sessions for audit and replay: terminal sessions, commands, port forwards and file transfers, over SSH and in the Console's web terminal. Recording is off by default and is decided per session.
 
-The Session Service can record the content of SSH sessions to disk for audit and replay purposes. Recording is opt-in and operates independently of session metadata storage.
+## What is recorded
 
-## Stream types and formats
-
-Three SSH channel types can be recorded, each with a default format:
+Which channels of a session are recorded is decided by the [`session:record` policy](/architecture/authz/domain-ssh#sessionrecord) when the session starts, by default from the user's `record-<type>` roles. A workspace's recording override, set by an administrator, replaces the policy's decision for all later sessions to that workspace. The SSH Proxy records SSH sessions; the API Server records the Console's web terminal.
 
 <StandardInlineTable data={`
 columns:
-  - header: Stream type
+  - header: Type
+    width: 150px
+  - header: Channel
+    width: 200px
+  - header: Format
     width: 120px
-  - header: SSH channel
-    width: 180px
-  - header: Default format
-    width: 130px
-  - header: Description
+  - header: Content
 rows:
   - - "\`shell\`"
-    - "PTY shell channel"
+    - "Interactive shell"
     - "asciinema"
-    - "Interactive terminal sessions. Captures input/output chunks and terminal resize events."
+    - "Terminal output, input and resize events."
   - - "\`exec\`"
-    - "Non-PTY exec channel"
+    - "Command"
     - "asciinema"
-    - "Non-interactive command execution. Captures stdout/stderr output chunks."
+    - "The command's output."
   - - "\`tcpip\`"
-    - "direct-tcpip port forward"
-    - "pcap"
-    - "Port-forwarded TCP connections. Captures raw data chunks in PCAP format."
+    - "Port forward"
+    - "pcap-ng"
+    - "The forwarded traffic as a packet capture. All forwards of a session to the same destination share one capture file."
+  - - "\`sftp\`"
+    - "File transfer"
+    - "pcap-ng"
+    - "The SFTP protocol traffic."
+  - - "\`vscode_terminal\`"
+    - "VS Code terminal in a port forward"
+    - "asciinema"
+    - "Each integrated terminal of a VS Code remote session, as its own recording linked to the port forward, optionally with keystrokes. Without \`direct-tcpip\` in the policy's decision, only the terminals are recorded and no packet capture is kept."
 `} />
 
-Formats can be overridden per stream type via the `recording.formats` configuration map.
+[asciinema](https://docs.asciinema.org/manual/asciicast/v2/) recordings (`.cast`) can be replayed in the Console or with the asciinema player. pcap-ng captures (`.pcapng`) open in tools such as Wireshark.
 
-## Recording protocol
+## How recordings are written
 
-Each recording is a gRPC client-streaming call initiated by the SSH Proxy. The stream opens with a **header frame** containing session metadata, followed by a sequence of **chunk frames** (and **resize frames** for shell sessions). The Session Service writes frames to disk as they arrive and closes the file when the stream ends with `EOF`.
+Each recorded channel is a gRPC stream from the SSH Proxy or API Server to the Session Service: a header with the session, channel and user, then the data as it flows, and the end of the stream when the channel closes. The Session Service writes the data to a file as it arrives and indexes the recording in its [database](session-store.md#recording-index).
 
-### Header fields
+## Storage
 
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 180px
-  - header: Stream types
-    width: 160px
-  - header: Description
-rows:
-  - - "\`session_id\`"
-    - "all"
-    - "Unique ID of the SSH session."
-  - - "\`connection_id\`"
-    - "all"
-    - "Unique ID of the SSH connection. Used to group port-forward channels into a shared PCAP file."
-  - - "\`user_token\`"
-    - "all"
-    - "User JWT. The username is extracted from the token claims and used as the storage path prefix."
-  - - "\`started_at\`"
-    - "all"
-    - "Timestamp of channel open. Written into the recording file header."
-  - - "\`width\` / \`height\`"
-    - "shell"
-    - "Initial terminal dimensions."
-  - - "\`command\`"
-    - "exec"
-    - "The command that was executed."
-  - - "\`src_host\` / \`src_port\`"
-    - "tcpip"
-    - "Source address of the port-forwarded connection."
-  - - "\`dst_host\` / \`dst_port\`"
-    - "tcpip"
-    - "Destination address of the port-forwarded connection."
-`} />
-
-## File layout
-
-Recording files are written under the configured `storagePath`, organised by username and stream type:
+Recording files are written to the Session Service's recording storage, which the Helm chart backs with a persistent volume (`session.recording.persistentVolumeClaim`). All Session Service replicas must share it. Files are organized by day and session:
 
 ```
-<storagePath>/
-  <username>/
-    shell/
-      <session_id>.cast          # asciinema
-    exec/
-      <session_id>.cast
-    tcpip/
-      <connection_id>_<dst_host>_<dst_port>.pcap
+<storage>/
+  <yyyy>/<mm>/<dd>/
+    <session_id>/
+      <recording_id>.cast         # asciinema (.cast.gz with gzip)
+      <recording_id>.pcapng       # pcap-ng
+      <recording_id>.json         # metadata
 ```
 
-When gzip compression is enabled, `.gz` is appended to each file extension (e.g. `.cast.gz`).
+Next to each recording, a `.json` file holds its metadata (session, user, type, times, destination), so the files can be understood, and the index rebuilt, without the database. With `session.recording.gzip`, asciinema recordings are compressed; pcap-ng files never are.
 
-### Shared PCAP files
+## Reading recordings
 
-A single SSH connection can open multiple port-forward channels, potentially to different destinations. Each unique `(connection_id, dst_host, dst_port)` combination maps to its own PCAP file, and all channels to the same destination within one connection write into a single shared file. The file remains open until the SSH connection closes, at which point the SSH Proxy calls `EndRecordingSession` to flush and close all PCAP files associated with that connection.
+Users with the [`session:recording:read` permission](/architecture/authz/domain-ssh#sessionrecordingread) list, download and replay the recordings of a session in the Console or through the API. For terminal recordings, the Session Service also extracts the commands typed and their output, so a session can be reviewed command by command. Recordings of a terminal still running can be read while they are written, unless they are compressed.
 
-## Configuration
+## Retention
 
-Recording is configured under the `recording` block. See [Configuration](./configuration.md#recording) for all available fields.
+The Session Service can delete recordings, their files and index rows, a set time after they ended. The Helm chart doesn't configure this yet, so recordings are kept until they are removed by hand.
+
+See [session.recording](/configuration/helm-charts/service-values#sessionrecording) in the k8shell chart reference for the chart values.

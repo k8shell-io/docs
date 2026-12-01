@@ -15,16 +15,11 @@ hide_title: true
       "description": "Kubernetes-native platform for provisioning and accessing developer workspaces over SSH, browser-based Console, or API. Supports blueprint-driven provisioning, pluggable identity providers, session auditing, and multi-tenancy.",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Linux",
-      "softwareVersion": "OSS",
-      "license": "https://github.com/k8shell-io/k8shell/blob/main/LICENSE",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
+      "softwareVersion": "26.11.3",
+      "license": "https://docs.k8shell.io/licensing",
       "sameAs": [
         "https://github.com/k8shell-io",
-        "https://discord.gg/bKpF3T8Tb"
+        "https://discord.com/invite/gjpZumkNgZ"
       ]
     },
     {
@@ -34,7 +29,6 @@ hide_title: true
       "logo": "https://k8shell.io/img/k8shell-logo-full.svg",
       "sameAs": [
         "https://github.com/k8shell-io",
-        "https://x.com/k8shell_io",
         "https://www.linkedin.com/company/k8shell"
       ]
     }
@@ -49,18 +43,20 @@ We believe k8shell should be the platform for developing modern microservice arc
 
 ## 10,000 foot view
 
-* **Workspaces on demand:** Provision secure, ephemeral or persistent workspaces inside Kubernetes.  
-* **Security:**  OPA, TLS, pluggable identity providers, session auditing with eBPF, zero-trust ready.  
-* **Access via SSH:** No custom protocols, no plugins—just plain SSH. Works with any IDE, CLI, or terminal.  
-* **Browser-based Console:** Web terminal, file transfer, and workspace app access.  
-* **Blueprint-driven provisioning:** Reproducible workspaces: base images, volumes, networks, init scripts.  
-* **Integration with Kubernetes:** Token-based credential helpers, affinity, and resource isolation. 
-* **Persistence and storage:** Ephemeral or long-lived workspaces. Attach PVCs or object storage.  
-* **Universal language & tool support:** Go, Python, Java, Node.js, Rust… anything that runs in a container.  
-* **Observability:**  Logs, metrics, traces (OpenTelemetry).  
-* **Scaling & multi-tenancy:** Multi-user, multi-team, resource quotas.
-* **Extensible architecture:** REST and gRPC APIs, works with CI/CD pipelines.  
+* **Workspaces on demand:** Standalone, or injected next to a running service with hot reload.
+* **Security:** OPA, TLS, GitHub/Google/password sign-in, eBPF session auditing, zero-trust ready.
+* **Access via SSH:** Plain SSH from any IDE, CLI or terminal; no custom protocols or plugins.
+* **Browser-based Console:** Web terminal, file transfer, workspace apps and administration.
+* **Blueprint-driven provisioning:** Images, resources, GPUs, volumes, networks, schedules.
+* **Integration with Kubernetes:** Credential helpers, affinity and resource isolation.
+* **Persistence and storage:** Ephemeral or long-lived workspaces on PVCs or object storage.
+* **Any language or tool:** Go, Python, Java, Node.js, Rust… anything in a container.
+* **Observability:**  Logs, metrics, traces (OpenTelemetry).
+* **Scaling & multi-tenancy:** Organizations with their own namespace, quotas and node pools.
+* **GPU workspaces:** Whole GPUs or slices, with GPU usage per workspace and per node.
+* **Runs anywhere:** amd64 and arm64; full, namespaced-only or namespace-admin installs.
+* **Extensible architecture:** REST API (OpenAPI) and personal access tokens for CI/CD.
 
-All of this packaged as a Kubernetes-native platform. 
+All of this packaged as a Kubernetes-native platform.
 
-Deploy via Helm/ArgoCD, integrate with your cluster, and you’re ready to go.
+Install it on your cluster with the [Quick Start](installation/quickstart.md), and you’re ready to go.

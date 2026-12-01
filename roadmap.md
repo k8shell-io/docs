@@ -7,12 +7,16 @@ import StandardInlineTable from '@site/src/components/StandardInlineTable';
 
 # Roadmap
 
-k8shell already covers a broad set of functionality - SSH-based workspace access, blueprint-driven provisioning, identity and credential management, session auditing, workload injection, and more. As the platform matures, we are looking at expanding k8shell with new capabilities that address more advanced developer and operator workflows, tighter AI agent integration, and richer ecosystem support.
+k8shell already covers a broad set of functionality - SSH-based workspace access, blueprint-driven provisioning, identity and credential management, session auditing, workload injection, organizations with quotas, GPU workspaces, node usage, and more. As the platform matures, we are looking at expanding k8shell with new capabilities that address more advanced developer and operator workflows, tighter AI agent integration, and richer ecosystem support.
 
 This page gives a brief overview of the areas we are actively exploring in the near future. Timelines and scope may shift as we learn from early adopters and the community.
 
 :::info Shape the roadmap
-We prioritize based on feedback from users and Early Access partners. If a capability here is important to you — or if something is missing — reach out via [support](./support.md) or the [Early Access program](./licensing.md#early-access).
+We prioritize based on feedback from users. If a capability here is important to you — or if something is missing — reach out via [support](./support.md), or open or upvote an issue in the [k8shell issue tracker](https://github.com/k8shell-io/k8shell/issues).
+:::
+
+:::tip Recently shipped
+[Release 26.11.3](/releases/26.11.3) brought organizations with their own namespace and quotas, GPU workspaces, the node usage page, installation without cluster-scoped RBAC, arm64 images, and hot reload in injected workspaces.
 :::
 
 ## Upcoming capabilities
@@ -65,31 +69,14 @@ columns:
     width: 110px
 rows:
   - - "Micro-VM workspaces"
-    - "Provision workspaces inside micro-VMs (e.g. Firecracker) for hardware-level isolation -suitable for untrusted workloads, AI agents, and multi-tenant environments with strict security requirements."
+    - "Provision workspaces inside Firecracker micro-VMs for hardware-level isolation - suitable for untrusted workloads, AI agents, and multi-tenant environments with strict security requirements. Kata Containers already work today through the blueprint's runtime class."
     - "Mid-term"
-  - - "Namespace isolation profiles"
-    - "Configurable isolation tiers -shared namespace, dedicated namespace, or dedicated node - selectable per blueprint or per team."
+  - - "Isolation per blueprint or team"
+    - "A dedicated namespace or dedicated nodes selectable per blueprint or per team, in addition to the namespace and node pools every organization already has."
     - "Mid-term"
   - - "Multi-cloud workspace placement"
     - "Schedule workspaces across clusters in different cloud providers or regions, with placement rules defined per blueprint or team."
     - "Long-term"
-`} />
-
-### Authentication
-
-We are expanding authentication options to support a wider range of client environments and operator requirements.
-
-<StandardInlineTable data={`
-columns:
-  - header: Capability
-    width: 180px
-  - header: Description
-  - header: Horizon
-    width: 110px
-rows:
-  - - "Password authentication"
-    - "Support password-based authentication for SSH workspace access alongside existing public-key and certificate-based methods."
-    - "Near-term"
 `} />
 
 ### Integrations
@@ -123,24 +110,7 @@ columns:
     width: 110px
 rows:
   - - "OpenTelemetry dashboard"
-    - "Pre-built Grafana dashboards for k8shell services, covering workspace latency, provisioning throughput, SSH connection rates, and identity resolution."
-    - "Near-term"
-`} />
-
-### Open source
-
-The following components are already built and in use within k8shell but have not yet been publicly released. We plan to release them as open source.
-
-<StandardInlineTable data={`
-columns:
-  - header: Component
-    width: 180px
-  - header: Description
-  - header: Horizon
-    width: 110px
-rows:
-  - - "ZFS CSI driver and API Server"
-    - "The \`zfs-csi-k8shell\` CSI driver provisions NFS-backed storage from a ZFS storage API server. It is already used internally to back shared workspace storage. We plan to release it as open source."
+    - "Pre-built Grafana dashboards for k8shell services, covering workspace latency, provisioning throughput, SSH connection rates, and identity resolution ([#25](https://github.com/k8shell-io/k8shell/issues/25))."
     - "Near-term"
 `} />
 
@@ -153,7 +123,7 @@ columns:
   - header: Meaning
 rows:
   - - "**Near-term**"
-    - "Active development or in Early Access - expected within the next one to two releases."
+    - "Active development - expected within the next one to two releases."
   - - "**Mid-term**"
     - "Planned and scoped - expected within the next two to four releases."
   - - "**Long-term**"

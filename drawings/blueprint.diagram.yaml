@@ -1,0 +1,40 @@
+# How a workspace gets its configuration: blueprint inheritance and provisioning
+title: Blueprint inheritance and provisioning
+texts:
+  - {label: Platform, at: [11.5, 0.6]}
+  - {label: Repository, at: [34.5, 0.6]}
+  - {label: Kubernetes, at: [27, 9.1]}
+nodes:
+  - id: template
+    label: Template
+    sub: "isTemplate: true"
+    category: core
+    at: [0, 2]
+    size: [9, 5]
+  - id: blueprint
+    label: Blueprint
+    sub: "global or\norganization"
+    category: core
+    at: [14, 2]
+    size: [9, 5]
+  - id: custom
+    label: .k8shell
+    sub: custom blueprint
+    category: access
+    at: [30, 2]
+    size: [9, 5]
+  - id: values
+    label: Helm values
+    category: workspace
+    at: [30, 10]
+    size: [9, 5]
+  - id: pod
+    label: Workspace pod
+    category: infra
+    at: [14, 10]
+    size: [9, 5]
+edges:
+  - {from: template.right, to: blueprint.left, label: inherited by, dashed: true}
+  - {from: blueprint.right, to: custom.left, label: extended by, dashed: true}
+  - {from: custom.bottom, to: values.top, label: "merged by\nthe Provisioner"}
+  - {from: values.left, to: pod.right, label: creates}

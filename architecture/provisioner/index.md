@@ -1,20 +1,25 @@
+---
+sidebar_label: Provisioner
+title: Provisioner Service
+---
+
 # Provisioner Service
 
-The Provisioner is the platform component responsible for the full lifecycle of a workspace in Kubernetes — from assembling its configuration to creating or removing its resources.
+The Provisioner manages the full lifecycle of a workspace in Kubernetes: it assembles the workspace's configuration from its blueprint, checks that the workspace is allowed and fits, creates its resources, and stops, starts and removes it.
 
 The diagram below shows a high-level architecture with the Provisioner as the core component.
 
-![Provisioner Architecture](svg-gen:drawings/provisioner-architecture.excalidraw.svg)
+![Provisioner architecture](diagram:drawings/provisioner-architecture.diagram.yaml)
 
-The following sequence outlines the high-level interaction points for provisioner.
+The following list outlines the main interactions of the Provisioner.
 
 :::NumberedList
-* **Connectivity.** The API server and SSH Proxy interact with the Provisioner to look up workspaces, request provisioning, and trigger workspace deletion.
-* **Blueprint assembly.** Before any Kubernetes resource is created, the [blueprint manager](blueprint-manager.md) resolves and assembles the [workspace blueprint](blueprint.md). Blueprints can [inherit](blueprint-manager.md#inheritance-resolution) from higher-level definitions, and the manager merges the inheritance chain into a single resolved configuration that drives all subsequent steps.
-* **Resource provisioning.** The Provisioner verifies users' identity, retrieves custom blueprints and assembles final workspace blueprint.
-* **Authorization.** The Provisioner evaluates authorization policies for workspace provisioning and applies any obligations that may alter the final assembled blueprint. See [Workspace domain](../authz/domain-workspace.md) for more details.
-* **Provisioning.** The Provisioner uses the Kubernetes API to create the workspace resource set. Depending on the deployment model, it either creates a [standalone pod](standalone-pod.md) or [injects the workspace](workload-injection.md) into an existing workload by patching its pod template.
-* **Startup monitoring.** The Provisioner monitors the workspace startup process and publishes provisioning events to NATS. These events can be queried via the [workspace status API](provisioning-flow.md#job-tracking) and track progression until the workspace is ready or a failure is detected.
-* **Deletion and eject.** When a workspace is stopped or deleted, the Provisioner removes the associated Kubernetes resources. For injected workspaces it performs an [eject](workload-injection.md#eject) — reversing the pod template patch and deleting the namespaced resources created at injection time.
+* **Requests.** The SSH Proxy and the API Server ask the Provisioner to find, provision, start, stop and delete workspaces, and to change the resources, network and schedule of a running workspace.
+* **Blueprint assembly.** The [blueprint manager](blueprint-manager.md) resolves the [workspace blueprint](blueprint.md) and merges its [inheritance](blueprint-manager.md#inheritance-resolution) chain into one configuration. Blueprints come from files and, for blueprints of an organization, from PostgreSQL, which also holds the license state.
+* **Users and git blueprints.** The Provisioner looks up the user in Identity and, for a workspace defined by a k8shell file in a git repository, fetches that file through the user's identity provider.
+* **Authorization.** The Provisioner asks the Authorization service before provisioning and applies the blueprint patches it returns as obligations. See [Workspaces](../authz/domain-workspace.md) in the Authorization service.
+* **Provisioning.** Before creating anything, the Provisioner checks the license's limit of workspaces per organization and the organization's quota, with a dry run against the Kubernetes API. It then either creates a [standalone pod](standalone-pod.md) in the organization's namespace, which it creates on demand, or [injects the workspace](workload-injection.md) into an existing workload. Workspaces run on the nodes the organization's node selectors allow; GPU requests add the matching resources and node placement.
+* **Job tracking.** The Provisioner follows the workspace's startup and publishes the progress to NATS, where callers [track the provisioning job](provisioning-flow.md#job-tracking) until the workspace is ready or fails.
 :::
 
+Stopping a workspace deletes its pod and keeps its volumes; starting it again creates a new pod. Deleting a workspace removes all its resources; for an injected workspace this is an [eject](workload-injection.md#eject), which reverses the changes to the workload. When a blueprint sets a schedule, the Provisioner warns the user before the workspace expires, then stops it, and finally deletes it.

@@ -4,15 +4,15 @@ sidebar_position: 4
 
 # Tokens
 
-k8Shell uses two types of tokens: **JWTs** issued by the Identity service for authenticated sessions, and **Personal Access Tokens (PATs)** for long-lived programmatic access with explicit permission scopes.
+k8shell uses two types of tokens: **JWTs** issued by the Identity service for signed-in users, and **personal access tokens (PATs)** for long-lived programmatic access limited by scopes.
 
 ## JWT
 
-JWTs represent authenticated users and are presented to k8Shell services — such as the API Server and SSH Proxy — to authorize access to resources. They are short-lived by design (default TTL: 1 hour) and are not stored in the database. When a token expires, callers obtain a new one via the `IssueUserToken` RPC.
+JWTs represent signed-in users inside the platform: the API Server and SSH Proxy get them from Identity for a session or a personal access token, and pass them on to other services and to the Authorization service. Clients never present them to the API, which accepts only session cookies and personal access tokens. They are short-lived (1 hour by default) and are not stored in the database. When a token expires, callers get a new one with the `IssueUserToken` RPC.
 
 ### Claims
 
-Each token is a standard signed JWT. The following claims are embedded in every token:
+Each token is a standard signed JWT with the following claims:
 
 <StandardInlineTable data={`
 columns:
@@ -24,169 +24,145 @@ columns:
 rows:
   - - "Token ID"
     - "\`jti\`"
-    - "Unique identifier for this token. A randomly generated value, used to distinguish tokens issued at different times for the same user."
+    - "Unique, random identifier of this token."
   - - "Subject"
     - "\`sub\`"
     - "The user's username."
   - - "Issuer"
     - "\`iss\`"
-    - "The configured Identity issuer name (e.g. \`identity.k8shell\`)."
+    - "The Identity issuer name (\`identity.k8shell\` in the Helm chart)."
   - - "Issued At"
     - "\`iat\`"
-    - "Timestamp when the token was minted."
+    - "When the token was issued."
   - - "Expires At"
     - "\`exp\`"
-    - "Timestamp after which the token is no longer valid. Determined by \`jwtIssuer.expiry\` (default 1 hour)."
+    - "When the token expires. Set by \`identity.jwtIssuer.expiry\` (1 hour by default)."
   - - "Audience"
     - "\`aud\`"
-    - "Intended audience of the token (e.g. \`k8shell\`)."
+    - "Intended audience of the token (\`k8shell\` in the Helm chart)."
   - - "Email"
     - "\`email\`"
-    - "User's email address from the identity provider."
+    - "The user's email address."
   - - "Name"
     - "\`name\`"
-    - "User's full name."
-  - - "UID"
-    - "\`uid\`"
-    - "User's POSIX UID."
-  - - "GID"
-    - "\`gid\`"
-    - "User's primary POSIX GID."
+    - "The user's full name."
+  - - "UID / GID"
+    - "\`uid\`, \`gid\`"
+    - "The user's Linux user and primary group IDs."
   - - "Roles"
     - "\`roles\`"
-    - "List of RBAC roles assigned to the user."
+    - "The user's roles."
   - - "Organization"
-    - "\`organization\`"
+    - "\`org\`"
     - "The organization the user belongs to."
   - - "Source"
     - "\`source\`"
-    - "Name of the identity provider that owns the user record. Used by Identity when resolving a user from a token."
+    - "The identity provider that owns the user record."
+  - - "Shell"
+    - "\`shell\`"
+    - "The user's login shell."
+  - - "Sudo"
+    - "\`sudo\`"
+    - "Whether the user has sudo in workspaces."
 `} />
 
 ### Signing
 
-Identity supports two signing algorithms, configured via `jwtIssuer.signingMethod`:
+Identity signs tokens with ECDSA P-256 (`es256`) by default, using a private key that the Helm chart generates unless you provide one. RSA (`rs256`) is also supported. Set them with `identity.jwtIssuer.signingMethod` and `identity.jwtIssuer.privateKey`. The private key never leaves Identity; services that only verify tokens, such as the API Server, need only the public key.
 
-- **`es256`** — ECDSA with P-256. Requires a private key file (`jwtIssuer.privateKeyFile`). The corresponding public key is derived from the private key for verification.
-- **`rs256`** — RSA with SHA-256. Requires a private key file for signing. Verifiers use the corresponding public key file.
-
-The signing key never leaves the Identity process. Services that only need to verify tokens — such as the API Server and SSH Proxy — are configured with the public key only.
-
-See [Configuration — JWT issuer](./configuration.md#jwt-issuer) for all available fields.
+See [identity.jwtIssuer](/configuration/helm-charts/service-values#identityjwtissuer) in the k8shell chart reference.
 
 ### Authorization
 
-A JWT is the primary input to the authorization layer. When the API Server or SSH Proxy receives a request, it extracts the user identity and roles from the JWT and submits an authorization decision to the [Authorization service](../authz/). The Authz service evaluates the request against declarative [OPA](https://www.openpolicyagent.org/) policies written in Rego, organized into four policy domains — **User**, **Workspace**, **Session**, and **SSH** — each covering a distinct area of the platform.
+A JWT is the main input to authorization. When the API Server or SSH Proxy receives a request, it takes the user's identity and roles from the JWT and asks the [Authorization service](../authz/) for a decision. The Authorization service evaluates the request against [OPA](https://www.openpolicyagent.org/) policies written in Rego, organized into [policy domains](../authz/policy-domains.md).
 
-For details on how policies are structured and evaluated, see the [Authorization service](../authz/) documentation.
+## Personal access token (PAT)
 
-## Personal Access Token (PAT)
+PATs are opaque tokens, starting with `k8sh_`, for scripts, the CLI, and git. Users create them in the Console or through the API. A PAT always belongs to a user: it acts on that user's behalf and is subject to the same policies as the user's JWT. Each PAT has a name, a list of scopes, and an optional expiry; without an expiry it is valid until revoked.
 
-PATs are opaque tokens issued through the Identity API for programmatic access. A PAT is always linked to a specific user — it acts on that user's behalf and is subject to the same OPA policy rules as a JWT. A PAT may have a fixed expiry or may be valid indefinitely until explicitly revoked. PATs are accepted as bearer tokens by the API Server — see [Authentication](/architecture/api-server/authentication#api-path) for how they are handled at the request layer.
+Identity stores only a SHA-256 hash of the token, so the token is shown once, when it is created. It also records when the token was last used. Expired tokens are deleted after a retention period.
 
-Access is further constrained by **scopes**, which map to the authorization action strings evaluated by the policy engine. Scopes can only narrow the actions a PAT is permitted to perform — they cannot grant access that the user's policy would otherwise deny.
+The API Server accepts a PAT as a bearer token, and its git proxy accepts it as the password of HTTP Basic authentication. See [Authentication](/architecture/api-server/authentication#api-clients).
 
-### Scope grammar
+### Scopes
 
-A scope is a colon-separated string. The following forms are recognized:
+Scopes limit what a PAT can do. Each scope corresponds to an authorization action, and scopes can only narrow what the user may do: they never grant access the user's policies would deny.
+
+A scope is a colon-separated string:
 
 ```
-scope     = "*"
-          | domain ":" action
-          | domain ":" action ":" qualifier
-          | domain ":" action ":" "*"
-          | domain ":" "*"
+scope = "*"
+      | domain ":" action
+      | domain ":" action ":" qualifier
+      | domain ":" action ":" qualifier ":" constraint
+      | domain ":" action ":" "*"
+      | domain ":" action ":" "*" ":" constraint
+      | domain ":" "*"
 ```
 
-- The bare **`*`** wildcard grants unrestricted access to all actions.
-- A **`:*` suffix** expands to all recognized qualifiers within the prefix (e.g. `workspace:connect:*` covers all connection types).
-- A scope without a wildcard is **exact** — it matches only that specific action string. For example, `workspace:connect:webshell` does not implicitly cover `workspace:connect:webfiles`.
+- **`*`** allows every action.
+- A **`:*` suffix** covers everything under the prefix. For example, `workspace:connect:*` covers all connection types.
+- A scope without a wildcard is **exact**. For example, `workspace:connect:webshell` does not cover `workspace:connect:webfiles`.
+- The **`:self` constraint** limits a scope to the token owner's own resources. For example, `user:read:profile:self` reads only the owner's profile, and `workspace:*:self` allows any action on the owner's workspaces only. It is accepted by the `user:read`, `user:write` (except `sudo`, `locked`, `org`, and `posix`), `workspace`, `session:list`, and `token` scopes.
 
 ### Available scopes
 
-#### `workspace`
+The Console offers these scopes when you create a token, and the API Server lists them at `GET /api/v1/me/tokens/_schema`.
 
 <StandardInlineTable data={`
 columns:
-  - header: Scope
-    width: 240px
-  - header: Description
+  - header: Domain
+    width: 130px
+  - header: Scopes
+  - header: Wildcards
+    width: 200px
 rows:
-  - - "\`workspace:provision\`"
-    - "Provision a workspace."
-  - - "\`workspace:list\`"
-    - "List workspaces."
-  - - "\`workspace:create\`"
-    - "Create a new workspace."
-  - - "\`workspace:read\`"
-    - "Read workspace details."
-  - - "\`workspace:delete\`"
-    - "Delete a workspace."
-  - - "\`workspace:files\`"
-    - "Access workspace file browser."
-  - - "\`workspace:connect:webshell\`"
-    - "Open a web shell connection to a workspace."
-  - - "\`workspace:connect:webfiles\`"
-    - "Open a web file manager connection to a workspace."
-  - - "\`workspace:connect:portforward\`"
-    - "Open a port-forward connection to a workspace."
-  - - "\`workspace:app:install\`"
-    - "Install an app in a workspace."
-  - - "\`workspace:app:start\`"
-    - "Start a workspace app."
-  - - "\`workspace:app:stop\`"
-    - "Stop a workspace app."
+  - - "\`workspace\`"
+    - "Create, inspect, and connect to workspaces: \`workspace:list\`, \`workspace:create\`, \`workspace:read\`, \`workspace:update:cpu\`, \`workspace:update:memory\`, \`workspace:update:network\`, \`workspace:update:schedule\`, \`workspace:delete\`, \`workspace:start:force\`, \`workspace:files\`, \`workspace:connect:webshell\`, \`workspace:connect:webfiles\`, \`workspace:connect:proxy\`, \`workspace:app:read\`, \`workspace:app:install\`, \`workspace:app:start\`, \`workspace:app:stop\`"
+    - "\`workspace:*\`, \`workspace:update:*\`, \`workspace:connect:*\`, \`workspace:app:*\`"
+  - - "\`session\`"
+    - "Shell sessions run inside workspaces: \`session:list\`, \`session:recording:read\`, \`session:recording:override\`"
+    - "\`session:*\`"
+  - - "\`threat\`"
+    - "Threat detection by worktrace in workspaces: \`threat:list\`, \`threat:detection:override\`"
+    - "—"
+  - - "\`user\`"
+    - "Read and manage user accounts: \`user:list\`, \`user:read:profile\`, \`user:read:blueprints\`, \`user:read:roles\`, \`user:read:keys\`, \`user:read:repos\`, \`user:read:envvars\`, \`user:read:logins\`, \`user:read:credentials:kubernetes\`, \`user:read:credentials:git\`, \`user:read:credentials:registry\`, \`user:write:profile\`, \`user:write:roles\`, \`user:write:keys\`, \`user:write:password\`, \`user:write:sudo\`, \`user:write:locked\`, \`user:write:org\`, \`user:write:posix\`, \`user:write:envvars\`, \`user:write:logins\`, \`user:write:credentials:kubernetes\`, \`user:write:credentials:git\`, \`user:write:credentials:registry\`"
+    - "\`user:*\`, \`user:read:*\`, \`user:read:credentials:*\`, \`user:write:*\`, \`user:write:credentials:*\`"
+  - - "\`token\`"
+    - "Manage a user's personal access tokens: \`token:read\`, \`token:create\`, \`token:write\`, \`token:delete\`"
+    - "\`token:*\`"
+  - - "\`role\`"
+    - "Manage roles that bundle authz permissions and blueprint access: \`role:list\`, \`role:create\`, \`role:delete\`, \`role:update\`"
+    - "\`role:*\`"
+  - - "\`org\`"
+    - "Manage organizations: \`org:list\`, \`org:create\`, \`org:delete\`, \`org:update\`, \`org:envvar:read\`, \`org:envvar:write\`, \`org:node:write\`, \`org:quota:write\`"
+    - "\`org:*\`, \`org:envvar:*\`"
+  - - "\`blueprints\`"
+    - "Workspace blueprint definitions: \`blueprints:read\`, \`blueprints:write\`"
+    - "—"
+  - - "\`node\`"
+    - "The cluster's nodes and their usage: \`node:usage:read\`"
+    - "—"
+  - - "\`license\`"
+    - "The installation's license: \`license:write\`"
+    - "—"
+  - - "\`audit\`"
+    - "Recorded policy-evaluation audit entries: \`audit:list\`"
+    - "—"
+  - - "\`announcement\`"
+    - "Publish platform announcements: \`announcement:write\`"
+    - "—"
+  - - "\`git\`"
+    - "Use git through the API server's git proxy, with the user's stored git credentials. The token itself is never returned: \`git:fetch\`, \`git:push\`"
+    - "\`git:*\`"
 `} />
 
-Wildcard shortcuts: `workspace:*` (all workspace actions), `workspace:connect:*` (all connect types), `workspace:app:*` (all app operations).
+### Authorization of PAT requests
 
-#### `user`
+When the API Server receives a request with a PAT, both checks must pass:
 
-<StandardInlineTable data={`
-columns:
-  - header: Scope
-    width: 240px
-  - header: Description
-rows:
-  - - "\`user:list\`"
-    - "List users."
-  - - "\`user:read:profile\`"
-    - "Read a user's profile."
-  - - "\`user:read:sessions\`"
-    - "Read a user's sessions."
-  - - "\`user:read:credentials\`"
-    - "Read a user's stored credentials."
-  - - "\`user:read:blueprints\`"
-    - "Read a user's workspace blueprints."
-`} />
+1. **Policy check.** The policy is evaluated with the identity and roles of the token's user, exactly as for a JWT.
+2. **Scope check.** One of the token's scopes must cover the action, and its constraint, if any, must hold for the request.
 
-Wildcard shortcut: `user:read:*` (all readable data types).
-
-#### `session`
-
-<StandardInlineTable data={`
-columns:
-  - header: Scope
-    width: 240px
-  - header: Description
-rows:
-  - - "\`session:list\`"
-    - "List sessions."
-`} />
-
-Wildcard shortcut: `session:*` (all session actions).
-
-### Authorization
-
-When the API Server receives a request with a PAT, authorization is evaluated in two sequential steps:
-
-1. **Policy check** — the API Server evaluates the OPA policy using the linked user's identity and roles, exactly as it would for a JWT. The request is denied if policy does not permit the action for that user.
-2. **Scope check** — `ScopeAllows` checks the token's scope list against the action string. The request is denied if no scope covers the action.
-
-Both checks must pass. Because policy is evaluated first against the user's full permissions, scopes can only define a **subset** of what the user is allowed to do — they can never grant access that policy would otherwise deny.
-
-Scope matching rules (applied in order):
-
-1. A scope of `*` matches any action.
-2. A scope ending with `:*` matches any action that starts with the scope's prefix (e.g. `workspace:connect:*` matches `workspace:connect:webshell`).
-3. Any other scope is exact — it matches only when the action string is identical.
+Because the policy is checked against the user's full permissions, scopes can only select a subset of what the user may do.

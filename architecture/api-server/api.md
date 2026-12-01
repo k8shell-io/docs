@@ -1,119 +1,94 @@
 ---
 sidebar_position: 3
-title: API Reference
+title: API
 ---
 
-# API Reference
+# API
 
-The API Server exposes a REST API over HTTP. All endpoints are versioned under `/api/v1`. The browser-based Console and CLI are the primary callers.
+The API Server exposes a REST API over HTTP, versioned under `/api/v1`. The Console and the k8shell CLI use it for everything they do, and it is available to automation and integrations.
 
 :::tip Go SDK
 [k8shell-go](https://github.com/k8shell-io/k8shell-go) is the official Go client for this API. If you are building automation or tooling in Go, use it instead of calling the REST endpoints directly.
 :::
 
+## OpenAPI description
+
+The API Server serves an OpenAPI 3.1 description of every endpoint, with its parameters, request and response schemas and required authentication, at:
+
+```
+GET /api/v1/openapi
+```
+
+It needs no authentication. Load it into an OpenAPI viewer or a client generator for the full reference; this page only gives an overview.
 
 ## Authentication
 
-All endpoints except those under `/api/v1/auth` and `/api/v1/healthcheck` require a valid session. Requests must carry either a session cookie (web clients) or a bearer token (CLI and automation). Unauthenticated requests are rejected with `401 Unauthorized`. See [Authentication](./authentication.md) for details.
+All endpoints except sign-in, the health check, versions and the OpenAPI description require authentication:
 
-## Endpoints
+- **Session cookie**: the browser session the Console gets at sign-in.
+- **Bearer token**: `Authorization: Bearer <token>` with a [personal access token](/architecture/identity/tokens#personal-access-token-pat) (`k8sh_…`), limited by its scopes.
+- **Basic authentication**: for the git proxy only, with a personal access token as the password.
 
-### Health
+What a caller may do is decided by the [authorization policies](/architecture/authz/policy-domains). See [Authentication](authentication.md) for the details.
 
-Base path: `/api/v1`
+## API groups
 
-**`GET /healthcheck`** — Returns `200 OK` with a health status payload. 
+<StandardInlineTable data={`
+columns:
+  - header: Group
+    width: 140px
+  - header: Base path
+    width: 270px
+  - header: Purpose
+rows:
+  - - "auth"
+    - "\`/api/v1/auth\`"
+    - "Identity providers, sign-in with OAuth or password, the CLI's token, sign-out, and password reset."
+  - - "platform"
+    - "\`/api/v1/healthcheck\`, \`/versions\`, \`/openapi\`, \`/features\`, \`/license\`"
+    - "Health, service versions, this API description, enabled features, and the license."
+  - - "me"
+    - "\`/api/v1/me\`"
+    - "The signed-in user's own account: profile, credentials, keys, tokens, environment variables, settings, sign-in sessions, repositories, permissions and announcements."
+  - - "users"
+    - "\`/api/v1/users\`"
+    - "User administration: the same data as \`me\` for any user, and creating and deleting users."
+  - - "organizations"
+    - "\`/api/v1/organizations\`"
+    - "Organizations, their environment variables, node selectors, quotas, roles, blueprints and onboarding rules."
+  - - "workspaces"
+    - "\`/api/v1/workspaces\`"
+    - "Workspace lifecycle, details, resources, network, schedule, blueprint and its changes, usage, logs, apps, and recording and detection overrides."
+  - - "interactive"
+    - "\`/api/v1/workspaces/{name}/interactive\`, \`/files\`"
+    - "WebSocket terminal and file manager sessions, and file transfer."
+  - - "jobs"
+    - "\`/api/v1/jobs\`"
+    - "Progress of workspace provisioning jobs."
+  - - "blueprints"
+    - "\`/api/v1/blueprints\`"
+    - "The blueprint catalog, validation, and organization blueprints."
+  - - "inject"
+    - "\`/api/v1/inject\`"
+    - "Namespaces and workloads a workspace can be injected into."
+  - - "nodes"
+    - "\`/api/v1/nodes\`"
+    - "Node capacity and usage."
+  - - "sessions"
+    - "\`/api/v1/sessions\`"
+    - "Sessions, their recordings, recording content and the commands typed in them."
+  - - "audit"
+    - "\`/api/v1/audit\`"
+    - "The authorization audit trail."
+  - - "threats"
+    - "\`/api/v1/threats\`"
+    - "Threats detected by [Worktrace](/architecture/worktrace/)."
+  - - "announcements"
+    - "\`/api/v1/announcements\`"
+    - "Announcements shown to users."
+  - - "git"
+    - "\`/git\`"
+    - "The git proxy for workspaces, using the user's stored git credentials."
+`} />
 
-### Auth
-
-Base path: `/api/v1/auth`. No authentication required.
-
-**`GET /providers`** — Returns the list of configured identity providers available for login. 
-
-**`GET /login`** — Initiates the [OAuth web flow](/architecture/identity/user-management#web-flow) for the selected identity provider. Redirects the browser to the provider's authorization endpoint. 
-
-**`POST /callback`** — OAuth callback handler. Exchanges the authorization code for a user token, issues a session cookie, and redirects the browser back to the Console. 
-
-**`POST /logout`** — Invalidates the current session and clears the session cookie.
-
-### Current user
-
-Base path: `/api/v1/me`
-
-Convenience aliases that resolve to the authenticated user's own identity. Equivalent to calling the corresponding `/api/v1/users/:username/...` endpoint.
-
-**`GET /profile`** — Returns the authenticated user's profile.
-
-**`GET /sessions`** — Returns the authenticated user's workspace sessions.
-
-**`GET /credentials`** — Returns all credential records for the authenticated user.
-
-**`GET /credentials/:name`** — Returns the [credential helper](/architecture/identity/credential-helpers) record for `git`, `registry`, or `kubernetes`.
-
-**`GET /blueprints`** — Returns the blueprints available to the authenticated user.
-
-### Users
-
-Base path: `/api/v1/users`
-
-**`GET /`** — Returns all users known to the platform.
-
-**`GET /:username/profile`** — Returns the profile for the specified user.
-
-**`GET /:username/sessions`** — Returns workspace sessions for the specified user.
-
-**`GET /:username/credentials`** — Returns all credential records for the specified user.
-
-**`GET /:username/credentials/:name`** — Returns a [credential helper](/architecture/identity/credential-helpers) for a specific service for the user.
-
-**`GET /:username/blueprints`** — Returns the blueprints available to the specified user.
-
-### Workspaces
-
-Base path: `/api/v1/workspaces`
-
-**`GET /`** — Returns all workspaces visible to the authenticated user.
-
-**`POST /`** — Provisions a new workspace. The request body specifies the blueprint and user-string parameters. The API Server forwards the request to the [Provisioner](/architecture/provisioner) and returns a provision job ID for progress tracking.
-
-**`GET /:workspace_name`** — Returns the full details of a single workspace.
-
-**`DELETE /:workspace_name`** — [Deletes a workspace](/user-guide/kbox-cli/lifecycle#kbox-shutdown) and all its resources or a workspace pod (soft shutown)
-
-**`GET /:workspace_name/sysinfo`** — Returns system information for a workspace (CPU, memory, disk).
-
-**`GET /:workspace_name/interactive`** — Upgrades the connection to a WebSocket and starts an interactive CloudShell session. See [WebSocket](./access.md#websocket) for protocol details.
-
-### Workspace apps
-
-Base path: `/api/v1/workspaces/:workspace_name/apps`
-
-**`GET /`** — Returns the list of [apps](/architecture/workspace/apps) registered for the workspace. 
-
-**`GET /:app_name/logs`** — Streams logs from the specified app.
-
-**`POST /:app_name/install`** — Installs the specified app into the workspace.
-
-**`POST /:app_name/start`** — Starts the specified app.
-
-**`POST /:app_name/stop`** — Stops the specified app.
-
-### File transfer
-
-Base path: `/api/v1/workspaces/:workspace_name`
-
-**`GET /files`** — Downloads a file from the workspace. The file path is supplied as a query parameter. Routed to the workspace SFTP subsystem via k8shelld.
-
-**`PUT /files`** — Uploads a file to the workspace. The target path is supplied as a query parameter.
-
-### Provision jobs
-
-Base path: `/api/v1/jobs`
-
-**`GET /:job_id`** — Returns the current status of a workspace provisioning job. Jobs are short-lived and stored in NATS KV with a 10-minute TTL. Callers poll this endpoint after `POST /api/v1/workspaces` to track provisioning progress.
-
-### Internal
-
-Base path: `/api/v1/internal/users`
-
-**`POST /:username/token`** — Issues a short-lived user token for use inside a workspace. Called by k8shelld on behalf of a workspace process that needs to authenticate against the API Server. Not intended for external callers.
+Lists of users, organizations, workspaces, blueprints, sessions, announcements, audit records and threats can be searched: `POST <group>/_query` takes filters, sorting and paging, and `GET <group>/_schema` describes the fields that can be used.

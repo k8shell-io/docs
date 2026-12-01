@@ -1,0 +1,38 @@
+# SSH Shield: from a failed SSH login to a blocked IP (steps match the list on the page)
+# All boxes 9x3. Arrows meet a box side at its middle: straight where aligned, otherwise one elbow.
+title: SSH Shield architecture
+nodes:
+  - id: client
+    label: SSH client
+    category: client
+    at: [0, 0]
+    size: [9, 3]
+  - id: host
+    label: Entry point
+    sub: nftables, nfgate
+    category: security
+    at: [13, 0]
+    size: [9, 3]
+    link: /architecture/ssh-shield/nfgate
+  - id: proxy
+    label: SSH Proxy
+    category: access
+    at: [26, 0]
+    size: [9, 3]
+    link: /architecture/ssh-proxy/
+  - id: shield
+    label: SSH Shield
+    category: security
+    at: [13, 7]
+    size: [9, 3]
+  - id: nats
+    label: NATS
+    category: infra
+    at: [26, 7]
+    size: [9, 3]
+edges:
+  - {from: client.right, to: host.left, label: SSH, step: 1}
+  - {from: host.right, to: proxy.left, label: SSH, step: 2}
+  - {from: proxy.bottom, to: nats.top, label: failed logins, step: 3}
+  - {from: nats.left, to: shield.right, label: events, step: 4}
+  - {from: shield.top, to: host.bottom, label: block IP, step: 5}

@@ -5,62 +5,77 @@ title: Adding Blueprints
 
 # Adding Blueprints
 
-Blueprints define how workspaces are created — which container image to use, what resources to allocate, which init scripts to run, and more. The provisioner loads blueprints from Kubernetes ConfigMaps, allowing them to be managed independently of the chart and updated without a Helm release.
+A [blueprint](/architecture/overview/blueprint) describes a workspace: its image, resources, storage, init scripts and optional Podman sidecar. This page adds **global blueprints**, available to every organization, from ConfigMaps. Organization administrators can also create **organization blueprints** in the Console's blueprint editor, and developers can tailor a blueprint with a [`.k8shell` file](/architecture/overview/blueprint#the-k8shell-file) in their repository.
 
-## Creating a blueprint ConfigMap
+The chart installs the template `base` and, with `provisioner.includeBlueprintSamples` (the default), the sample blueprints `ubuntu`, `alpine` and `docker`.
 
-Organise blueprint definitions as `.yaml` files in a local directory, then create the ConfigMap with `kubectl`:
+## Write blueprint files
 
-```bash
-kubectl create configmap my-blueprints \
-  --from-file=blueprints/ \
-  --namespace k8shell-system \
-  --dry-run=client -o yaml | kubectl apply -f -
-```
-
-The blueprint ConfigMap must be created in the same namespace as the k8shell services, i.e. provisioner, ssh-proxy, identity, etc.
-
-:::info
-Using `--dry-run=client -o yaml | kubectl apply` rather than a plain `create` makes the operation idempotent — safe to re-run whenever the blueprint files change.
-:::
-
-A directory layout:
-
-```
-blueprints/
-  python-dev.yaml
-  node-dev.yaml
-```
-
-Each file contains a `blueprints` list. For example, `blueprints/python-dev.yaml`:
+Put each set of blueprints in a YAML file with a `blueprints` list, for example `blueprints/python.yaml`:
 
 ```yaml
 blueprints:
-  - name: python-dev
+  - name: python
+    description: Python 3.12 workspace.
     template: base
-    image: docker.io/python:3.12-slim
+    image: docker.io/library/python:3.12
+    resources:
+      cpu: 2
+      memory: 4Gi
+    storages:
+      home:
+        enabled: true
+        path: !cel "'/home/' + user.username"
+        claimSpec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 10Gi
+    initScripts:
+      - name: tools
+        script: |
+          pip install --user ipython
 ```
 
-### Blueprint Hierarchy
+- `template: base` inherits the chart's base template; a blueprint with `isTemplate: true` can serve as a template for others. See [Inheritance](/architecture/overview/blueprint#inheritance).
+- `!cel` values are evaluated when a workspace is provisioned. See [CEL evaluation](/architecture/provisioner/blueprint-manager#cel-evaluation).
+- All fields are listed in the [blueprint reference](/architecture/provisioner/blueprint). For images, storage and Podman see [Container Images](./container-images), [Configuring Storage](./configuring-storage) and [Configuring Podman](./configuring-podman).
 
-Every blueprint must reference a `template`. The built-in `base` template is the standard starting point. For more complex setups you can define your own template blueprints — set `isTemplate: true` on a blueprint and use its name as the `template` value in others. This lets you build a reusable hierarchy where shared configuration is defined once and inherited by multiple concrete blueprints. 
+## Load the blueprints
 
-See [Blueprint](/architecture/overview/blueprint) for general concepts and [Blueprint Reference](/architecture/provisioner/blueprint) for the full field reference.
+:::NumberedList
+* **Create the ConfigMap.** Create it from the directory in the release namespace. The keys become file names and must end in `.yaml` or `.yml`.
+* **Reference it.** Add the ConfigMap to `provisioner.blueprintFilesConfigMaps` and upgrade the release. The ConfigMap must exist first: the Provisioner doesn't start without it.
+* **Grant access.** Users can provision the blueprints granted to their roles. `admin` and `org-admin` have all of them; grant the new blueprints to other roles in the Console. See [Roles](/architecture/identity/user-management#roles).
+:::
 
-### Container Images
-
-Any OCI-compatible container image can be used — for example `python:3.12-slim` or a custom internal image. The workspace environment is bounded by what is installed in that image. 
-
-See [Container Images](/configuration/basic-configuration/container-images) for more details.
-
-## Referencing the ConfigMap
-
-Add the ConfigMap name to `provisioner.blueprintFilesConfigMaps` in `values.yaml` and apply the chart:
+```bash
+kubectl create configmap python-blueprints --from-file=blueprints/ \
+  --namespace k8shell-system --dry-run=client -o yaml | kubectl apply -f -
+```
 
 ```yaml
 provisioner:
   blueprintFilesConfigMaps:
-    - my-blueprints
+    - python-blueprints
 ```
 
-The provisioner mounts and reads the ConfigMap at startup. To apply blueprint changes after the initial deployment, update the ConfigMap (re-run the `kubectl apply` above) and restart the provisioner pod — no Helm upgrade required.
+File names must be unique across all blueprint ConfigMaps, and blueprint names across all files.
+
+## Update blueprints
+
+Run the same `kubectl create ... | kubectl apply -f -` command again. The Provisioner watches its blueprint files and reloads them when Kubernetes updates the mounted ConfigMap, which can take a minute; no restart or Helm upgrade is needed.
+
+The Provisioner validates the whole set at once. If a file has an error, it keeps the previous set and logs the error:
+
+```bash
+kubectl logs deploy/provisioner -n k8shell-system
+```
+
+Workspaces keep running with the blueprint they were provisioned from; the Console shows which workspaces have an outdated blueprint. See [Revisions](/architecture/provisioner/blueprint-manager#revisions) and [Validation](/architecture/provisioner/blueprint-manager#validation).
+
+## Replace the default blueprints
+
+`provisioner.blueprintsConfigMap` names a ConfigMap that replaces the chart's `base` and sample blueprints. It must define a `base` template if any blueprint extends it. To keep `base` but drop the samples, set `provisioner.includeBlueprintSamples: false`.
+
+All Provisioner values are listed in the [values reference](/configuration/helm-charts/service-values#provisioner).

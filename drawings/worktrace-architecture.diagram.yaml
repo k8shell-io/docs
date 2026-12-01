@@ -1,0 +1,53 @@
+# Worktrace: from kernel events to stored threats (steps match the list on the page)
+# All boxes 9x3. Arrows meet a box side at its middle: straight where aligned, otherwise one elbow.
+title: Worktrace architecture
+nodes:
+  - id: tetragon
+    label: Tetragon
+    sub: eBPF, every node
+    category: security
+    at: [0, 0]
+    size: [9, 3]
+  - id: detector
+    label: Detector
+    sub: DaemonSet
+    category: security
+    at: [13, 0]
+    size: [9, 3]
+  - id: api
+    label: API Server
+    category: access
+    at: [0, 7]
+    size: [9, 3]
+    link: /architecture/api-server/
+  - id: controller
+    label: Controller
+    sub: Deployment
+    category: security
+    at: [13, 7]
+    size: [9, 3]
+  - id: nats
+    label: NATS
+    category: infra
+    at: [26, 7]
+    size: [9, 3]
+  - id: postgres
+    label: PostgreSQL
+    category: infra
+    at: [10, 14]
+    size: [9, 3]
+  - id: provisioner
+    label: Provisioner
+    category: core
+    optional: true
+    at: [26, 14]
+    size: [9, 3]
+    link: /architecture/provisioner/
+edges:
+  - {from: tetragon.right, to: detector.left, label: "kernel\nevents", step: 1}
+  - {from: controller.top, to: detector.bottom, label: rules, step: 2}
+  - {from: detector.right, to: nats.top, via: [[30.5, 1.5]], label: threats, step: 3}
+  - {from: nats.left, to: controller.right, label: threats, step: 4}
+  - {from: controller.bottom@0.1667, to: postgres.top, label: store, step: 5}
+  - {from: api.right, to: controller.left, label: query, step: 6}
+  - {from: controller.bottom@0.8333, to: provisioner.left, via: [[20.5, 15.5]], label: "stop\nworkspace", step: 7, dashed: true}

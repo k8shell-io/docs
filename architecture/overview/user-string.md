@@ -86,7 +86,7 @@ rows:
     - "Name of a specific running workspace pod to connect to."
   - - "\`ns\`"
     - "explicit, named, repo"
-    - "Kubernetes namespace. Required when \`workload\` is set; must not appear without \`workload\` (in blueprint and repo forms)."
+    - "Kubernetes namespace. Required when \`workload\` is set; must not appear without \`workload\` (in blueprint and repo forms). Standalone workspaces run in the namespace of the user's organization, so \`ns\` is needed only to inject into a workload or to name a workspace in another namespace."
   - - "\`workload\`"
     - "explicit, repo"
     - "Kubernetes workload to inject into, in \`kind/name\` format (e.g. \`deployment/identity\`, \`statefulset/postgres\`, \`daemonset/agent\`). Must be paired with \`ns\`."

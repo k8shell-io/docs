@@ -8,7 +8,7 @@ A blueprint is the configuration template from which workspaces are provisioned.
 
 ## Platform blueprint fields
 
-Platform blueprints are created by platform administrators. A platform blueprint can be *concrete* — directly selectable by users — or a *template* (`isTemplate: true`), which exists only to be inherited from and cannot be provisioned directly. The platform blueprint defines following fields. 
+Platform blueprints are created by platform administrators. A platform blueprint can be *concrete* — directly selectable by users — or a *template* (`isTemplate: true`), which exists only to be inherited from and cannot be provisioned directly. A platform blueprint defines the following fields.
 
 <StandardInlineTable data={`
 columns:
@@ -40,6 +40,9 @@ rows:
   - - "\`imagePullPolicy\`"
     - string
     - "Image pull policy: \`Always\`, \`Never\`, or \`IfNotPresent\`. Default: \`IfNotPresent\`."
+  - - "\`runtimeClassName\`"
+    - string
+    - "Kubernetes runtime class of the workspace pod, for example a Kata Containers class to run the workspace in its own lightweight VM. See [Kata Containers](/architecture/workspace/podman-sidecar#kata-containers). Ignored for injected workspaces."
   - - "\`hostname\`"
     - string
     - "Pod hostname. Supports CEL expressions."
@@ -57,7 +60,7 @@ rows:
     - "Network policy configuration. See [Network](#network)."
   - - "\`resources\`"
     - object
-    - "CPU and memory limits. Default: \`500m\` / \`512Mi\`. See [Resources](#resources)."
+    - "CPU and memory limits, overcommit, and GPUs. Default limits: \`500m\` / \`512Mi\`. See [Resources](#resources)."
   - - "\`podman\`"
     - object
     - "Podman sidecar configuration. See [Podman](#podman)."
@@ -66,7 +69,10 @@ rows:
     - "Named storage volumes. See [Storage](#storage)."
   - - "\`initScripts\`"
     - list
-    - "Init scripts run on first workspace start. See [Init scripts](#init-scripts)."
+    - "Scripts run when the workspace starts. See [Init scripts](#init-scripts)."
+  - - "\`showInitScriptStatus\`"
+    - bool
+    - "Show the progress of init scripts when the user connects. Default: \`false\`."
   - - "\`securityContext\`"
     - object
     - "Kubernetes SecurityContext for the workspace container."
@@ -79,11 +85,14 @@ rows:
   - - "\`apps\`"
     - map
     - "In-workspace app definitions. See [Apps](#apps)."
+  - - "\`schedule\`"
+    - object
+    - "When the workspace may start and when it expires. See [Schedule](#schedule)."
 `} />
 
 ## Custom blueprint fields
 
-Custom blueprints are defined by developers in a `.k8shell.yaml` file at the root of their repository. A custom blueprint always references a platform blueprint as its parent via the `template` field and can override or extend a subset of its settings without requiring admin access. Custom blueprint defines following fileds.
+Custom blueprints are defined by developers in a `.k8shell` file at the root of their repository. A custom blueprint always references a platform blueprint as its parent via the `template` field and can override or extend a subset of its settings without requiring admin access. A custom blueprint defines the following fields.
 
 <StandardInlineTable data={`
 columns:
@@ -120,6 +129,9 @@ rows:
   - - "\`initScripts\`"
     - list
     - "Init scripts (appended to parent list). See [Init scripts](#init-scripts)."
+  - - "\`showInitScriptStatus\`"
+    - bool
+    - "Show the progress of init scripts when the user connects."
   - - "\`enableApps\`"
     - bool
     - "Enable app management."
@@ -129,7 +141,7 @@ rows:
 `} />
 
 :::info
-The division between platform and custom blueprint fields is deliberate. Fields that control security-sensitive configuration — such as Linux capabilities, security contexts, and k8shelld settings — are only available to platform administrators. Custom blueprints are intentionally limited to workload-level concerns, ensuring that developer-defined blueprints cannot circumvent platform security policy.
+The division between platform and custom blueprint fields is deliberate. Fields that control security-sensitive configuration, such as security contexts, the runtime class, the Podman sidecar, k8shelld settings, and the schedule, are only available to platform administrators. A repository's k8shell file can't, for example, lift an organization's schedule. Custom blueprints are intentionally limited to workload-level concerns, ensuring that developer-defined blueprints cannot circumvent platform security policy.
 ::: 
 
 ## k8shelld
@@ -152,7 +164,7 @@ rows:
     - "Image pull policy: \`Always\`, \`Never\`, or \`IfNotPresent\`."
   - - "\`ignoreOrphans\`"
     - list
-    - "Process names that k8shelld should not treat as orphans."
+    - "Regular expressions matched against the command line of processes that k8shelld should not treat as orphans. See [Process management](/architecture/workspace/process-management)."
   - - "\`connection.allowAnyNS\`"
     - bool
     - "Allow connections from any namespace."
@@ -163,7 +175,7 @@ rows:
 
 ## Resources
 
-CPU and memory limits applied to a container.
+Resources of a container: the workspace container (`resources`) or the Podman sidecar (`podman.resources`).
 
 <StandardInlineTable data={`
 columns:
@@ -179,11 +191,20 @@ rows:
   - - "\`memory\`"
     - string
     - "Required. Memory limit (e.g. \`512Mi\`, \`4Gi\`)."
+  - - "\`overcommit.cpu\`, \`overcommit.memory\`"
+    - number
+    - "Ratio of the limit to the request, at least \`1\`: the request is the limit divided by the ratio, so more workspaces fit on a node. Without it, the requests are \`0.1\` CPU and \`128Mi\`."
+  - - "\`gpu.count\`"
+    - int
+    - "Number of GPUs, 1 to 16. Workspace container only, and only when the Provisioner is configured for GPUs."
+  - - "\`gpu.memory\`, \`gpu.cores\`"
+    - int
+    - "A slice of each GPU instead of the whole GPU: memory in MiB, cores in percent (1 to 100)."
 `} />
 
 ## Network
 
-Network policy for the workspace pod.
+Network policy of the workspace pod.
 
 <StandardInlineTable data={`
 columns:
@@ -195,14 +216,25 @@ columns:
 rows:
   - - "\`networkPolicyClass\`"
     - string
-    - "Predefined policy class: \`workspace\`, \`system\`, \`isolated\`, \`user\`, or \`organization\`. Default: \`workspace\`."
+    - "Predefined policy class: \`workspace\`, \`user\`, \`organization\`, \`isolated\`, or \`system\`. Default: \`workspace\`. See [Access](/architecture/workspace/access#network-policy-classes)."
   - - "\`allowEgressToCIDRs\`"
     - list
     - "CIDR ranges to permit outbound traffic to."
   - - "\`allowEgressToPods\`"
     - list
     - "Pod label selectors to permit outbound traffic to."
+  - - "\`webProxy.port\`"
+    - int
+    - "A TCP port inside the workspace to publish through the web proxy, at \`<port>--<workspace>.<domain>\`."
+  - - "\`webProxy.allowedRoles\`"
+    - list
+    - "Roles allowed to reach the published port, besides the owner. Empty means only the owner."
+  - - "\`webProxy.alias\`"
+    - string
+    - "Optional friendly name for the route, unique in the organization. Supports CEL expressions. If another workspace holds it, the workspace starts without the alias."
 `} />
+
+What each network policy class allows, and how the egress rules and the web proxy work, is described in [Access](/architecture/workspace/access#network-policy).
 
 ## Storage
 
@@ -221,7 +253,7 @@ rows:
     - "Whether this storage is active."
   - - "\`id\`"
     - string
-    - "Alphanumeric identifier used for the underlying PVC or volume name."
+    - "Alphanumeric identifier of a \`shared\` storage, part of its PVC name. Supports CEL expressions."
   - - "\`type\`"
     - string
     - "Storage type: \`local\`, \`shared\`, \`emptyDir\`, or \`memory\`. Default: \`local\`."
@@ -236,7 +268,7 @@ rows:
     - "Size limit for \`emptyDir\` and \`memory\` types (Kubernetes resource quantity)."
   - - "\`existingClaim\`"
     - string
-    - "Required for \`shared\` type. Name of an existing PVC to mount."
+    - "Must be set for an enabled \`shared\` storage in this release, but its value is not used: the shared PVC is named \`pvc-<storage>-<id>\`. See [Shared storage](/architecture/workspace/storage#shared-storage)."
   - - "\`fsOwnerUid\`"
     - int
     - "UID for fsGroup volume ownership fix-up."
@@ -253,7 +285,7 @@ rows:
 
 ## Podman
 
-Configuration for the optional Podman sidecar that enables Docker-in-Docker workloads.
+Configuration of the optional [Podman sidecar](/architecture/workspace/podman-sidecar), which lets users run containers inside their workspace.
 
 <StandardInlineTable data={`
 columns:
@@ -266,12 +298,30 @@ rows:
   - - "\`enabled\`"
     - bool
     - "Enable the Podman sidecar. Default: \`false\`."
+  - - "\`profile\`"
+    - string
+    - "\`privileged\`, \`rootless\`, or \`kata\`. Fills in the security context, configuration files and storage for that way of running Podman. See [Profiles](/architecture/workspace/podman-sidecar#profiles)."
   - - "\`image\`"
     - string
     - "Podman container image. Required when enabled."
   - - "\`resources\`"
     - object
     - "CPU and memory limits for the Podman container. Default: \`500m\` / \`512Mi\`."
+  - - "\`startupScript\`"
+    - string
+    - "Script run in the Podman container before Podman starts."
+  - - "\`initContainers\`"
+    - list
+    - "Containers run before the Podman sidecar starts, each with \`name\`, \`image\`, \`command\`, and the \`storages\` it mounts."
+  - - "\`socketMedium\`"
+    - string
+    - "\`Memory\` to keep the Podman socket on a memory-backed volume."
+  - - "\`cacheTrimSeconds\`"
+    - int
+    - "How often the page cache of the Kata VM is dropped, in seconds (at least 30). Kata only."
+  - - "\`storageImage\`"
+    - object
+    - "Keeps Podman's storage in a disk image (\`mode\`: \`file\` or \`block\`, \`size\`, \`storage\`, \`diskPath\`, \`mountPath\`, \`initImage\`), see [Kata Containers](/architecture/workspace/podman-sidecar#kata-containers)."
   - - "\`createDockerSockSymlink\`"
     - bool
     - "Create a \`/var/run/docker.sock\` symlink pointing to the Podman socket. Default: \`false\`."
@@ -283,15 +333,17 @@ rows:
     - "Extra files to mount into the Podman container."
   - - "\`storages\`"
     - map
-    - "Podman-specific storage volumes."
+    - "Podman-specific storage volumes. Podman keeps its images and containers in the storage named \`graphdb\`."
   - - "\`securityContext\`"
     - object
     - "Kubernetes SecurityContext for the Podman container."
 `} />
 
+How the sidecar works, what each profile does, and how to run it with Kata Containers is described in [Podman Sidecar](/architecture/workspace/podman-sidecar).
+
 ## Init scripts
 
-A list of named shell scripts that run once on the first workspace start.
+A list of named shell scripts that run when the workspace starts: by default only on its first start, with `always` on every start. See [Init and bootstrap](/architecture/workspace/init-bootstrap).
 
 <StandardInlineTable data={`
 columns:
@@ -307,6 +359,9 @@ rows:
   - - "\`script\`"
     - string
     - "Required. Shell script content."
+  - - "\`always\`"
+    - bool
+    - "Run on every start, not only the first. Default: \`false\`."
 `} />
 
 ## Apps
@@ -361,3 +416,34 @@ rows:
     - string
     - "App protocol: \`http\`, \`https\`, \`ws\`, \`wss\`, \`tcp\`, or \`udp\`."
 `} />
+
+## Schedule
+
+When a workspace may start and when it expires. Only platform blueprints can set it.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 220px
+  - header: Type
+    width: 85px
+  - header: Description
+rows:
+  - - "\`timezone\`"
+    - string
+    - "IANA time zone (e.g. \`Europe/Prague\`) for times without an offset. Default: the deployment's."
+  - - "\`from\`"
+    - string
+    - "The earliest time the workspace may be provisioned."
+  - - "\`to\`"
+    - string
+    - "The time the workspace expires. Unset: it never expires."
+  - - "\`stopGrace\`"
+    - duration
+    - "How long after \`to\` the workspace is stopped, e.g. \`2h\`. Unset: right away."
+  - - "\`terminateGrace\`"
+    - duration
+    - "How long a stopped workspace is kept before it is deleted, e.g. \`7d\`. Unset: never deleted."
+`} />
+
+Before a workspace expires, its user is warned. Administrators can change the schedule of a running workspace.

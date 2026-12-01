@@ -1,0 +1,77 @@
+# SSH Proxy: what it talks to during an SSH session (steps match the list on the page)
+# All boxes 9x3. Arrows meet a box side at its middle: straight where aligned, otherwise one elbow.
+title: SSH Proxy architecture
+nodes:
+  - id: identity
+    label: Identity
+    category: core
+    at: [3, 0]
+    size: [9, 3]
+    link: /architecture/identity/
+    ports: [{side: bottom, label: gRPC, kind: grpc}]
+  - id: authz
+    label: Authz
+    category: core
+    at: [13.5, 0]
+    size: [9, 3]
+    link: /architecture/authz/
+    ports: [{side: bottom, label: gRPC, kind: grpc}]
+  - id: session
+    label: Session
+    category: core
+    at: [24, 0]
+    size: [9, 3]
+    link: /architecture/session/
+    ports: [{side: bottom, label: gRPC, kind: grpc}]
+  - id: client
+    label: SSH client
+    category: client
+    at: [0, 8]
+    size: [9, 3]
+  - id: proxy
+    label: SSH Proxy
+    category: access
+    at: [13.5, 8]
+    size: [9, 3]
+    link: /architecture/ssh-proxy/
+    ports: [{side: left, label: SSH, kind: ssh}]
+  - id: provisioner
+    label: Provisioner
+    category: core
+    at: [27, 8]
+    size: [9, 3]
+    link: /architecture/provisioner/
+    ports: [{side: left, label: gRPC, kind: grpc}]
+  - id: shield
+    label: SSH Shield
+    category: security
+    optional: true
+    at: [10.5, 14.5]
+    size: [9, 3]
+    link: /architecture/ssh-shield/
+    ports: [{side: top, label: NATS, kind: nats}]
+  - id: k8shelld
+    label: k8shelld
+    category: core
+    at: [27, 14.5]
+    size: [9, 3]
+    link: /architecture/workspace/
+    ports: [{side: left, label: gRPC, kind: grpc}]
+  - id: podman
+    label: Podman
+    category: workspace
+    optional: true
+    at: [27, 18]
+    size: [9, 3]
+groups:
+  - label: Workspace
+    at: [26.2, 13.2]
+    size: [10.6, 8.6]
+edges:
+  - {from: client.right, to: proxy.left, label: SSH, step: 1}
+  - {from: proxy.top@0.1667, to: identity.bottom, via: [[15, 6.5], [7.5, 6.5]], label: authentication, step: 2}
+  - {from: proxy.bottom@0.1667, to: shield.top, label: "publish failed\nauth attempts", step: 3}
+  - {from: proxy.top, to: authz.bottom, label: authorization, step: 4}
+  - {from: proxy.top@0.8333, to: session.bottom, via: [[21, 6.5], [28.5, 6.5]], label: "store,\nrecord", step: 5}
+  - {from: proxy.right, to: provisioner.left, label: provision, step: 6}
+  - {from: proxy.bottom@0.8333, to: k8shelld.left, label: "SSH → gRPC", step: 7}

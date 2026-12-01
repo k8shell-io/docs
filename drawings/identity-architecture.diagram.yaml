@@ -1,0 +1,82 @@
+# Identity service: callers, identity providers and dependencies (steps match the list on the page)
+# All boxes 9x3. Arrows meet a box side at its middle: straight where aligned, otherwise one elbow
+# (the outer boxes of the left and right columns fan out from Identity).
+title: Identity architecture
+nodes:
+  - id: apiserver
+    label: API Server
+    category: access
+    at: [11, 0]
+    size: [9, 3]
+    link: /architecture/api-server/
+  - id: provisioner
+    label: Provisioner
+    category: core
+    at: [21.5, 0]
+    size: [9, 3]
+    link: /architecture/provisioner/
+  - id: sshproxy
+    label: SSH Proxy
+    category: access
+    at: [0, 4.5]
+    size: [9, 3]
+    link: /architecture/ssh-proxy/
+  - id: postgres
+    label: PostgreSQL
+    category: infra
+    at: [0, 8]
+    size: [9, 3]
+  - id: smtp
+    label: Mail server
+    category: infra
+    optional: true
+    at: [0, 11.5]
+    size: [9, 3]
+  - id: identity
+    label: Identity
+    category: core
+    at: [16, 8]
+    size: [9, 3]
+  - id: github
+    label: GitHub IdP
+    category: idp
+    at: [31.5, 4.5]
+    size: [9, 3]
+  - id: google
+    label: Google IdP
+    category: idp
+    optional: true
+    at: [31.5, 8]
+    size: [9, 3]
+  - id: custom
+    label: Your IdP
+    category: idp
+    optional: true
+    at: [31.5, 11.5]
+    size: [9, 3]
+  - id: authz
+    label: Authz
+    category: core
+    at: [10.5, 15]
+    size: [9, 3]
+    link: /architecture/authz/
+  - id: kubernetes
+    label: Kubernetes API
+    category: infra
+    at: [20.5, 15]
+    size: [9, 3]
+groups:
+  - label: IdP plugins (gRPC)
+    at: [30.7, 3.1]
+    size: [10.6, 12.2]
+edges:
+  - {from: sshproxy.right, to: identity.left@0.0833, via: [[14, 6], [14, 8.25]], label: "onboard,\nauthenticate", labelAt: start, step: 1}
+  - {from: apiserver.bottom@0.7222, to: identity.top@0.1667, label: "sign in,\ntokens", step: 1}
+  - {from: provisioner.bottom@0.2222, to: identity.top@0.8333, label: find users, step: 2}
+  - {from: identity.bottom@0.1667, to: authz.top@0.7778, label: authorize, step: 3}
+  - {from: identity.left@0.5, to: postgres.right, label: store, step: 4}
+  - {from: identity.right@0.0833, to: github.left, via: [[28, 8.25], [28, 6]], label: OAuth, labelAt: start, step: 6}
+  - {from: identity.right@0.5, to: google.left}
+  - {from: identity.right@0.9167, to: custom.left, via: [[28, 10.75], [28, 13]]}
+  - {from: identity.bottom@0.8333, to: kubernetes.top@0.3333, label: "k8s tokens", step: 7}
+  - {from: identity.left@0.9167, to: smtp.right, via: [[14, 10.75], [14, 13]], label: email, step: 9, dashed: true}

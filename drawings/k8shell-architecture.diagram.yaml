@@ -1,0 +1,58 @@
+# k8shell components (architecture overview)
+title: k8shell components
+legend: true
+columns:
+  - title: Clients
+    category: client
+    nodes:
+      - label: SSH client
+      - label: Browser
+      - label: k8shell CLI
+  - title: Access
+    category: access
+    nodes:
+      - label: SSH Proxy
+        link: /architecture/ssh-proxy/
+      - label: API Server
+        link: /architecture/api-server/
+      - label: Console
+        link: /user-guide/console-tour
+  - title: Core services
+    category: core
+    nodes:
+      - label: Identity
+        link: /architecture/identity/
+      - label: Authz
+        link: /architecture/authz/
+      - label: Session
+        link: /architecture/session/
+      - label: Provisioner
+        link: /architecture/provisioner/
+      - label: k8shelld
+        link: /architecture/workspace/
+  - title: Identity providers
+    category: idp
+    nodes:
+      - label: GitHub
+        optional: true
+      - label: Google
+        optional: true
+  - title: Security
+    category: security
+    nodes:
+      - label: SSH Shield
+        optional: true
+        link: /architecture/ssh-shield/
+      - label: nfgate
+        optional: true
+        link: /architecture/ssh-shield/nfgate/
+      - label: Worktrace
+        optional: true
+        link: /architecture/worktrace/
+  - title: Infrastructure
+    category: infra
+    nodes:
+      - label: PostgreSQL
+      - label: NATS
+      - label: cert-manager
+        optional: true

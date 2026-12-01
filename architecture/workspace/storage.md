@@ -5,13 +5,13 @@ title: Storage
 
 # Storage
 
-Workspace storage mounts PersistentVolumeClaims at specified paths inside the workspace container. Data written to these mounts persists independently of the pod lifecycle and does not contribute to the container's ephemeral storage consumption.
+Workspace storage mounts volumes at paths defined in the blueprint's `storages` section. Persistent volumes keep their data independently of the pod, so it survives stopping and starting the workspace, and doesn't count against the container's ephemeral storage. All storage fields are listed in [Blueprint](/architecture/provisioner/blueprint#storage).
 
 ## Storage types
 
 ### Local storage
 
-A local storage is provisioned per workspace. Each workspace gets its own PVC, created when the workspace is provisioned and bound to that workspace. When the workspace is deleted, the PVC can be retained or deleted depending on the storage class configuration.
+A local storage is provisioned per workspace. Each workspace gets its own PVC, `pvc-<workspace>-<storage>`, created with the workspace's Helm release in its namespace. Stopping the workspace keeps it; deleting the workspace deletes the PVC, and whether the data is kept then depends on the reclaim policy of the storage class.
 
 A typical use is the user's home directory:
 
@@ -23,19 +23,21 @@ storages:
     path: !cel "'/home/' + user.username"
     readonly: false
     claimSpec:
-      storageClassName: openebs-zfs
+      storageClassName: openebs-zfs   # example: a node-local storage class
       accessModes:
-        - ReadWriteMany
+        - ReadWriteOnce
       resources:
         requests:
           storage: 10Gi
 ```
 
-The `path` field here uses a CEL expression to compute `/home/<username>` at provisioning time. In the above example, we use `openebs-zfs` storage class that defines a node-local ZFS volume provisioner, binding each workspace PVC to a ZFS dataset on the node where the pod is scheduled.
+The `path` field here uses a CEL expression to compute `/home/<username>` at provisioning time. The example uses `openebs-zfs`, a node-local ZFS provisioner that binds each workspace's PVC to a ZFS dataset on the node where the pod runs.
+
+In an [injected workspace](deployment-models.md#limitations), local storages that use `ReadWriteOnce` or are mounted under `/home/` are not created.
 
 ### Shared storage
 
-A shared storage is provisioned once and reused by all workspaces that reference it. The provisioner uses the `id` field to identify the shared claim — if a PVC with that identity already exists, it is reused rather than created again. This makes shared storage suitable for team-wide datasets, or anything that should be accessible across multiple workspaces simultaneously.
+A shared storage is provisioned once and reused by all workspaces that reference it. Its PVC is named `pvc-<storage>-<id>` (or `pvc-<storage>` without an `id`) and lives in the organization's namespace, so it is shared by workspaces of the same organization only. If the PVC already exists, it is reused as it is; when its size or storage class differs from the blueprint's `claimSpec`, the difference is logged and not applied. With a CEL expression in `id`, one blueprint can give each team its own shared volume. This makes shared storage suitable for team-wide datasets, or anything that should be accessible across multiple workspaces simultaneously.
 
 ```yaml
 storages:
@@ -46,24 +48,17 @@ storages:
     path: /opt/shared
     readonly: false
     claimSpec:
-      storageClassName: zfs-csi-k8shell-test
+      storageClassName: nfs-client   # example: a ReadWriteMany storage class
       accessModes:
         - ReadWriteMany
       resources:
         requests:
           storage: 50Gi
-    claimSpecAnnotations:
-      zfs-csi.k8shell.io/volume-name: !cel "metadata.repoOwner + '/shared'"
-      zfs-csi.k8shell.io/squash: "all_squash"
-      zfs-csi.k8shell.io/squash-uid: !cel "user.uid"
-      zfs-csi.k8shell.io/squash-gid: !cel "user.gid"
 ```
 
-Because the same PVC is mounted by multiple pods concurrently, the storage class must support `ReadWriteMany`. 
+`claimSpecAnnotations` adds annotations to the PVC, for storage classes that read their settings from there.
 
-:::info 
-The `zfs-csi-k8shell-test` storage class uses the `zfs-csi-k8shell` driver, a CSI driver developed specifically for k8shell. It provisions NFS-backed storage from a ZFS storage server, exposing ZFS datasets over NFS and presenting them as Kubernetes PersistentVolumes. We plan to release it as open source.
-:::
+Because the same PVC is mounted by multiple pods concurrently, the storage class must support `ReadWriteMany`. 
 
 ### Memory storage
 
@@ -97,37 +92,9 @@ storages:
 
 The `sizeLimit` field sets a quota on the emptyDir volume. If the volume exceeds this limit, the pod may be evicted. When omitted, the volume can grow to fill the available space on the node's backing storage.
 
-### Fields
+### Volume ownership
 
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 200px
-  - header: Description
-rows:
-  - - "\`enabled\`"
-    - "Whether this storage is active in this blueprint."
-  - - "\`type\`"
-    - "\`local\`, \`shared\`, \`memory\`, or \`emptyDir\`. Controls whether a PVC is created per workspace, shared across workspaces, or an ephemeral volume is used."
-  - - "\`id\`"
-    - "Shared storage only. Identity key used to find or create the shared PVC."
-  - - "\`path\`"
-    - "Mount path inside the workspace container. Supports CEL expressions."
-  - - "\`sizeLimit\`"
-    - "Memory and emptyDir storage only. Maximum size of the ephemeral volume."
-  - - "\`readonly\`"
-    - "Mount the volume read-only."
-  - - "\`existingClaim\`"
-    - "Name of an existing PVC to mount. Mutually exclusive with \`claimSpec\`."
-  - - "\`claimSpec\`"
-    - "Kubernetes PVC spec used to create the PVC resource."
-  - - "\`claimSpecAnnotations\`"
-    - "Annotations added to the PVC. Storage-class-specific."
-  - - "\`fsOwnerUid\`"
-    - "UID to set as the owner of the volume root during the init phase. Applied by the init container before the main container starts."
-  - - "\`fsOwnerGid\`"
-    - "GID to set as the owner of the volume root during the init phase."
-`} />
+`fsOwnerUid` and `fsOwnerGid` set the owner of a volume's root directory. The init container applies them before the workspace starts, for volumes that the user or a sidecar must be able to write to, such as the [Podman graph storage](./podman-sidecar.md#graph-storage).
 
 ## Node-local storage
 
@@ -137,4 +104,4 @@ Node-local storage is useful for high-I/O workloads or when you need a hard cap 
 
 ## Inspecting storage usage
 
-`kbox info` prints current storage usage for the workspace, including size and used capacity for each mounted storage. This is the quickest way to check how much of an allocated storage a user has consumed.
+`kbox info` prints the workspace's resources and usage, including the size and used capacity of each mounted storage, and the usage of its GPUs. This is the quickest way to check how much of an allocated storage a user has consumed.
