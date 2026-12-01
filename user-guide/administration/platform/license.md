@@ -1,6 +1,9 @@
 ---
 sidebar_position: 2
 title: License
+see_also:
+  - label: Security
+    href: /architecture/overview/security
 ---
 
 # License

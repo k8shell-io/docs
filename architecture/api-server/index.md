@@ -1,6 +1,15 @@
 ---
 sidebar_label: API Server
 title: API Server
+see_also:
+  - label: "Signing In"
+    href: /user-guide/sign-in
+  - label: "Sign-ins and Devices"
+    href: /user-guide/account/sign-ins
+  - label: "Access Tokens"
+    href: /user-guide/account/access-tokens
+  - label: "Applications"
+    href: /user-guide/workspaces/workspace-home/applications
 ---
 
 # API Server

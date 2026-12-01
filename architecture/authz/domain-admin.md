@@ -1,6 +1,11 @@
 ---
 sidebar_position: 6
 title: Administration
+see_also:
+  - label: "Overview (Administration)"
+    href: /user-guide/administration/overview
+  - label: "Organizations (Administration)"
+    href: /user-guide/administration/organizations
 ---
 
 # Administration

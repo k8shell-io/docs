@@ -1,6 +1,11 @@
 ---
 sidebar_position: 9
 title: Storage
+see_also:
+  - label: "File Transfer"
+    href: /user-guide/workspaces/connecting/files
+  - label: "Files and Storage"
+    href: /user-guide/workspaces/working/storage
 ---
 
 # Storage

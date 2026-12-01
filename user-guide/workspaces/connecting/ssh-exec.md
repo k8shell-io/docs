@@ -1,6 +1,11 @@
 ---
 sidebar_position: 3
 title: Shells and Commands
+see_also:
+  - label: Protocol Support
+    href: /architecture/ssh-proxy/protocol-support
+  - label: Process Management
+    href: /architecture/workspace/process-management
 ---
 
 # Shells and Commands

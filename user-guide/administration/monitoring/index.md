@@ -1,6 +1,13 @@
 ---
 sidebar_position: 1
 title: Monitoring
+see_also:
+  - label: "Authorization Service"
+    href: /architecture/authz/
+  - label: "Worktrace"
+    href: /architecture/worktrace/
+  - label: "Provisioner Service"
+    href: /architecture/provisioner/
 ---
 
 # Monitoring

@@ -1,6 +1,11 @@
 ---
 sidebar_position: 1
 title: Your Profile
+see_also:
+  - label: User Management
+    href: /architecture/identity/user-management
+  - label: User and Token Policies
+    href: /architecture/authz/domain-user
 ---
 
 # Your Profile

@@ -1,6 +1,11 @@
 ---
 sidebar_position: 3
 title: Sign-ins and Devices
+see_also:
+  - label: API Authentication
+    href: /architecture/api-server/authentication
+  - label: Tokens
+    href: /architecture/identity/tokens
 ---
 
 # Sign-ins and Devices

@@ -1,5 +1,12 @@
 ---
 sidebar_position: 2
+see_also:
+  - label: "Signing In"
+    href: /user-guide/sign-in
+  - label: "Signing In over SSH"
+    href: /user-guide/workspaces/connecting/authentication
+  - label: "Onboarding Rules (Administration)"
+    href: /user-guide/administration/users/onboarding
 ---
 
 # Identity Providers

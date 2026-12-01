@@ -1,5 +1,8 @@
 ---
 sidebar_position: 4
+see_also:
+  - label: "Threats (Administration)"
+    href: /user-guide/administration/monitoring/threats
 ---
 
 # Behavioral Detection

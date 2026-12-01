@@ -2,6 +2,13 @@
 sidebar_position: 1
 sidebar_label: SSH
 title: Connecting over SSH
+see_also:
+  - label: SSH Proxy
+    href: /architecture/ssh-proxy/
+  - label: User String
+    href: /architecture/overview/user-string
+  - label: Communication Flows
+    href: /architecture/ssh-proxy/communication-flows
 ---
 
 # Connecting over SSH

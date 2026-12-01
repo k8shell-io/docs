@@ -1,6 +1,11 @@
 ---
 sidebar_label: Authz
 title: Authorization Service
+see_also:
+  - label: "Overview (Administration)"
+    href: /user-guide/administration/overview
+  - label: "Decisions (Administration)"
+    href: /user-guide/administration/monitoring/decisions
 ---
 
 # Authorization Service

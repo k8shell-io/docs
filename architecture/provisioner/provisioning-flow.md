@@ -1,5 +1,14 @@
 ---
 sidebar_position: 5
+see_also:
+  - label: "Your First Workspace"
+    href: /user-guide/first-workspace
+  - label: "Workspace List"
+    href: /user-guide/workspaces/
+  - label: "Creating a Workspace"
+    href: /user-guide/workspaces/create
+  - label: "GPUs"
+    href: /user-guide/workspaces/working/gpus
 ---
 
 # Provisioning Flow

@@ -1,6 +1,13 @@
 ---
 sidebar_position: 4
 title: Workspaces
+see_also:
+  - label: "Workspace List"
+    href: /user-guide/workspaces/
+  - label: "Workspace Settings"
+    href: /user-guide/workspaces/workspace-home/settings
+  - label: "Workspaces (Administration)"
+    href: /user-guide/administration/workspaces/
 ---
 
 # Workspaces

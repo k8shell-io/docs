@@ -1,6 +1,15 @@
 ---
 sidebar_position: 3
 title: Threats
+see_also:
+  - label: Worktrace
+    href: /architecture/worktrace/
+  - label: Detection Rules
+    href: /architecture/worktrace/detection-rules
+  - label: Attack Paths
+    href: /architecture/worktrace/attack-paths
+  - label: Behavioral Detection
+    href: /architecture/worktrace/behavioral-detection
 ---
 
 # Threats

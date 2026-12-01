@@ -1,5 +1,8 @@
 ---
 sidebar_position: 4
+see_also:
+  - label: "Connecting over SSH"
+    href: /user-guide/workspaces/connecting/
 ---
 
 # User String

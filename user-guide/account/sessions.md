@@ -1,6 +1,13 @@
 ---
 sidebar_position: 4
 title: Sessions and Recordings
+see_also:
+  - label: Session Service
+    href: /architecture/session/
+  - label: Session Recording
+    href: /architecture/session/recording
+  - label: Session Store
+    href: /architecture/session/session-store
 ---
 
 # Sessions and Recordings

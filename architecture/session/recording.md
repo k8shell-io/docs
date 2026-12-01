@@ -1,6 +1,11 @@
 ---
 sidebar_position: 2
 title: Session Recording
+see_also:
+  - label: "Sessions and Recordings"
+    href: /user-guide/account/sessions
+  - label: "Sessions (Administration)"
+    href: /user-guide/administration/workspaces/sessions
 ---
 
 # Session Recording

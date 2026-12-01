@@ -1,6 +1,9 @@
 ---
 sidebar_label: SSH Shield
 title: SSH Shield
+see_also:
+  - label: "Signing In over SSH"
+    href: /user-guide/workspaces/connecting/authentication
 ---
 
 # SSH Shield

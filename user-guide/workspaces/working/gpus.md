@@ -1,6 +1,11 @@
 ---
 sidebar_position: 5
 title: GPUs
+see_also:
+  - label: Blueprint Resources
+    href: /architecture/provisioner/blueprint#resources
+  - label: Provisioning Flow
+    href: /architecture/provisioner/provisioning-flow
 ---
 
 # GPUs

@@ -1,6 +1,11 @@
 ---
 sidebar_position: 7
 title: Logs
+see_also:
+  - label: Process Management
+    href: /architecture/workspace/process-management
+  - label: Init and Bootstrap
+    href: /architecture/workspace/init-bootstrap
 ---
 
 # Logs

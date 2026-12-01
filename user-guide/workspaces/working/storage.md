@@ -1,6 +1,11 @@
 ---
 sidebar_position: 1
 title: Files and Storage
+see_also:
+  - label: Workspace Storage
+    href: /architecture/workspace/storage
+  - label: Blueprint
+    href: /architecture/overview/blueprint
 ---
 
 # Files and Storage

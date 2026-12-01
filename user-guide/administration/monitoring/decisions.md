@@ -1,6 +1,11 @@
 ---
 sidebar_position: 2
 title: Decisions
+see_also:
+  - label: Authorization Service
+    href: /architecture/authz/
+  - label: Policy Domains
+    href: /architecture/authz/policy-domains
 ---
 
 # Decisions

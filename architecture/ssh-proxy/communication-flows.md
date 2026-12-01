@@ -1,5 +1,10 @@
 ---
 sidebar_position: 3
+see_also:
+  - label: "Connecting over SSH"
+    href: /user-guide/workspaces/connecting/
+  - label: "Forwarding"
+    href: /user-guide/workspaces/connecting/forwarding
 ---
 
 # Communication Flows

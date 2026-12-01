@@ -1,5 +1,8 @@
 ---
 sidebar_position: 3
+see_also:
+  - label: "Creating a Workspace"
+    href: /user-guide/workspaces/create
 ---
 
 # Standalone Pod

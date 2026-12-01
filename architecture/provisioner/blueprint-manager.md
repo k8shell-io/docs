@@ -1,5 +1,8 @@
 ---
 sidebar_position: 2
+see_also:
+  - label: "Blueprints (Administration)"
+    href: /user-guide/administration/blueprints
 ---
 
 # Blueprint Manager

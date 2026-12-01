@@ -1,5 +1,12 @@
 ---
 sidebar_position: 1
+see_also:
+  - label: "Workspace Settings"
+    href: /user-guide/workspaces/workspace-home/settings
+  - label: "GPUs"
+    href: /user-guide/workspaces/working/gpus
+  - label: "Blueprints (Administration)"
+    href: /user-guide/administration/blueprints
 ---
 
 # Blueprint

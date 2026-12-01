@@ -1,6 +1,13 @@
 ---
 sidebar_position: 4
 title: Terminal and Files
+see_also:
+  - label: Workspace Access
+    href: /architecture/workspace/access
+  - label: Process Management
+    href: /architecture/workspace/process-management
+  - label: Session Service
+    href: /architecture/session/
 ---
 
 # Terminal and Files

@@ -1,6 +1,11 @@
 ---
 sidebar_position: 1
 title: Onboarding Rules
+see_also:
+  - label: User Management
+    href: /architecture/identity/user-management
+  - label: Identity Providers
+    href: /architecture/identity/providers
 ---
 
 # Onboarding Rules

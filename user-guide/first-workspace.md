@@ -1,6 +1,13 @@
 ---
 sidebar_position: 4
 title: Your First Workspace
+see_also:
+  - label: Workspace
+    href: /architecture/overview/workspace
+  - label: Provisioning Flow
+    href: /architecture/provisioner/provisioning-flow
+  - label: Blueprint
+    href: /architecture/overview/blueprint
 ---
 
 # Your First Workspace

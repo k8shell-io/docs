@@ -1,6 +1,11 @@
 ---
 sidebar_position: 1
 title: Platform
+see_also:
+  - label: "Security"
+    href: /architecture/overview/security
+  - label: "API Server"
+    href: /architecture/api-server/
 ---
 
 # Platform

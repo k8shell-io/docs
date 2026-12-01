@@ -1,6 +1,11 @@
 ---
 sidebar_position: 3
 title: About
+see_also:
+  - label: "API Server"
+    href: /architecture/api-server/
+  - label: "Releases"
+    href: /releases
 ---
 
 # About

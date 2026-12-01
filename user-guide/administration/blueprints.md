@@ -1,6 +1,13 @@
 ---
 sidebar_position: 4
 title: Blueprints
+see_also:
+  - label: Blueprint
+    href: /architecture/overview/blueprint
+  - label: Blueprint Manager
+    href: /architecture/provisioner/blueprint-manager
+  - label: Blueprint Reference
+    href: /architecture/provisioner/blueprint
 ---
 
 # Blueprints

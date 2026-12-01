@@ -1,6 +1,11 @@
 ---
 sidebar_label: Session
 title: Session Service
+see_also:
+  - label: "Terminal and Files"
+    href: /user-guide/workspaces/workspace-home/terminal-and-files
+  - label: "Sessions and Recordings"
+    href: /user-guide/account/sessions
 ---
 
 # Session Service

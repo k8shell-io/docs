@@ -2,6 +2,13 @@
 sidebar_label: Overview
 sidebar_position: 1
 title: CLI
+see_also:
+  - label: "API Server"
+    href: /architecture/api-server/
+  - label: "Workspace"
+    href: /architecture/workspace/
+  - label: "Access Tokens"
+    href: /user-guide/account/access-tokens
 ---
 
 # CLI

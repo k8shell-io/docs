@@ -1,5 +1,8 @@
 ---
 title: Worktrace
+see_also:
+  - label: "Threats (Administration)"
+    href: /user-guide/administration/monitoring/threats
 ---
 
 # Worktrace
