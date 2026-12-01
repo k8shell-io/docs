@@ -1,0 +1,10 @@
+{
+  "label": "Working in a Workspace",
+  "position": 5,
+  "collapsible": true,
+  "collapsed": true,
+  "link": {
+    "type": "doc",
+    "id": "user-guide/workspaces/working/index"
+  }
+}

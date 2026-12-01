@@ -10,43 +10,43 @@ The platform is composed of independent microservices communicating over gRPC, R
 
 The following figure shows the k8shell components.
 
-![Architecture](svg-gen:drawings/k8shell-architecture.excalidraw.svg)
+![k8shell components](diagram:drawings/k8shell-architecture.diagram.yaml)
 
-:::note
-Components shown in yellow are purpose-built k8shell services. Components shown in blue are standard infrastructure services that k8shell integrates with.
-:::
+The color of a box marks its category; a dashed box is an optional component, off by default.
 
 ## Clients
 
 * **SSH Client** – Any SSH-compatible client: the `ssh` CLI, VS Code Remote, IntelliJ, or similar.
 * **Browser** – Web browser for accessing the k8shell Console.
+* **k8shell CLI** – Command-line tool for operating and managing the k8shell platform.
 
 ## Access
 
-* **[SSH Proxy](../ssh-proxy/)** – Authenticates users via Identity, forwards SSH to workspace's k8shelld gRPC interface.
-* **[API Server](../api-server/)** – REST API gateway for CLI, Console, and automation. Routes requests to backend services.
-* **[Console](../../user-guide/console/)** – Web UI for managing workspaces, sessions, and users.
-* **[k8shell CLI](../../user-guide/k8shell-cli/)** – Command-line tool for operating and managing the k8shell platform.
+* **[SSH Proxy](../ssh-proxy/)** – SSH entry point: authenticates users via Identity, applies SSH policies, and forwards SSH to the workspace's k8shelld gRPC interface. Exposes an HTTP health endpoint for load balancers and probes.
+* **[API Server](../api-server/)** – REST API (OpenAPI) for the Console, the CLI, and automation. Routes requests to the core services.
+* **[Console](/user-guide/console-tour)** – Web UI for workspaces and sessions, and for administering organizations, users, blueprints, node usage, and the license.
 
 ## Core Platform Services
 
-* **[Identity](../identity/)** – Authenticates and authorizes users against external providers (OAuth, OIDC). JWT issuer.
-* **[Authz](../authz/)** – Applies OPA policies across onboarding, authentication, SSH, and provisioning.
+* **[Identity](../identity/)** – Manages users, organizations, roles, and onboarding. Authenticates users through identity providers and local passwords, issues JWTs and personal access tokens, and stores the license.
+* **[Authz](../authz/)** – Applies OPA policies for every service: SSH, workspaces, sessions, organizations, nodes, and the license. Keeps an audit trail of its decisions.
 * **[Session](../session/)** – Tracks active sessions, and records sessions for audit and replay.
-* **[Provisioner](../provisioner/)** – Creates and tears down workspace pods in Kubernetes based on workspace blueprints.
-* **[k8shelld](../workspace/)** – In-workspace daemon exposing gRPC services for shell, PTY, port forwarding, SFTP.
+* **[Provisioner](../provisioner/)** – Creates and manages workspace pods from blueprints: a namespace with a quota for each organization, GPUs, node pools, and injection into existing workloads with hot reload.
+* **[k8shelld](../workspace/)** – In-workspace daemon exposing gRPC services for shell, PTY, port forwarding, and SFTP. Provides the `kbox` CLI and workspace metrics, including GPU usage.
+
+## Identity Providers
+
+* **GitHub** – Sign-in with GitHub accounts, and access to GitHub repositories through a GitHub App.
+* **Google** – Sign-in with Google accounts, optionally limited to allowed domains.
 
 ## Security
 
 * **[SSH Shield](../ssh-shield/)** – Evaluates SSH authentication failures and requests IP address blocks at the firewall level.
 * **[nfgate](../ssh-shield/nfgate)** – Blocks IP addresses on request using Linux nftables.
-* **[Worktrace](../worktrace/)** – Captures and analyzes activities inside workspaces using eBPF.
+* **[Worktrace](../worktrace/)** – Optional. Detects attacks in workspaces from their kernel activity, captured with eBPF by Tetragon, and stores the threats it finds.
 
 ## Infrastructure
 
-* **Postgres** – Persistent store for user data.
-* **NATS** – Async messaging backbone for event propagation across services.
-* **HashiCorp Vault** – Manages service secrets and acts as a certificate authority for internal TLS.
-* **Harbor** – Private container registry for workspace images.
-* **zfs-csi** – CSI driver for dynamic provisioning of ZFS-backed persistent volumes.
-* **ZFS API Server** – REST API for ZFS dataset management.
+* **PostgreSQL** – Persistent store for the k8shell services. Installed by the chart, or an existing database.
+* **NATS** – Async messaging backbone for event propagation across services. Installed by the chart, or an existing server.
+* **cert-manager** – Optional. Issues the TLS certificates for the services and workspaces.

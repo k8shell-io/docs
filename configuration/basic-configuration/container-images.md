@@ -3,69 +3,46 @@ sidebar_position: 4
 title: Container Images
 ---
 
-import StandardInlineTable from '@site/src/components/StandardInlineTable';
-
 # Container Images
 
-A blueprint's `image` field accepts any OCI-compatible container image. The workspace runs as that image, so its available tooling is entirely determined by what is installed inside it. See [Init and Bootstrap](/architecture/workspace/init-bootstrap) for details on how the image is used when a workspace starts.
+A blueprint's `image` can be any OCI image. The workspace runs in that image, so the tools users find are the ones installed in it. k8shell's own tools (`k8shelld`, `kbox`, the SFTP server) are copied into the workspace when it starts, see [Init phase](/architecture/workspace/init-bootstrap#init-phase).
 
 ## Image requirements
 
-k8shell imposes minimal requirements on workspace images. For full functionality, the image should include:
+When the workspace starts, `k8shelld` creates the user in the image. For that and for a usable workspace, the image needs:
 
-- **A shell** (`sh`, `bash`, etc.) — used to run init scripts and as the user's login shell inside the workspace.
-- **`sudo`** — required when the user has `sudo: true`. 
+- **`useradd`** (shadow-utils, as in Debian, Ubuntu or RHEL images) or **`adduser`** (BusyBox, as in Alpine images).
+- **`/bin/sh`**. Users get `/bin/bash` as their login shell when the image has it, `/bin/sh` otherwise.
+- **`sudo`**, for users with sudo.
+- **`git`**, for the git credential helper; it is configured only when `git` is installed.
+- **A Docker or Podman client**, for workspaces with the [Podman sidecar](./configuring-podman).
 
-Beyond that, the image can be any base you choose — a minimal distro, a language runtime, or a fully pre-configured development environment.
+The workspace user's UID must not belong to another user of the image.
 
-## k8shell images
+## Build a custom image
 
-For convenience, k8shell publishes a set of ready-to-use workspace images at `ghcr.io/k8shell-io/images`. See [Images Repository](https://github.com/k8shell-io/images) for details.
-
-<StandardInlineTable data={`
-columns:
-  - header: Image
-    width: 160px
-  - header: Description
-rows:
-  - - "\`dev-base\`"
-    - "Foundation image with common utilities (\`curl\`, \`wget\`, \`git\`, etc.) and Kubernetes tooling: \`kubectl\`, \`helm\`, and \`k9s\`. Use this when users need cluster access from within the workspace."
-  - - "\`dev-go\`"
-    - "Go development environment, layered on \`dev-base\`."
-  - - "\`dev-python\`"
-    - "Python development environment, layered on \`dev-base\`."
-  - - "\`dev-web\`"
-    - "Web / Node.js development environment, layered on \`dev-base\`."
-`} />
-
-All language-specific images inherit the full `dev-base` toolset.
-
-To pin a specific version, use the image tag:
-
-```yaml
-blueprints:
-  - name: go-dev
-    template: base
-    image: ghcr.io/k8shell-io/images/dev-go:latest
-```
-
-## Custom images
-
-When you have a specific tooling requirements, you can build your image on top of a k8shell image:
+Start from a distribution image and add the tools your users need:
 
 ```dockerfile
-FROM ghcr.io/k8shell-io/images/dev-base:latest
+FROM docker.io/library/ubuntu:24.04
 
-RUN apt-get update && apt-get install -y \
-    your-tool \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bash sudo git curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 ```
 
-Push the image to your registry and reference it in a blueprint using the fully qualified image name.
+The `ubuntu` image has a built-in user with UID 1000, so give k8shell users other UIDs, or remove that user in the image. Push the image to a registry the cluster can pull from and set it in the blueprint:
 
-### Default registry
+```yaml
+blueprints:
+  - name: dev
+    template: base
+    image: registry.example.com/workspaces/dev:1.0
+```
 
-When blueprint `image` fields use a relative path (no hostname), the provisioner resolves them against `provisioner.defaultRegistry.host`:
+## Default registry
+
+Images without a registry host are pulled from `provisioner.defaultRegistry.host`:
 
 ```yaml
 provisioner:
@@ -75,49 +52,52 @@ provisioner:
 
 ```yaml
 blueprints:
-  - name: python-dev
+  - name: dev
     template: base
-    image: workspaces/python:3.12   # resolved as registry.example.com/workspaces/python:3.12
+    image: workspaces/dev:1.0   # pulled as registry.example.com/workspaces/dev:1.0
 ```
 
-Fully qualified image references (including a hostname) are used as-is and are not affected by `defaultRegistry`.
+An image whose first path segment contains a `.` or a `:`, such as `docker.io/library/ubuntu:24.04`, is used as it is. The default registry applies to the workspace image, the `k8shelld` image and the Podman init containers, not to the Podman sidecar's image. Without a default registry, images without a host come from Docker Hub.
 
-### Private registry
+## Private registry
 
-When workspace images require authentication, configure credentials under `provisioner.privateRegistry`:
+When workspace images need credentials, configure one private registry:
 
 ```yaml
 provisioner:
   privateRegistry:
-    host: registry.example.com
-    username: my-user
-    password: my-password
+    enabled: true
+    host:
+      value: registry.example.com
+    username:
+      value: k8shell-pull
+    password:
+      secretName: k8shell-registry
+      secretKey: password
 ```
 
-The provisioner passes these credentials when pulling images for workspace pods. `defaultRegistry` and `privateRegistry` are independent — you can set one without the other, or point them at different registries.
+The Provisioner creates the pull secret `regcred` in each organization's workspace namespace, and workspace pods use it for all their images. Each field takes a value or a reference to a Secret you manage, see [Secret fields](/configuration/helm-charts#secret-fields). All Provisioner values are listed in the [values reference](/configuration/helm-charts/service-values#provisioner).
 
-:::tip Secrets in production
-In production deployments, avoid placing registry credentials directly in `values.yaml`. Use the `provisioner.privateRegistry` secret fields via the Vault Secrets chart or another secrets management mechanism. See [Common Fields](../helm-charts/common-fields#secret-fields) for the secret field reference.
-:::
+`provisioner.privateRegistry` is for the images of workspace pods. For images users pull and push themselves with Docker or Podman, users add registry credentials in the Console. See [Credential helpers](/architecture/identity/credential-helpers).
 
-### Self-signed registry certificate
+## Registry with a private CA
 
-When the private registry uses a self-signed or internally issued TLS certificate, two separate trust configurations are required:
+When the registry's certificate is issued by a private CA, trust the CA in two places:
 
-**Kubernetes nodes** — the CA certificate must be installed on every node that runs workspace pods so that the container runtime can pull images. This is a node-level operating system configuration; the exact steps depend on the Linux distribution and container runtime in use. Typically this means adding the CA cert to the system trust store and restarting the container runtime.
-
-**Workspace sidecars (podman)** — workspaces that pull images internally using [Podman](/architecture/workspace/podman-sidecar) (e.g. for building or running containers inside the workspace) require the CA cert to be configured separately, as podman does not use the system trust store by default. Provide the CA certificate via the `cert` field of `provisioner.privateRegistry`:
+- **Nodes.** The container runtime of every node that runs workspaces pulls the images, so the CA must be in the nodes' trust store. How to add it depends on the operating system and the runtime.
+- **Podman sidecar.** Add the CA certificate to the private registry:
 
 ```yaml
 provisioner:
   privateRegistry:
-    host: registry.example.com
-    username: my-user
-    password: my-password
-    cert: |
-      -----BEGIN CERTIFICATE-----
-      ...
-      -----END CERTIFICATE-----
+    enabled: true
+    host:
+      value: registry.example.com
+    cert:
+      value: |
+        -----BEGIN CERTIFICATE-----
+        ...
+        -----END CERTIFICATE-----
 ```
 
-The provisioner injects the certificate into workspace pods so that podman inside the workspace can pull from the registry without certificate errors.
+The Provisioner stores it in the ConfigMap `registryca` of each workspace namespace and mounts it into the Podman sidecar as `/etc/ssl/certs/registry-ca.pem`.

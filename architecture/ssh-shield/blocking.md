@@ -2,11 +2,11 @@
 sidebar_position: 1
 ---
 
-import StandardInlineTable from '@site/src/components/StandardInlineTable';
-
 # IP Blocking
 
-SSH Shield detects malicious IPs from the failed authentication event stream and evaluates them against the detection mechanisms described in this page. Once the decision to block an IP is made, SSH Shield delegates rule installation to a **firewall plugin**. The plugin abstraction decouples detection logic from the underlying firewall technology, allowing SSH Shield to work in both on-premises and cloud environments.
+SSH Shield detects malicious IPs from the failed authentication event stream and evaluates them against the detection mechanisms described in this page. Once the decision to block an IP is made, SSH Shield delegates rule installation to a **firewall plugin**. The plugin abstraction decouples detection logic from the underlying firewall technology: today the nftables-based `nfgate` plugin, later also the firewalls of cloud providers.
+
+Failures come from the SSH Proxy's events in NATS, or directly from other services over gRPC (`ReportFailedLogin`). In the Helm chart, the detection settings on this page are set under `sshShield.blocker`, and the state store under `sshShield.stateStore`.
 
 ## Detection: sliding window
 
@@ -53,11 +53,7 @@ The window slides continuously — isolated failures that do not cluster within 
 Every time an IP is banned its strike count increments. The ban duration is taken from the `banSchedule` list at index `strike - 1`, clamping to the last entry once all slots are exhausted. This produces escalating bans for persistent offenders:
 
 ```yaml
-banSchedule:
-  - 5m    # first ban
-  - 30m   # second ban
-  - 2h    # third ban
-  - 24h   # fourth and subsequent bans
+banSchedule: [1m, 5m, 15m, 1h, 6h, 24h, 72h]   # the Helm chart's default: 1 minute for the first ban, 72 hours from the seventh
 ```
 
 When `decreasingThreshold` is enabled, each ban also reduces the threshold for that IP by one (minimum one), so repeat offenders are banned faster with each cycle.
@@ -86,9 +82,9 @@ columns:
   - header: Description
 rows:
   - - "\`memory\`"
-    - "In-process state. Fast and zero-dependency, but not shared across instances. Each SSH Shield instance tracks its own hit counts independently. This is the default."
+    - "In-process state. Fast and zero-dependency, but not shared across instances and lost on restart. Each SSH Shield instance tracks its own hit counts independently."
   - - "\`nats-kv\`"
-    - "State stored in a NATS JetStream KV bucket. Shared across all SSH Shield instances, giving accurate hit counting when running multiple replicas."
+    - "State stored in a NATS JetStream KV bucket. Shared across all SSH Shield instances, giving accurate hit counting when running multiple replicas, and kept across restarts. The Helm chart's default, with the bucket \`ssh-shield-state\`."
 `} />
 
 When using `nats-kv`, the `bucket` field specifies the JetStream KV bucket name. The bucket is created automatically if it does not exist.
@@ -112,6 +108,8 @@ rows:
 `} />
 
 ## Firewall plugins
+
+In the Helm chart, the plugins are configured under `sshShield.plugins`, keyed by plugin type; for nfgate, its address, TLS, timeout and authentication key.
 
 ### nfgate plugin
 

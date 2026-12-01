@@ -1,171 +1,140 @@
 ---
-sidebar_position: 4
-title: SSH Domain
+sidebar_position: 5
+title: SSH and Sessions
 ---
 
-# SSH Domain
+# SSH and Sessions
 
-The SSH domain controls individual SSH channel types and requests. Each contract maps to a distinct SSH operation — interactive shell, command execution, file transfer, TCP/Unix forwarding, or agent forwarding.
+This page covers the **SSH** domain (Rego package `ssh`), which decides what a user may do on an SSH connection, and the **Session** domain (`session`), which decides which sessions are recorded and who may see sessions and recordings. Every contract also receives the subject, see [Subject claims](./policy-domains.md#subject-claims).
 
-All contracts share the same resource shape. Context fields differ per contract. Each action below indicates the service that calls it.
+## SSH
 
-## Contracts
+### `ssh:shell`, `ssh:exec`, `ssh:sftp`, `ssh:direct-tcpip`, `ssh:direct-streamlocal`, `ssh:agent-forward`
 
-All contracts include **Subject**, see [Subject claims](./policy-domains.md#subject-claims).
+<CallerBadge services="SSH Proxy" />
 
-**Resource** — workspace being accessed.
+The SSH Proxy checks each channel or request a client opens on an SSH connection: an interactive shell, a command, SFTP, a TCP port forward, a Unix socket forward, or SSH agent forwarding. There are no obligations.
 
 <StandardInlineTable data={`
 columns:
   - header: Field
-    width: 200px
+    width: 220px
   - header: Description
 rows:
-  - - "\`id\`"
+  - - "\`resource.id\`"
     - "Workspace name. Required."
-  - - "\`type\`"
-    - "Resource type. The value is \`workspace\`."
-  - - "\`attributes.owner\`"
+  - - "\`resource.attributes.owner\`"
     - "Username of the workspace owner. Required."
-  - - "\`attributes.blueprint\`"
-    - "Blueprint the workspace was launched from. Optional."
+  - - "\`resource.attributes.blueprint\`"
+    - "Blueprint name. Optional."
+  - - "\`context.pty\`"
+    - "\`true\` when a terminal was requested. \`ssh:shell\` and \`ssh:exec\`."
+  - - "\`context.as_user\`"
+    - "The Linux user to run as in the workspace, when not the default. \`ssh:shell\` and \`ssh:exec\`."
+  - - "\`context.command\`"
+    - "The command. Required for \`ssh:exec\`."
+  - - "\`context.host\`, \`context.port\`"
+    - "Destination of the port forward. Required for \`ssh:direct-tcpip\`."
+  - - "\`context.socket_path\`"
+    - "Path of the Unix socket. Required for \`ssh:direct-streamlocal\`."
 `} />
 
-**Obligations** — none for all contracts; allow/deny only.
+**Default policy:** the workspace owner may use every channel type, and admins may use them on any workspace. Running a shell or command as `root` needs sudo.
 
-### `ssh:shell`
-
-<CallerBadge services="SSH Proxy" />
-
-An interactive PTY session — a session channel with a shell request. The most common SSH operation.
-
-**Context**
-
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 160px
-  - header: Description
-rows:
-  - - "\`pty\`"
-    - "\`true\` if a pseudo-terminal was requested. Optional."
-  - - "\`as_user\`"
-    - "Linux user to run as inside the workspace. Optional; defaults to the workspace user."
-`} />
-
-### `ssh:exec`
-
-<CallerBadge services="SSH Proxy" />
-
-A non-interactive command execution — a session channel with an exec request. Also covers SCP transfers, which use exec internally.
-
-**Context**
-
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 160px
-  - header: Description
-rows:
-  - - "\`command\`"
-    - "The exact command string to execute. Required."
-  - - "\`pty\`"
-    - "\`true\` if a pseudo-terminal was requested. Optional."
-  - - "\`as_user\`"
-    - "Linux user to run as inside the workspace. Optional."
-`} />
-
-:::info
-`as_user` is populated from the `user=` parameter in the SSH user string — for example `john~dev+user=root@host`. See [User String — Override container user](../overview/user-string.md#override-container-user).
-:::
-
-### `ssh:sftp`
-
-<CallerBadge services="SSH Proxy" />
-
-An SFTP subsystem request on a session channel. Evaluated separately from exec so policies can allow file transfer without permitting arbitrary command execution.
-
-No contract-specific context fields.
-
-### `ssh:direct-tcpip`
-
-<CallerBadge services="SSH Proxy" />
-
-A client-initiated TCP port forward (`direct-tcpip` channel). Allows the SSH client to tunnel TCP connections through the workspace.
-
-**Context**
-
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 160px
-  - header: Description
-rows:
-  - - "\`host\`"
-    - "Destination host for the forwarded connection. Required."
-  - - "\`port\`"
-    - "Destination port for the forwarded connection. Required."
-`} />
-
-### `ssh:direct-streamlocal`
-
-<CallerBadge services="SSH Proxy" />
-
-A Unix domain socket forward (`direct-streamlocal@openssh.com` channel). Used to proxy connections to Unix sockets inside the workspace, such as Docker or container runtime sockets.
-
-**Context**
-
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 160px
-  - header: Description
-rows:
-  - - "\`socket_path\`"
-    - "Unix socket path inside the workspace. Required."
-`} />
-
-### `ssh:agent-forward`
-
-<CallerBadge services="SSH Proxy" />
-
-SSH agent forwarding (`auth-agent-req@openssh.com` session request). Allows the SSH client's agent to be used for authentication from within the workspace.
-
-No contract-specific context fields.
-
-## Example policy
+A policy can narrow this, for example limit port forwarding to some ports:
 
 ```rego
 package ssh
 
 import rego.v1
-import data.common
 
-default allow := false
-
-allow if {
-    input.resource.type == "workspace"
-    input.subject.username in common.admin_users
-}
-
-_ssh_user_actions := {"ssh:shell", "ssh:exec", "ssh:sftp",
-    "ssh:direct-tcpip", "ssh:direct-streamlocal", "session:start"}
-
-allow if {
-    input.action in _ssh_user_actions
-    input.resource.type == "workspace"
-    input.subject.roles[_] == "user"
-}
-
+# only forward to web ports
 deny if {
-    input.action in {"ssh:shell", "ssh:exec"}
-    input.context.as_user == "root"
-    not input.subject.sudo == true
+    input.action == "ssh:direct-tcpip"
+    not input.context.port in {"80", "443", "8080"}
 }
 ```
 
-This example demonstrates the following patterns:
+## Sessions
 
-- **Admins** (usernames in `common.admin_users`) may perform any SSH action on any workspace.
-- **Users** with the `user` role may open shells, execute commands, use SFTP, and forward TCP/Unix connections. `ssh:agent-forward` is denied.
-- **Root access** via `as_user` is denied for `ssh:shell` and `ssh:exec` unless the subject has `sudo` set to `true` on their user record. The `deny` rule overrides a matching `allow`.
+### `session:record`
+
+<CallerBadge services="SSH Proxy, API Server" />
+
+Decides what to record for a new session. It is not an access check: whether the session may start is decided by the SSH contracts above or by `workspace:connect`. The SSH Proxy asks for SSH sessions, the API Server for web terminals. See [Session Recording](/architecture/session/recording).
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 220px
+  - header: Description
+rows:
+  - - "\`resource.id\`, \`resource.attributes.owner\`, \`resource.attributes.blueprint\`"
+    - "Workspace name, owner, and blueprint name."
+  - - "\`context.session_type\`"
+    - "\`shell\`, \`exec\`, \`tcpip\`, or \`sftp\`. Required."
+  - - "\`context.session_source\`"
+    - "\`ssh-proxy\` or \`api-server\`. Required."
+  - - "Obligation \`record\`"
+    - "\`none\`, or a comma-separated list of what to record, see below."
+`} />
+
+<StandardInlineTable data={`
+columns:
+  - header: Token
+    width: 220px
+  - header: Records
+rows:
+  - - "\`shell\`, \`exec\`, \`sftp\`"
+    - "The session's data."
+  - - "\`direct-tcpip\`"
+    - "Port forwards, as a packet capture."
+  - - "\`vscode-terminals\`"
+    - "Each VS Code terminal carried by a port forward, as its own terminal recording. Without \`direct-tcpip\`, only the terminals are recorded."
+  - - "\`vscode-input\`"
+    - "The keystrokes in those terminals too. Implies \`vscode-terminals\`."
+`} />
+
+Every token not listed is off. A workspace's recording override, when one is set, replaces the obligation.
+
+**Default policy:** a session is recorded when the user has the matching role (`record-shell`, `record-exec`, `record-tcpip`, `record-sftp`), or when it matches a rule in the policy for an organization and blueprint. Recording a port forward also records its VS Code terminals and their keystrokes. Nothing is recorded otherwise.
+
+### `session:list`
+
+<CallerBadge services="API Server" />
+
+Decides who may list sessions, and narrows the list with obligations. `resource.attributes.owner` is set when the list is for one user, and `resource.id` when it is for one workspace.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 220px
+  - header: Description
+rows:
+  - - "Obligation \`username\`"
+    - "Only sessions of this user are listed."
+  - - "Obligation \`org\`"
+    - "Only sessions of users in this organization are listed."
+  - - "Obligation \`roles\`"
+    - "JSON array of role names. Only sessions of users with at least one of these roles are listed."
+`} />
+
+Each obligation is optional; when several are set, a session must match all of them.
+
+**Default policy:** users list their own sessions; `<group>-admins` the sessions of their groups; org-admins those of their organization; admins all.
+
+### `session:recording:read`
+
+<CallerBadge services="API Server" />
+
+Decides who may list, download and replay recordings. It is separate from `session:list`: seeing a session doesn't mean seeing what was recorded. The resource and the `username`, `org` and `roles` obligations are the same as for `session:list`.
+
+**Default policy:** admins read all recordings, org-admins those of their organization, `<group>-admins` those of the users they manage and their own, and users with the `session-recorder` role their own. Other users can't read recordings, not even their own.
+
+### `session:recording:override`
+
+<CallerBadge services="API Server" />
+
+Decides who may read, set and clear a workspace's recording override, which replaces the `record` obligation for all later sessions to that workspace. The resource is the workspace; there is no context and no obligation.
+
+**Default policy:** an override can switch recording off, so it's allowed only to admins, to org-admins and `<group>-admins` for the workspaces they manage, to org-admins for their own, and to users with the `session-recorder` role for their own. The workspace owner alone may not.

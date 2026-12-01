@@ -98,7 +98,7 @@ attack_paths:
       - "dind-mount-host-block-device"
 ```
 
-`time_window` accepts Go duration strings (`10m`, `1h`, `30s`). The `rules` list references rule IDs by their `id` field; any referenced rule ID that does not exist in the loaded rule set produces a warning at startup.
+A path belongs to the category of its rule file, and has its own [rollout](detection-rules.md#rollout) mode, so a path can alert while its rules only run in shadow mode. `time_window` accepts Go duration strings (`10m`, `1h`, `30s`). The `rules` list references rule IDs by their `id` field; any referenced rule ID that does not exist in the loaded rule set produces a warning at startup.
 
 ## Example: Docker-in-Docker escape
 

@@ -1,0 +1,54 @@
+# Admin types (User Guide, Administration): the three admin roles and their scopes, nested.
+# All boxes 9x4; role boxes on one row, what they manage on the row below; arrows straight down.
+title: Admin types and their scopes
+nodes:
+  - id: admin
+    label: admin
+    sub: whole installation
+    category: security
+    at: [1.2, 6]
+    size: [9, 4]
+  - id: all
+    label: All organizations
+    sub: "node pools, quotas,\nlicense"
+    category: infra
+    at: [1.2, 12]
+    size: [9, 4]
+  - id: orgadmin
+    label: org-admin
+    sub: one organization
+    category: security
+    at: [12.7, 6]
+    size: [9, 4]
+  - id: org
+    label: Organization
+    sub: "users, roles,\nblueprints, rules"
+    category: infra
+    at: [12.7, 12]
+    size: [9, 4]
+  - id: groupadmin
+    label: <group>-admin
+    sub: one group
+    category: security
+    at: [25.7, 6]
+    size: [9, 4]
+  - id: users
+    label: Group users
+    sub: role <group>-user
+    category: client
+    at: [25.7, 12]
+    size: [9, 4]
+groups:
+  - label: k8shell installation
+    at: [0, 0]
+    size: [38.5, 19]
+  - label: Organization
+    at: [11.5, 2]
+    size: [26.3, 16]
+  - label: Group
+    at: [23.5, 4]
+    size: [13.4, 13]
+edges:
+  - {from: admin.bottom, to: all.top, label: manages}
+  - {from: orgadmin.bottom, to: org.top, label: manages}
+  - {from: groupadmin.bottom, to: users.top, label: manages}

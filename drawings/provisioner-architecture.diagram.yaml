@@ -1,0 +1,65 @@
+# Provisioner: callers, blueprint sources and dependencies (steps match the list on the page)
+# All boxes 9x3. Arrows meet a box side at its middle: straight where aligned, otherwise one elbow.
+title: Provisioner architecture
+nodes:
+  - id: sshproxy
+    label: SSH Proxy
+    category: access
+    at: [4.5, 0]
+    size: [9, 3]
+    link: /architecture/ssh-proxy/
+  - id: files
+    label: Blueprints
+    sub: files
+    category: workspace
+    at: [15, 0]
+    size: [9, 3]
+    link: /architecture/provisioner/blueprint
+  - id: apiserver
+    label: API Server
+    category: access
+    at: [25.5, 0]
+    size: [9, 3]
+    link: /architecture/api-server/
+  - id: identity
+    label: Identity
+    category: core
+    at: [0, 8]
+    size: [9, 3]
+    link: /architecture/identity/
+  - id: provisioner
+    label: Provisioner
+    category: core
+    at: [15, 8]
+    size: [9, 3]
+  - id: nats
+    label: NATS
+    category: infra
+    at: [30, 8]
+    size: [9, 3]
+  - id: postgres
+    label: PostgreSQL
+    category: infra
+    at: [30, 11.5]
+    size: [9, 3]
+  - id: authz
+    label: Authz
+    category: core
+    at: [12, 14]
+    size: [9, 3]
+    link: /architecture/authz/
+  - id: kubernetes
+    label: Kubernetes API
+    sub: org namespaces
+    category: infra
+    at: [26, 15.5]
+    size: [9, 3]
+edges:
+  - {from: sshproxy.bottom, to: provisioner.top@0.25, via: [[9, 7], [17.25, 7]], label: "find, provision", step: 1}
+  - {from: apiserver.bottom, to: provisioner.top@0.75, via: [[30, 7], [21.75, 7]], label: "find, provision,\nstart, stop, delete", step: 1}
+  - {from: files.bottom, to: provisioner.top, label: load, step: 2}
+  - {from: provisioner.right@0.8333, to: postgres.left, via: [[26, 10.5], [26, 13]], label: "blueprints,\nlicense"}
+  - {from: provisioner.left, to: identity.right, label: "users,\ngit blueprints", step: 3}
+  - {from: provisioner.bottom@0.1667, to: authz.top, label: "authorize,\npatches", step: 4}
+  - {from: provisioner.bottom@0.8333, to: kubernetes.left, label: "create,\nwatch", step: 5}
+  - {from: provisioner.right@0.5, to: nats.left, label: "jobs, events", step: 6}

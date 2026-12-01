@@ -1,281 +1,232 @@
 ---
-sidebar_position: 6
-title: Workspace Domain
+sidebar_position: 4
+title: Workspaces
 ---
 
-# Workspace Domain
+# Workspaces
 
-The workspace domain controls the full workspace lifecycle — who can provision, create, list, read, delete, and connect to workspaces — as well as fine-grained access to file transfer and in-workspace app operations. Each action below indicates the service that calls it.
+This page covers the domains around workspaces: the **Workspace** domain (Rego package `workspace`) for the workspace lifecycle and access, the **Blueprint** domain (`blueprint`) for the blueprint catalog, the **Git** domain (`git`) for the git proxy, and the **Threat** domain (`threat`) for threat detection by [Worktrace](/architecture/worktrace/). Every contract also receives the subject, see [Subject claims](./policy-domains.md#subject-claims).
 
-## Contracts
+## Workspace
 
-All contracts include **Subject**, see [Subject claims](./policy-domains.md#subject-claims).
+Most workspace contracts share the same resource: the workspace name in `resource.id` and its owner in `resource.attributes.owner`.
 
 ### `workspace:provision`
 
 <CallerBadge services="Provisioner" />
 
-Evaluated before a workspace is provisioned. The full blueprint is carried in context as a YAML-encoded struct. The policy may return patch obligations that the enforcer applies to the blueprint before provisioning proceeds.
-
-**Resource**
+Evaluated by the Provisioner before it provisions a workspace, with the complete blueprint. Obligations can change the blueprint before it is applied.
 
 <StandardInlineTable data={`
 columns:
   - header: Field
-    width: 200px
+    width: 230px
   - header: Description
 rows:
-  - - "\`id\`"
+  - - "\`resource.id\`"
     - "Workspace name. Required."
-  - - "\`type\`"
-    - "Resource type. The value is \`workspace\`."
-  - - "\`attributes.owner\`"
-    - "Username of the user provisioning the workspace. Required."
-  - - "\`attributes.blueprint\`"
+  - - "\`resource.attributes.owner\`"
+    - "Username of the owner. Required."
+  - - "\`resource.attributes.blueprint\`"
     - "Blueprint name. Optional."
+  - - "\`context.blueprint\`"
+    - "The complete blueprint, as YAML. Required."
+  - - "\`context.mode\`"
+    - "\`standalone\` for a workspace pod, \`inject\` for a workspace injected into an existing workload. Required."
+  - - "\`context.source\`"
+    - "\`catalog\` when the blueprint comes from the blueprint catalog, \`git\` when it comes from a k8shell file in a git repository. Set by the server, never by the client. Required."
+  - - "\`context.workload_name\`, \`context.workload_namespace\`, \`context.workload_kind\`"
+    - "The target workload. Required in \`inject\` mode."
+  - - "Obligation \`patch:<json-pointer>\`"
+    - "A value to write into the blueprint at that path, for example \`patch:/securityContext/privileged\` = \`false\`."
 `} />
 
-**Context**
+### `workspace:create`
+
+<CallerBadge services="API Server" />
+
+Decides who may create a workspace for an owner, before any blueprint is fetched.
 
 <StandardInlineTable data={`
 columns:
   - header: Field
-    width: 160px
+    width: 230px
   - header: Description
 rows:
-  - - "\`blueprint\`"
-    - "Full blueprint struct encoded as YAML. Required."
-  - - "\`mode\`"
+  - - "\`resource.attributes.owner\`"
+    - "Username of the future owner. Required."
+  - - "\`context.mode\`"
     - "\`standalone\` or \`inject\`. Required."
-  - - "\`workload_name\`"
-    - "Target workload name. Required when \`mode\` is \`inject\`."
-  - - "\`workload_namespace\`"
-    - "Target workload namespace. Required when \`mode\` is \`inject\`."
-  - - "\`workload_kind\`"
-    - "Target workload kind. Required when \`mode\` is \`inject\`."
-`} />
-
-**Obligations**
-
-<StandardInlineTable data={`
-columns:
-  - header: Key
-    width: 220px
-  - header: Description
-rows:
-  - - "\`patch:<json-pointer>\`"
-    - "String value to write at the given [JSON Pointer (RFC 6901)](https://www.rfc-editor.org/rfc/rfc6901) path in the blueprint. The enforcer applies all patch obligations to the blueprint before provisioning proceeds. Example: \`patch:/resources/cpu\` → \`2000m\`."
+  - - "\`context.source\`"
+    - "\`catalog\` or \`git\`. Required."
 `} />
 
 ### `workspace:list`
 
 <CallerBadge services="API Server" />
 
-Evaluated when a user requests a list of workspaces. There is no specific workspace, so `id` is always empty. When `owner` is omitted, all workspaces are listed (admin use).
-
-**Resource**
+Decides who may list workspaces, and narrows the list with obligations. `resource.attributes.owner` is set when the list is for one owner.
 
 <StandardInlineTable data={`
 columns:
   - header: Field
-    width: 200px
+    width: 230px
   - header: Description
 rows:
-  - - "\`id\`"
-    - "Empty — no specific workspace."
-  - - "\`type\`"
-    - "Resource type. The value is \`workspace\`."
-  - - "\`attributes.owner\`"
-    - "Owner username to filter by. Optional — omit to list all workspaces."
+  - - "Obligation \`username\`"
+    - "Only workspaces of this user are listed."
+  - - "Obligation \`org\`"
+    - "Only workspaces of users in this organization are listed."
+  - - "Obligation \`roles\`"
+    - "JSON array of role names. Only workspaces of users with at least one of these roles are listed."
 `} />
 
-No contract-specific context fields. **Obligations** — none; allow/deny only.
+Each obligation is optional; when several are set, a workspace must match all of them.
 
-### `workspace:create`
+### `workspace:read`, `workspace:delete`
 
 <CallerBadge services="API Server" />
 
-Evaluated when a user requests to create a new workspace. There is no workspace name yet, so `id` is empty.
+Decide who may see a workspace's details and delete it. No context and no obligations.
 
-**Resource**
-
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 200px
-  - header: Description
-rows:
-  - - "\`id\`"
-    - "Empty — no specific workspace yet."
-  - - "\`type\`"
-    - "Resource type. The value is \`workspace\`."
-  - - "\`attributes.owner\`"
-    - "Owner username for whom the workspace is being created. Required."
-`} />
-
-No contract-specific context fields. **Obligations** — none; allow/deny only.
-
-### `workspace:read`
+### `workspace:update`
 
 <CallerBadge services="API Server" />
 
-Evaluated when a user requests the details of a specific workspace.
+Decides who may change a running workspace. `context.data_type` names what changes: `cpu`, `memory`, `network` (network policy and egress rules), or `schedule` (expiry and grace periods). A request that changes several is checked once for each.
 
-**Resource**
-
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 200px
-  - header: Description
-rows:
-  - - "\`id\`"
-    - "Workspace name. Required."
-  - - "\`type\`"
-    - "Resource type. The value is \`workspace\`."
-  - - "\`attributes.owner\`"
-    - "Username of the workspace owner. Required."
-`} />
-
-No contract-specific context fields. **Obligations** — none; allow/deny only.
-
-### `workspace:delete`
+### `workspace:start:force`
 
 <CallerBadge services="API Server" />
 
-Evaluated when a user requests to delete a specific workspace.
+Evaluated on every start. When allowed, a workspace stopped because its schedule expired can be started again, with a new expiry; the start itself is decided by the start request's own check.
 
-**Resource**
-
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 200px
-  - header: Description
-rows:
-  - - "\`id\`"
-    - "Workspace name. Required."
-  - - "\`type\`"
-    - "Resource type. The value is \`workspace\`."
-  - - "\`attributes.owner\`"
-    - "Username of the workspace owner. Required."
-`} />
-
-No contract-specific context fields. **Obligations** — none; allow/deny only.
-
-### `workspace:connect`
+### `workspace:connect`, `workspace:files`, `workspace:app`
 
 <CallerBadge services="API Server" />
 
-Evaluated when a user opens an interactive browser session on a workspace — web shell, file browser, or port forward.
-
-**Resource**
+Decide access to a workspace from the Console.
 
 <StandardInlineTable data={`
 columns:
-  - header: Field
-    width: 200px
-  - header: Description
+  - header: Action
+    width: 180px
+  - header: Context
+    width: 220px
+  - header: Covers
 rows:
-  - - "\`id\`"
-    - "Workspace name. Required."
-  - - "\`type\`"
-    - "Resource type. The value is \`workspace\`."
-  - - "\`attributes.owner\`"
-    - "Username of the workspace owner. Required."
+  - - "\`workspace:connect\`"
+    - "\`type\`: \`webshell\` or \`webfiles\`"
+    - "Opening the web terminal or the file manager."
+  - - "\`workspace:files\`"
+    - "\`op\`: \`download\` or \`upload\`"
+    - "Transferring files."
+  - - "\`workspace:app\`"
+    - "\`op\`: \`read\`, \`install\`, \`start\`, or \`stop\`"
+    - "Managing [apps](/architecture/workspace/apps). The app name is in \`resource.attributes.app\`."
 `} />
 
-**Context**
+The web proxy to a workspace's published ports is not part of these contracts: it allows the owner and the roles listed in the workspace's `network.webProxy.allowedRoles`.
 
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 160px
-  - header: Description
-rows:
-  - - "\`type\`"
-    - "\`webshell\`, \`webfiles\`, or \`portforward\`. Required."
-  - - "\`port\`"
-    - "Port number as a string. Required when \`type\` is \`portforward\`."
-`} />
+### Default policy
 
-**Obligations** — none; allow/deny only.
+- **Owners** may provision, create, read, delete, connect to, and transfer files and manage apps in their own workspaces.
+- **`<group>-admins`** may do the same on the workspaces of the users they manage; **admins** may do everything.
+- **Updates** of CPU, memory, network and schedule: only admins, and org-admins in their own organization.
+- **Force start:** admins; org-admins and `<group>-admins` for the workspaces they manage and their own.
+- **Inject mode** needs the `developer` role (for `workspace:create`, the owner must have it).
+- **Git as the blueprint source** needs the `git-workspace` role (for `workspace:create`, the owner must have it).
+- **Catalog blueprints** must be assigned to the owner, through their roles.
+- **Privileged containers:** for users who are not admins or org-admins, the Provisioner sets `securityContext.privileged` to `false`.
+- **Listing:** users list their own workspaces, `<group>-admins` the workspaces of their groups, org-admins those of their organization.
 
-### `workspace:files`
+## Blueprint
+
+### `blueprints:read`, `blueprints:write`
 
 <CallerBadge services="API Server" />
 
-Evaluated when a user transfers files to or from a workspace via the API server.
-
-**Resource**
+Decide who may read the blueprint catalog and create, change or delete blueprints of an organization. The resource type is `blueprint`, with no id and no context.
 
 <StandardInlineTable data={`
 columns:
   - header: Field
-    width: 200px
+    width: 230px
   - header: Description
 rows:
-  - - "\`id\`"
-    - "Workspace name. Required."
-  - - "\`type\`"
-    - "Resource type. The value is \`workspace\`."
-  - - "\`attributes.owner\`"
-    - "Username of the workspace owner. Required."
+  - - "Obligation \`org\` (\`blueprints:read\`)"
+    - "The organization whose blueprints are listed, together with the global ones, or \`*\` for all organizations. When missing, the caller's own organization is used."
 `} />
 
-**Context**
+**Default policy:** admins read and write the blueprints of every organization; org-admins those of their own.
 
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 160px
-  - header: Description
-rows:
-  - - "\`op\`"
-    - "\`download\` or \`upload\`. Required."
-`} />
+## Git
 
-**Obligations** — none; allow/deny only.
-
-### `workspace:app`
+### `git:fetch`, `git:push`
 
 <CallerBadge services="API Server" />
 
-Evaluated when a user installs, starts, or stops an in-workspace app.
-
-**Resource**
+Decide access to repositories through the git proxy: `git:fetch` for clone, fetch and pull, `git:push` for push.
 
 <StandardInlineTable data={`
 columns:
   - header: Field
-    width: 200px
+    width: 230px
   - header: Description
 rows:
-  - - "\`id\`"
-    - "Workspace name. Required."
-  - - "\`type\`"
-    - "Resource type. The value is \`workspace\`."
-  - - "\`attributes.owner\`"
-    - "Username of the workspace owner. Required."
-  - - "\`attributes.app\`"
-    - "App name. Required."
+  - - "\`resource.id\`"
+    - "The repository, for example \`github.com/acme/app\` (lowercase host, no scheme, no \`.git\`). The resource type is \`repo\`."
+  - - "\`resource.attributes.host\`"
+    - "The repository host, for example \`github.com\`."
+  - - "\`context.workspace\`"
+    - "The workspace the request comes from, when the API Server could identify it. Optional."
+  - - "\`context.workspace_owner\`"
+    - "The owner of that workspace. Set whenever \`context.workspace\` is."
 `} />
 
-**Context**
+The proxy only ever reaches repositories the user has a git credential for, whatever the policy answers; the policy can only narrow that further, for example deny push to some hosts.
+
+**Default policy:** allowed only from a workspace the user owns.
+
+## Threat
+
+### `threat:detect`
+
+<CallerBadge services="Provisioner" />
+
+Decides which attack categories Worktrace watches on a workspace. It is not an access check: the Provisioner evaluates it when it provisions a workspace and uses only the obligation.
 
 <StandardInlineTable data={`
 columns:
   - header: Field
-    width: 160px
+    width: 230px
   - header: Description
 rows:
-  - - "\`op\`"
-    - "\`install\`, \`start\`, or \`stop\`. Required."
+  - - "\`resource.id\`, \`resource.attributes.owner\`, \`resource.attributes.blueprint\`"
+    - "Workspace name, owner, and blueprint name."
+  - - "\`context.resources\`"
+    - "The workspace's Kubernetes resources as the Provisioner renders them, without Secrets and ConfigMap data. Optional."
+  - - "\`context.mode\`, \`context.namespace\`"
+    - "\`standalone\` or \`inject\`, and the namespace of the workspace pod."
+  - - "\`context.workload_name\`, \`context.workload_kind\`"
+    - "The target workload. Required in \`inject\` mode."
+  - - "Obligation \`detect\`"
+    - "\`none\`, \`all\`, or a comma-separated list of Worktrace rule categories."
 `} />
 
-**Obligations** — none; allow/deny only.
+**Default policy:** watches the categories granted by the owner's `detect-<category>` roles (`detect-all` for all), plus the rules configured in the policy for an organization, blueprint, or class of workspace (for example privileged workspaces); nothing otherwise.
 
-## Example policy
+### `threat:list`, `threat:detection:override`
+
+<CallerBadge services="API Server" />
+
+`threat:list` decides who may query detected threats; its obligations, such as `org`, narrow the query. `threat:detection:override` decides who may read, set and clear a workspace's detection override, which replaces the `detect` obligation until it is cleared.
+
+**Default policy:** admins see all threats; org-admins those of their organization. Overrides can switch detection off, so they are allowed only to admins, org-admins and `<group>-admins` for the workspaces they manage, and never to the owner alone.
+
+## Example
+
+The inject-mode and privileged-container rules of the default `workspace` policy:
 
 ```rego
 package workspace
@@ -283,38 +234,17 @@ package workspace
 import rego.v1
 import data.common
 
-default allow := false
-
-# admins may perform any workspace action
-allow if input.subject.username in common.admin_users
-
-# users may perform any workspace action on resources they own
-allow if {
-    input.action in {"workspace:provision", "workspace:list", "workspace:create",
-        "workspace:read", "workspace:delete", "workspace:connect",
-        "workspace:files", "workspace:app"}
-    input.subject.roles[_] == "user"
-    input.resource.owner == input.subject.username
+# attaching a workspace to an existing workload needs the developer role
+deny if {
+    input.action == "workspace:provision"
+    input.context.mode == "inject"
+    not common.inject_role in input.subject.roles
 }
 
-# --- workspace:provision obligations ---
-
-# cap CPU for non-admin users
-obligations["patch:/resources/cpu"] := "1000m" if {
+# no privileged containers, except for admins and org-admins
+obligations["patch:/securityContext/privileged"] := false if {
     input.action == "workspace:provision"
-    not input.subject.username in common.admin_users
-}
-
-# cap memory for non-admin users
-obligations["patch:/resources/memory"] := "2Gi" if {
-    input.action == "workspace:provision"
-    not input.subject.username in common.admin_users
+    not common.is_admin(input.subject)
+    not common.is_org_admin(input.subject)
 }
 ```
-
-This example demonstrates the following patterns:
-
-- **Admins** (usernames in `common.admin_users`) may perform any workspace action.
-- **All user-facing actions** carry `resource.owner`, so a single allow rule on `input.resource.owner == input.subject.username` covers the full set. For `workspace:list` and `workspace:create`, `resource.id` is empty. Note that for `workspace:list`, `resource.owner` is optional — when absent, the request targets all workspaces and should typically be restricted to admins.
-- **`workspace:provision`** is called by the Provisioner service but the subject is still the user from the JWT — so the same `resource.owner` check applies. Only the workspace owner can provision their own workspace.
-- **Patch obligations** use JSON Pointer keys (e.g. `patch:/resources/cpu`) to mutate specific fields in the blueprint before provisioning proceeds. Admins are exempt and receive the blueprint unmodified.

@@ -1,23 +1,21 @@
 ---
 sidebar_label: Session
 title: Session Service
-sidebar_custom_props:
-  earlyAccess: true
 ---
 
-# Session Service <EarlyAccessBadge />
+# Session Service
 
-The Session Service is the central store for user session state in k8shell. It records every session opened through the SSH Proxy or the Console (via the API Server), tracks session lifecycle events, and optionally captures full session streams for audit and compliance purposes.
+The Session Service is the central store of user sessions in k8shell. It records every session opened through the SSH Proxy or the Console, tracks its activity, and, when recording is on, stores the session's content for audit and replay.
 
-The diagram below shows the Session Service's position in the platform and its integration points.
+The diagram below shows the Session Service and its integration points.
 
-![Session Architecture](svg-gen:drawings/session-architecture.excalidraw.svg)
+![Session architecture](diagram:drawings/session-architecture.diagram.yaml)
 
-The following outlines the key responsibilities of the Session Service:
+The following list outlines the main interactions of the Session Service.
 
 :::NumberedList
-* **Session creation** — when a user connects via the SSH Proxy or opens an interactive session through the Console, the calling service creates a session record in the Session Service. 
-* **Session lifecycle tracking** — the Session Service tracks the active state of each session. Callers report metrics (ingress and egress byte volumes) periodically over the lifetime of the session.
-* **Session retrieval** — the API Server queries the Session Service to list active and historical sessions for a user. This powers the session list in the Console and `last` command in the workspace.
-* **Session stream recording** — when recording is enabled for a session, the SSH Proxy or API Server streams the raw session data to the Session Service. Streams are stored in [asciinema](https://asciinema.org) format for terminal sessions and [PCAP](https://en.wikipedia.org/wiki/Pcap) format for raw TCP sessions, enabling full replay and forensic analysis.
+* **SSH sessions.** The SSH Proxy creates a session record when a user connects, reports its traffic while it lasts, and ends it on disconnect. When the [recording policy](/architecture/authz/domain-ssh#sessions) asks for it, it streams the session's channels to the Session Service.
+* **Console sessions and queries.** The API Server does the same for the Console's web terminal, and queries sessions and recordings for the Console and the API: session lists and searches, the `last` command in workspaces, and the recordings of a session with their content and the commands typed in them.
+* **Session store.** Sessions and the index of recordings are stored in PostgreSQL. Sessions whose caller stops reporting, for example because it was killed, are ended automatically after 5 minutes. See [Session Store](session-store.md).
+* **Recordings.** Recording files are written to a persistent volume: terminal sessions and commands as [asciinema](https://asciinema.org) recordings, port forwards and SFTP as [pcap-ng](https://pcapng.com/) packet captures, and, optionally, each VS Code terminal carried by a port forward as its own asciinema recording. See [Session Recording](recording.md).
 :::

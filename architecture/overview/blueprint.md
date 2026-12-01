@@ -4,31 +4,31 @@ sidebar_position: 2
 
 # Blueprint
 
-A blueprint is the configuration template from which workspaces are provisioned. It describes everything the [Provisioner](../provisioner/index.md) needs to create a workspace pod: the container image, compute resources, network policy, persistent volumes, environment variables, and any optional services running alongside the workspace.
+A blueprint is the configuration template from which workspaces are provisioned. It describes everything the [Provisioner](../provisioner/index.md) needs to create a workspace: the container image, compute resources, network policy, storage, environment variables, init scripts, apps, and an optional Podman sidecar.
 
-When a user connects — over SSH, the Console, or the API — the Provisioner resolves the appropriate blueprint, renders it into a `values.yaml`, and uses it to create the workspace pod in Kubernetes. The blueprint is the single authoritative description of what a workspace looks like.
+When a user creates a workspace — over SSH, the Console, or the API — the Provisioner resolves the blueprint, renders it into the values of the workspace's Helm release, and creates the workspace pod in Kubernetes. The blueprint is the single authoritative description of what a workspace looks like.
 
-![Bpueprint](svg-gen:drawings/blueprint.excalidraw.svg)
+![Blueprint inheritance and provisioning](diagram:drawings/blueprint.diagram.yaml)
 
-## Blueprint types
+## Where blueprints come from
 
-There are two kinds of blueprint: **platform blueprints** and **custom blueprints**.
+**Global blueprints** are installed with the k8shell Helm chart and are available to every organization.
 
-**Platform blueprints** are created and maintained by platform administrators. They are stored centrally and represent the standard workspace configurations available to users. A platform blueprint can be *concrete* — directly selectable by users — or a *template*, which is marked `isTemplate: true` and exists only to be inherited from. Template blueprints factor out common configuration so concrete blueprints stay focused on their specific differences.
+**Organization blueprints** are created by administrators in the Console's blueprint editor and are available to one organization only.
 
-**Custom blueprints** are defined by developers, directly in their repositories, in a file called `.k8shell.yaml`. A custom blueprint always references a platform blueprint as its parent template and can override or extend a subset of its settings. This allows teams to tailor their workspace — adding storage volumes, adjusting compute resources, enabling Podman, running init scripts — without needing admin access to the platform.
+**Custom blueprints** are defined by developers in their repositories, in a file called `.k8shell`. A custom blueprint names a blueprint to build on and overrides some of its settings, so teams can tailor their workspace without admin access to the platform.
+
+A blueprint marked `isTemplate: true` is a **template**: it isn't offered to users directly and exists only to be built on. Templates factor out common configuration, so other blueprints stay focused on their specific differences.
 
 ## Inheritance
 
-Blueprints form a two-level inheritance chain: **template → concrete → custom**.
+A blueprint builds on another one by naming it in its `template` field, so blueprints form chains: common configuration is defined once, and each blueprint adds only its differences. To provision a workspace, the Provisioner merges the chain, and the repository's custom blueprint on top, into one configuration. Each merged blueprint has a revision, so the Console can show when a workspace's blueprint has changed since it was created.
 
-When the Provisioner provisions a workspace, it resolves the full configuration by merging layers in order: first the template (if the concrete blueprint inherits one), then the concrete blueprint's overrides, then the custom blueprint's overrides from `.k8shell.yaml`. The result is a single merged configuration used to render the workspace pod.
+## The `.k8shell` file
 
-## The `.k8shell.yaml` file
+A `.k8shell` file sits at the root of a repository and contains a single `blueprint` section. It is authored by developers and committed to version control alongside the code. When k8shell provisions a workspace from that repository, it reads this file and merges the custom blueprint on top of the blueprint it names.
 
-A `.k8shell.yaml` file sits at the root of a repository and contains a single `blueprint` section. It is authored by developers and committed to version control alongside the code. When k8shell provisions a workspace from that repository, it reads this file and merges the custom blueprint on top of the referenced platform blueprint.
-
-A minimal `.k8shell.yaml` looks like this:
+A minimal `.k8shell` looks like this:
 
 ```yaml
 blueprint:
@@ -38,6 +38,6 @@ blueprint:
     memory: 4Gi
 ```
 
-A more complete custom blueprint can specify storage volumes, environment variables, init scripts, and in-workspace apps — scoped entirely to that repository.
+Besides `template`, a custom blueprint can set a subset of the fields, such as the image, environment variables, resources, storage, init scripts and apps. Security-sensitive settings stay with the platform blueprints.
 
-For the full field reference, see [Blueprint](../provisioner/blueprint.md) and [Blueprint Manager](../provisioner/blueprint-manager.md) in Provisioner service.
+For the fields, the merge rules and how blueprints are stored and validated, see [Blueprint](../provisioner/blueprint.md) and [Blueprint Manager](../provisioner/blueprint-manager.md) in the Provisioner service.

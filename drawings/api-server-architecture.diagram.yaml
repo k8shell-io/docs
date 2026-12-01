@@ -1,0 +1,74 @@
+# API Server: clients, backends and workspaces (steps match the list on the page)
+# All boxes 9x3. Arrows meet a box side at its middle: straight where aligned, otherwise one elbow.
+title: API Server architecture
+nodes:
+  - id: identity
+    label: Identity
+    category: core
+    at: [5.5, 0]
+    size: [9, 3]
+    link: /architecture/identity/
+  - id: nats
+    label: NATS
+    category: infra
+    at: [15.5, 0]
+    size: [9, 3]
+  - id: authz
+    label: Authz
+    category: core
+    at: [25.5, 0]
+    size: [9, 3]
+    link: /architecture/authz/
+  - id: console
+    label: Console
+    sub: web browser
+    category: client
+    at: [0, 5.5]
+    size: [9, 3]
+  - id: cli
+    label: k8shell CLI
+    sub: and API clients
+    category: client
+    at: [0, 10.5]
+    size: [9, 3]
+  - id: api
+    label: API Server
+    category: access
+    at: [15.5, 8]
+    size: [9, 3]
+  - id: provisioner
+    label: Provisioner
+    category: core
+    at: [31.5, 4.5]
+    size: [9, 3]
+    link: /architecture/provisioner/
+  - id: session
+    label: Session
+    category: core
+    at: [31.5, 8]
+    size: [9, 3]
+    link: /architecture/session/
+  - id: git
+    label: Git host
+    category: infra
+    optional: true
+    at: [31.5, 11.5]
+    size: [9, 3]
+  - id: workspace
+    label: Workspace
+    sub: k8shelld
+    category: workspace
+    at: [15.5, 15]
+    size: [9, 3]
+    link: /architecture/workspace/
+edges:
+  - {from: console.right, to: api.left@0.25, via: [[12, 7], [12, 8.75]], label: web UI, step: 1}
+  - {from: cli.right, to: api.left@0.75, via: [[12, 12], [12, 10.25]], label: REST API, step: 2}
+  - {from: api.top@0.1667, to: identity.bottom, via: [[17, 5], [10, 5]], label: "sign-in, users", step: 3}
+  - {from: api.top, to: nats.bottom, label: "web\nlogins", step: 4}
+  - {from: api.top@0.8333, to: authz.bottom, via: [[23, 5], [30, 5]], label: authorize, step: 5}
+  - {from: api.right@0.0833, to: provisioner.left, via: [[27.5, 8.25], [27.5, 6]], label: workspaces, step: 6}
+  - {from: api.right, to: session.left, label: sessions, step: 7}
+  - {from: api.bottom@0.25, to: workspace.top@0.25, label: "terminal,\nfiles, apps", step: 8}
+  - {from: workspace.top@0.75, to: api.bottom@0.75, label: "credentials,\ngit", step: 9}
+  - {from: api.right@0.9167, to: git.left, via: [[27.5, 10.75], [27.5, 13]], label: git proxy, step: 10, dashed: true}

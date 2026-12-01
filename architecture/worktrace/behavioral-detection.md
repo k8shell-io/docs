@@ -47,7 +47,9 @@ The inverse-logarithmic shape was chosen because frequency distributions for pro
 
 The behavioral pipeline includes a configurable learning phase during which events are used to build the frequency baseline but anomaly alerts are suppressed. This prevents the startup burst of common activity from being flagged before the baseline has stabilised.
 
-After the learning phase ends, new events are both scored and added to the baseline, so the model continues to update as workspace activity evolves. There is no forgetting mechanism — the baseline grows monotonically over the lifetime of the Worktrace process.
+After the learning phase ends, new events are both scored and added to the baseline, so the model continues to update as workspace activity evolves. There is no forgetting mechanism: the baseline only grows. It can be saved to a file on each node, regularly and on shutdown, so a restarted detector continues with its baseline instead of learning again.
+
+File path tracking can be limited to security-relevant directories, such as `/etc`, `/proc` and `/sys`, so that the files developers create every day don't count as anomalies.
 
 ## Limitations in development environments
 

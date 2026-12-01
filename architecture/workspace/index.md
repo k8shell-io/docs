@@ -1,23 +1,27 @@
+---
+title: Workspace
+---
+
 # Workspace
 
-At the core of every workspace is the `k8shelld` process, which runs as **PID 1** inside the main workspace container. `k8shelld` exposes a set of **gRPC services** that implement the SSH functionality provided to the user. 
+At the core of every workspace is `k8shelld`, which runs as **PID 1** in the main workspace container. It prepares the environment, serves the SSH and Console connections over gRPC, runs the user's processes and apps, and gives in-workspace tools a local API.
 
-A workspace runs either as a **standalone pod** — its own dedicated Kubernetes pod — or **injected into an existing workload**, where k8shell adds the workspace container into a pod already managed by a Deployment, StatefulSet, or DaemonSet. The behaviour of `k8shelld` is the same in both cases; the differences are in how the workspace is provisioned and what capabilities are available. 
+A workspace runs either as a **standalone pod** or **injected into an existing workload**, see [Deployment Models](deployment-models.md). `k8shelld` behaves the same in both; the differences are in how the workspace is provisioned and what is available.
 
 The diagram below shows a high-level architecture with `k8shelld` as the core component.
 
-![SSH Architecture](svg-gen:drawings/workspace-architecture.excalidraw.svg)
+![Workspace architecture](diagram:drawings/workspace-architecture.diagram.yaml)
 
-The following sequence outlines the high-level lifecycle and interaction points for a workspace.
+The following list outlines the main interactions of `k8shelld`.
 
 :::NumberedList
-* **Init Phase.** Before the main container starts, an init container runs once to copy the `k8shelld` binary, `kbox` CLI, and SFTP server into the workspace filesystem. The main container image itself requires no modification — the tooling is injected at startup.
-* **Bootstrap.** `k8shelld` starts as PID 1 and initializes the environment: creates the workspace user, configures groups and optional sudo, runs blueprint-defined init scripts, and starts apps.
-* **App Management.** Apps defined in the blueprint (for example, VS Code Server or custom HTTP tools) are managed by `k8shelld`'s app manager. It handles installation on first start, launching apps at workspace startup, supervising and restarting them on failure, and version tracking.
-* **SSH Connectivity via SSH Proxy.** Users connect to the workspace over SSH through the SSH Proxy. Shell sessions, exec, port forwarding, SFTP, and SSH agent forwarding are all implemented as gRPC calls from the SSH Proxy to `k8shelld`'s gRPC server running inside the workspace.
-* **Browser Connectivity via API Server.** Users can also connect through the browser-based Console. The API Server proxies the same `k8shelld` gRPC interface to provide terminal access and acts as a reverse proxy for in-workspace apps, making them accessible without any manual tunnel setup.
-* **Workloads & kbox CLI.** Users run workloads in the main container and interact with `k8shelld` through the `kbox` CLI, which communicates over a local Unix socket accessible only from within the pod.
-* **Podman sidecar.** Users can build images and run nested containers via an optional Podman sidecar. Containers share the pod's namespaces — the isolation boundary is the Kubernetes pod.
-* **Storage.** Persistent volumes defined in the blueprint are mounted into the workspace and retained across pod restarts, preserving the user's files and state. Ephemeral storage — the container filesystem itself — exists for the lifetime of the pod and is used for temporary files and build caches.
+* **Init.** Before the main container starts, an init container copies `k8shelld`, the `kbox` CLI and an SFTP server into the workspace, so the workspace image needs no changes. `k8shelld` then sets up the user from the profile the Provisioner wrote, runs init scripts and starts apps. See [Init and Bootstrap](init-bootstrap.md).
+* **SSH channels.** Users connect over SSH through the SSH Proxy, which turns shell sessions, commands, port forwarding, SFTP and SSH agent forwarding into gRPC calls to `k8shelld`.
+* **Web access.** In the Console, the API Server uses the same gRPC interface for the web terminal and file manager, and reaches in-workspace apps and the web proxy.
+* **User processes.** `k8shelld` starts shells and commands as the workspace user, keeps sessions that users detach from, and cleans up orphaned processes. See [Process Management](process-management.md).
+* **kbox CLI.** Tools inside the workspace, above all `kbox`, use `k8shelld`'s local REST API over a Unix socket that is reachable only from inside the pod. `kbox info` shows the workspace's resources and usage, GPUs included.
+* **Credentials.** `k8shelld` configures the git, Docker and Kubernetes credential helpers, which get the user's credentials through the API Server when needed, so no long-lived credentials are stored in the workspace. See [Credential Helpers](/architecture/identity/credential-helpers).
+* **Apps.** Apps defined in the blueprint, such as VS Code Server, are installed, started and supervised by `k8shelld`'s app manager. See [Apps](apps.md).
 :::
 
+An optional [Podman sidecar](podman-sidecar.md) lets users build images and run containers, and [storage](storage.md) volumes keep the user's files across restarts. In an injected workspace, users can also [hot-reload](/architecture/provisioner/workload-injection#hot-reload-with-devrun) the service the workspace runs next to.

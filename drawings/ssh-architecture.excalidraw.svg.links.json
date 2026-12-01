@@ -1,9 +1,0 @@
-{
-  "Session": "/architecture/session/",
-  "SSH Shield": "/architecture/ssh-shield/",
-  "Provisioner": "/architecture/provisioner/",
-  "Identity": "/architecture/identity/",
-  "Authz": "/architecture/authz/",
-  "k8shelld": "/architecture/workspace/",
-  "SSH Proxy": "/architecture/ssh-proxy/"
-}

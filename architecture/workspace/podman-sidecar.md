@@ -5,99 +5,95 @@ title: Podman Sidecar
 
 # Podman Sidecar
 
-The Podman sidecar is an optional second container in the workspace pod that runs a rootless Podman daemon alongside the main workspace container. It gives users the ability to pull images, build images, and run containers as part of their development workflow — without requiring any changes to the main workspace image. By default, Podman runs rootless inside the sidecar and no additional Linux capabilities are required. The main container reaches the daemon via a shared Podman socket.
+The Podman sidecar is an optional second container in the workspace pod that runs the Podman engine next to the main workspace container. It lets users pull and build images and run containers, including Compose setups, without any change to the workspace image. The main container reaches the engine through a shared Podman socket; with `createDockerSockSymlink`, tools that expect Docker find it at `/var/run/docker.sock`.
 
-## Configuration
+Podman runs in the sidecar under `catatonit` as PID 1, which reaps the zombie processes containers leave behind. The sidecar is only available in [standalone](deployment-models.md#standalone-pod) workspaces, and GPUs can't be assigned to it.
 
-The sidecar is configured in the blueprint under the `podman` key:
+The sidecar is configured in the blueprint under the `podman` key; all fields are listed in [Blueprint](/architecture/provisioner/blueprint#podman). The simplest way is to choose a **profile**:
 
 ```yaml
 podman:
   enabled: true
   image: quay.io/podman/stable:v5.8.1
-  securityContext:
-    runAsUser: 1000
-    runAsGroup: 1000
-    appArmorProfile:
-      type: Unconfined
+  profile: rootless
   resources:
     cpu: 2
     memory: 2Gi
-  parentStorages: true
   createDockerSockSymlink: true
 ```
 
-### Fields
+## Profiles
+
+A profile fills in the security context, the Podman configuration files and the location of Podman's storage for one way of running Podman. Values the blueprint sets itself win, except the security context settings the profile needs.
 
 <StandardInlineTable data={`
 columns:
-  - header: Field
-    width: 240px
-  - header: Description
+  - header: Profile
+    width: 120px
+  - header: How Podman runs
+  - header: Isolation of containers
+    width: 260px
 rows:
-  - - "\`enabled\`"
-    - "Whether the Podman sidecar is added to the workspace pod."
-  - - "\`image\`"
-    - "Container image for the sidecar. Should be a stable Podman image."
-  - - "\`securityContext\`"
-    - "Security context for the sidecar container. Controls UID/GID, privilege level, and AppArmor profile. Default is rootless (UID/GID 1000, unprivileged)."
-  - - "\`extFiles\`"
-    - "Additional files to inject into the sidecar container. Commonly used to customize Podman configuration."
-  - - "\`resources.cpu\`"
-    - "CPU limit for the sidecar container."
-  - - "\`resources.memory\`"
-    - "Memory limit for the sidecar container."
-  - - "\`parentStorages\`"
-    - "When true, storage volumes defined for the main container are also mounted into the sidecar at the same paths."
-  - - "\`createDockerSockSymlink\`"
-    - "Creates \`/var/run/docker.sock\` as a symlink to the Podman socket in the main container. Allows Docker-native tools to work without reconfiguration."
+  - - "\`rootless\`"
+    - "As the workspace user, without privileges. Storage in \`/home/podman\`."
+    - "Containers share the sidecar's namespaces: the pod's network and the sidecar's processes. Safe for the node."
+  - - "\`privileged\`"
+    - "As root, in a privileged container. Storage in \`/var/lib/containers/storage\`."
+    - "Full namespace isolation per container, but the sidecar has full access to the node. See the warning below."
+  - - "\`kata\`"
+    - "As root, privileged, inside a Kata Containers VM. Storage in a disk image."
+    - "Full namespace isolation per container, and the privileges end at the VM. Supports nested containers and clusters such as kind."
 `} />
 
-### Namespace isolation
-
-By default, containers launched by Podman inside the sidecar do not get their own fully isolated set of namespaces. This behavior is determined by the default security context shown in the listing above. 
-
-With this configuration, Podman starts containers in the "host" namespaces of the sidecar itself:
-
-- **Network** — containers share the network namespace of the main workspace container. They can reach and be reached by processes in the main container directly on localhost, without any port publishing. From the container's perspective, the network looks like the workspace's network.
-- **PID** — containers share the PID namespace of the Podman sidecar. They are not isolated from each other or from the Podman daemon process at the PID level.
-- **Resource limits** — all containers running inside the sidecar are subject to the CPU and memory limits configured for the sidecar itself. There is no per-container resource accounting beyond what Podman can enforce within those bounds.
-
-### Privileged mode for full isolation
-
-It is possible to configure the sidecar to run in privileged mode, which allows Podman to provide full namespace isolation across all namespaces for each container:
-
-```yaml
-securityContext:
-  runAsUser: 0
-  runAsGroup: 0
-  privileged: true
-extFiles:
-  /etc/containers/containers.conf: |
-    [containers]
-    log_driver = "k8s-file"
-    [engine]
-    cgroup_manager = "cgroupfs"
-    events_logger="file"
-    runtime="crun"
-```
+Without a profile, the blueprint sets the security context and configuration files itself, as the examples below show.
 
 :::warning
-This configuration is insecure and can be used by an attacker to escape the container and gain root access to the node. Use only when full namespace isolation is required and control access through security policies that restrict this configuration to specific users or roles.
+The `privileged` profile, and any privileged sidecar without Kata, can be used to escape the container and gain root access to the node. Use it only when full isolation is required, and restrict it to specific users or roles with the [authorization policy](/architecture/authz/domain-workspace#workspace). Prefer `kata` where the cluster supports it.
 :::
+
+### Rootless namespaces
+
+With the `rootless` profile, or the equivalent security context, containers started by Podman don't get their own full set of namespaces:
+
+- **Network** — containers share the network namespace of the main workspace container. They can reach and be reached by processes in the main container directly on localhost, without any port publishing.
+- **PID** — containers share the PID namespace of the Podman sidecar. They are not isolated from each other or from the Podman process.
+- **Resource limits** — all containers are subject to the CPU and memory limits of the sidecar. There is no per-container resource accounting beyond what Podman can enforce within those bounds.
+
+## Kata Containers
+
+With the blueprint's `runtimeClassName` set to a [Kata Containers](https://katacontainers.io/) runtime class, the whole workspace pod runs as one lightweight VM, and `privileged` applies only inside the guest. The `kata` profile needs it, and prepares Podman for the VM:
+
+- **Socket** in memory (`socketMedium: Memory`).
+- **Page cache** of the VM dropped regularly (`cacheTrimSeconds`, every 300 seconds by default, `0` turns it off), so memory goes back to the node.
+- **Storage** in an ext4 disk image on the `graphdb` volume (`storageImage`): an image file on a filesystem volume (`mode: file`, the default, sized to 90% of the volume) or a raw block volume (`mode: block`). An init container creates it; its image must provide `mkfs.ext4` and `blkid`.
+
+```yaml
+runtimeClassName: kata-qemu
+podman:
+  enabled: true
+  profile: kata
+  storages:
+    graphdb:
+      enabled: true
+      claimSpec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 20Gi
+```
+
+Operating notes:
+
+- The cluster must have Kata Containers installed and the runtime class defined; its name differs per cluster.
+- GPUs can't be used with Kata.
+- The VM is sized at start, from the limits of the containers plus a small overhead, and isn't resized afterwards: containers and nested clusters must fit into the workspace's resources.
+- Guest memory is backed by the node's `/dev/shm`, so the VMs on a node must fit into it. Keep the memory [overcommit](/architecture/provisioner/blueprint#resources) ratio low.
 
 ## Graph storage
 
-By default, Podman writes pulled image layers and container data to the sidecar's ephemeral filesystem. This is unbounded and counts against the ephemeral storage limit of the sidecar container. For any serious use, you should back the graph root with a dedicated PVC.
+Podman keeps images and container data in its graph root, by default on the sidecar's ephemeral filesystem. That is unbounded and counts against the sidecar's ephemeral storage, so for any serious use back it with a volume named `graphdb` in `podman.storages`. With a profile, its path and owner are filled in; without one, set them yourself, with `fsOwnerUid` and `fsOwnerGid` matching the user Podman runs as. The init container then sets the owner of the volume before the sidecar starts.
 
-The Podman graph root path depends on the security context:
-
-- **Rootless (default, UID 1000):** `/home/podman/.local/share/containers`
-- **Privileged (UID 0):** `/var/lib/containers/storage`
-
-Mount a PVC at the appropriate path and set `fsOwnerUid`/`fsOwnerGid` to match the UID/GID Podman runs as.
-
-**Rootless example:**
+**Rootless example** (without a profile):
 
 ```yaml
 storages:
@@ -106,9 +102,8 @@ storages:
     path: "/home/podman/.local/share/containers"
     fsOwnerUid: 1000
     fsOwnerGid: 1000
-    readonly: false
     claimSpec:
-      storageClassName: openebs-zfs
+      storageClassName: openebs-zfs   # example: a node-local storage class
       accessModes:
         - ReadWriteOnce
       resources:
@@ -116,7 +111,7 @@ storages:
           storage: 5Gi
 ```
 
-**Privileged mode example:**
+**Privileged example** (without a profile):
 
 ```yaml
 storages:
@@ -125,9 +120,8 @@ storages:
     path: "/var/lib/containers/storage"
     fsOwnerUid: 0
     fsOwnerGid: 0
-    readonly: false
     claimSpec:
-      storageClassName: openebs-zfs
+      storageClassName: openebs-zfs   # example: a node-local storage class
       accessModes:
         - ReadWriteOnce
       resources:
@@ -135,6 +129,11 @@ storages:
           storage: 5Gi
 ```
 
-`fsOwnerUid` and `fsOwnerGid` tell the init container to chown the volume root before the sidecar starts — ensuring Podman can write to the volume. Without this, Podman cannot write to the volume.
+A node-local storage class is recommended here: image layer writes are I/O-intensive and benefit from local disk, and `ReadWriteOnce` is enough because the volume is used by a single pod. See [Storage](./storage.md).
 
-Using a node-local storage class (like `openebs-zfs`) is recommended here. Image layer writes are I/O-intensive and benefit from local disk, and `ReadWriteOnce` access is all that is needed since the volume is used by a single pod at a time. See [Storage](./storage.md) for more detail on node-local storage.
+## Other settings
+
+- `startupScript` runs as root in the sidecar before Podman starts.
+- `initContainers` run before the sidecar starts, with the sidecar's storages they list, for example to prepare an image cache.
+- `parentStorages` (default `true`) also mounts the main container's storage volumes into the sidecar, at the same paths.
+- Overcommit of the workspace's [resources](/architecture/provisioner/blueprint#resources) applies to the sidecar too.

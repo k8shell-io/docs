@@ -1,0 +1,39 @@
+# Session service: callers and storage (steps match the list on the page)
+# All boxes 9x3. Arrows meet a box side at its middle: straight where aligned, otherwise one elbow.
+title: Session architecture
+nodes:
+  - id: apiserver
+    label: API Server
+    category: access
+    at: [15, 0]
+    size: [9, 3]
+    link: /architecture/api-server/
+  - id: sshproxy
+    label: SSH Proxy
+    category: access
+    at: [0, 8]
+    size: [9, 3]
+    link: /architecture/ssh-proxy/
+  - id: session
+    label: Session
+    category: core
+    at: [15, 8]
+    size: [9, 3]
+  - id: postgres
+    label: PostgreSQL
+    sub: sessions, index
+    category: infra
+    at: [30, 8]
+    size: [9, 3]
+  - id: volume
+    label: Recordings
+    sub: persistent volume
+    category: infra
+    optional: true
+    at: [15, 15]
+    size: [9, 3]
+edges:
+  - {from: sshproxy.right, to: session.left, label: "sessions,\nrecordings", step: 1}
+  - {from: apiserver.bottom, to: session.top, label: "sessions, recordings,\nqueries", step: 2}
+  - {from: session.right, to: postgres.left, label: "store", step: 3}
+  - {from: session.bottom, to: volume.top, label: "recording files", step: 4, dashed: true}

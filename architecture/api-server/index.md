@@ -1,28 +1,27 @@
 ---
 sidebar_label: API Server
 title: API Server
-sidebar_custom_props:
-  earlyAccess: true
 ---
 
-# API Server <EarlyAccessBadge />
+# API Server
 
-The API Server is the REST API gateway for k8shell. It is the single entry point for the k8shell CLI, the browser-based Console, and any external automation or integration. Incoming requests are authenticated, authorized, and routed to the appropriate backend service — Identity, Provisioner, Session, or k8shelld — over gRPC or NATS.
+The API Server is the REST API gateway of k8shell. It is the single entry point for the browser-based Console, the k8shell CLI, and any automation, and the way workspaces reach the platform. Requests are authenticated, authorized, and routed to the services behind it over gRPC.
 
-The diagram below shows the API Server's position in the overall platform architecture and its integration points.
+The diagram below shows the API Server and its integration points.
 
-![API Server Architecture](svg-gen:drawings/api-server-architecture.excalidraw.svg)
+![API Server architecture](diagram:drawings/api-server-architecture.diagram.yaml)
 
-The following outlines the key interaction patterns the API Server is involved in:
+The following list outlines the main interactions of the API Server.
 
 :::NumberedList
-* **CLI and Console access.** The k8shell CLI and the browser-based Console communicate exclusively through the API Server for all platform operations.
-* **User onboarding.** When a user is not yet known, the API Server initiates an OAuth web flow via Identity to onboard the user and create their account.
-* **Session storage.** After authentication, the API Server retrieves the user's JWT from Identity and creates session memory in the NATS KV store for subsequent requests.
-* **Authorization.** The API Server delegates policy evaluation to the [Authz](../authz/) service to enforce access controls on every incoming request.
-* **Workspace provisioning.** The API Server looks up available workspaces and forwards provisioning requests to the Provisioner, which creates or tears down workspace pods in Kubernetes.
-* **Session management.** The API Server records active user sessions and retrieves previous sessions from the Session service for audit and resume workflows.
-* **Workspace connectivity.** The API Server establishes a connection to the workspace's k8shelld daemon, translates WebSocket traffic from the downstream web app into k8shelld gRPC calls, and acts as a reverse proxy for HTTP access to apps running inside the workspace.
-* **In-workspace API calls.** Processes running inside a workspace call the API Server directly for platform-aware operations, such as retrieving the user's previous sessions or invoking credential helper backends. 
-
+* **Console.** The Console, the k8shell web application, uses the API for everything it shows and does. Its terminal and file manager connect over WebSockets.
+* **CLI and API clients.** The k8shell CLI and automation use the same [REST API](api.md), with a personal access token. See [Authentication](authentication.md).
+* **Sign-in and accounts.** The API Server signs users in through Identity, with an identity provider or a password. It also passes on the administration of users, organizations, roles, onboarding rules, the license and announcements to Identity.
+* **Web logins.** Each signed-in browser's session is kept in NATS, so users can see and sign out their logins on other devices.
+* **Authorization.** Every request is checked against the policies in the [Authorization service](/architecture/authz/). For the Console, the API Server also asks which actions a user may take, so the Console shows only what the user can do.
+* **Workspaces.** The API Server asks the Provisioner to list, provision, start, stop, change and delete workspaces, and serves the blueprint catalog, node usage and organizations' quotas from it.
+* **Sessions.** It lists and searches sessions and their recordings in the Session service, and records the sessions of the Console's web terminal.
+* **Workspace access.** It connects to a workspace's `k8shelld` for the Console's terminal and file manager and for file transfers, and acts as a reverse proxy for apps and ports published through the web proxy. See [Access](access.md).
+* **Calls from workspaces.** Tools in a workspace call the API Server for the user's credentials and last sessions.
+* **Git proxy.** git in a workspace can reach its remote through the API Server's git proxy, which adds the user's git credential on the way to the git host, so the workspace holds only a personal access token limited to git.
 :::

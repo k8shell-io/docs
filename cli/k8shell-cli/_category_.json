@@ -1,0 +1,10 @@
+{
+  "label": "k8shell CLI",
+  "position": 2,
+  "link": {
+    "type": "doc",
+    "id": "cli/k8shell-cli/index"
+  },
+  "collapsible": false,
+  "collapsed": false
+}

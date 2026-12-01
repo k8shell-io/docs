@@ -5,77 +5,119 @@ title: Exposing SSH Proxy
 
 # Exposing SSH Proxy
 
-SSH Proxy is the sole external entry point for all user connections into k8shell. Exposing it correctly is the most infrastructure-specific part of any deployment. The right approach depends on where the cluster is running and what network topology is in use.
+The [SSH Proxy](/architecture/ssh-proxy) is the entry point of all SSH connections, from the `ssh` command, IDEs and VS Code. The chart always creates the Service `ssh-internal` (type `ClusterIP`, port 22). To reach SSH from outside the cluster, enable one of the external Services:
 
-## Kubernetes Service
+<StandardInlineTable data={`
+columns:
+  - header: Option
+    width: 160px
+  - header: Values
+    width: 220px
+  - header: Service
+    width: 130px
+  - header: Use
+rows:
+  - - "LoadBalancer"
+    - "\`sshProxy.loadBalancer\`"
+    - "\`ssh-external\`"
+    - "Clusters with a load balancer controller, such as MetalLB or a cloud provider's. Port 22 by default."
+  - - "NodePort"
+    - "\`sshProxy.nodePort\`"
+    - "\`ssh-nodeport\`"
+    - "Clusters without a load balancer, or an external load balancer that forwards to the nodes. Port 30022 by default."
+  - - "Port forward"
+    - "None"
+    - "\`ssh-internal\`"
+    - "Testing: \`kubectl port-forward svc/ssh-internal 2222:22 -n k8shell-system\`."
+`} />
 
-By default the SSH Proxy Service is of type `ClusterIP`. To make it reachable from outside the cluster, configure a `LoadBalancer` Service via the [`sshProxy.loadBalancer`](/configuration/helm-charts/k8shell-chart#sshproxyloadbalancer) key in the k8shell chart values.
+All SSH Proxy values are listed in the [values reference](/configuration/helm-charts/service-values#sshproxy).
+
+## LoadBalancer
 
 ```yaml
 sshProxy:
   loadBalancer:
     enabled: true
+    port: 22
     annotations:
-      metallb.universe.tf/ip-allocated-from-pool: "k8shell-pool"
-      metallb.universe.tf/allow-shared-ip: "k8shell-ext-ip"
-      metallb.universe.tf/loadBalancerIPs: "10.126.2.80"
-    port: 2026
+      metallb.universe.tf/address-pool: k8shell-pool
+      metallb.universe.tf/loadBalancerIPs: 192.0.2.80
 ```
 
-The example above uses [MetalLB](https://metallb.universe.tf) to assign a specific IP from a pre-configured address pool. The `allow-shared-ip` annotation lets multiple Services share the same external IP if needed. Substitute the annotations appropriate for your load balancer — the `enabled` and `port` fields are provider-agnostic.
+The annotations are passed to the Service as they are. The example asks [MetalLB](https://metallb.universe.tf) for a fixed address from a pool; use the annotations of your load balancer controller instead.
 
-## Edge routing
+## NodePort
 
-Once the Service has an external IP, end users need a path to it. The right approach depends on the network topology.
+```yaml
+sshProxy:
+  nodePort:
+    enabled: true
+    port: 30022
+    healthPort: 30023   # optional, HTTP health check for an external load balancer
+```
 
-### On-premises with an edge host
+`healthPort` exposes the SSH Proxy's `/healthz` endpoint on a second NodePort. Point an external load balancer's health checks there rather than at the SSH port, so that probes don't show up as failed SSH connections. See [Health checks](/architecture/ssh-proxy#health-checks).
 
-When the load balancer IP is on an internal subnet not directly routable by clients, a Linux host at the network boundary can forward traffic using nginx's `stream` module. The recommended configuration enables the [PROXY protocol](https://www.haproxy.org/download/1.8/doc/proxy-protocol.txt), which preserves the original client IP through the forwarding layer:
+## Edge host
+
+When the load balancer address is on an internal network, a host at the network boundary can forward SSH with the nginx `stream` module:
 
 ```nginx
 stream {
-    upstream backend_ssh {
-        server 10.126.2.80:2026;
+    upstream k8shell_ssh {
+        server 192.0.2.80:22;
     }
 
     server {
         listen 22;
-        proxy_pass backend_ssh;
+        proxy_pass k8shell_ssh;
         proxy_protocol on;
-
         proxy_connect_timeout 1s;
     }
 }
 ```
 
-This listens on the standard SSH port (22) on the edge host and forwards connections to the SSH Proxy Service with a PROXY protocol header prepended to each connection.
+`proxy_protocol on` sends the client's address to the SSH Proxy, see below. Without it, any TCP forwarder works.
 
-:::tip PROXY protocol and brute-force protection
-When SSH Proxy is configured to accept the PROXY protocol (`sshProxy.proxyProtocol: true`), it extracts the real client IP from the header and makes it available to SSH Shield and nfgate. This is what enables accurate IP-based blocking of brute-force attackers. See [SSH Shield](/architecture/ssh-shield/).
+Ingress objects carry HTTP only. An ingress controller that also routes plain TCP, such as Traefik with an `IngressRouteTCP`, can forward a TCP entry point to the Service `ssh-internal`, port 22.
+
+## Client IP addresses
+
+Behind a load balancer or an edge host, the SSH Proxy sees the forwarder's address instead of the client's. To get the client's address, for logs and [IP address protection](/architecture/ssh-proxy/ip-protection), enable the PROXY protocol at both ends:
+
+:::NumberedList
+* **Forwarder.** Configure the load balancer or edge host to send the PROXY protocol header, version 1, as nginx does above.
+* **SSH Proxy.** Set `sshProxy.proxyProtocol: true` and upgrade the release.
 :::
 
-If PROXY protocol is not needed (e.g. SSH Shield is not deployed), a simple `iptables` DNAT rule is sufficient:
+The SSH Proxy reads [PROXY protocol version 1](/architecture/ssh-proxy/protocol-support#proxy-protocol-support) only. Load balancers that send only version 2, such as the AWS Network Load Balancer, can't pass the client's address this way.
 
-```bash
-iptables -t nat -A PREROUTING -p tcp --dport 22 -j DNAT --to-destination 10.126.2.80:2026
-iptables -t nat -A POSTROUTING -j MASQUERADE
+:::warning
+With `proxyProtocol` on, the SSH Proxy trusts the header of every connection, and connections without a header still work. Make sure clients can reach the SSH Proxy only through the forwarder, or they can send a forged address ([k8shell#35](https://github.com/k8shell-io/k8shell/issues/35)).
+:::
+
+To block addresses that fail to sign in, enable publishing of failed attempts and SSH Shield, see [Enabling it](/architecture/ssh-proxy/ip-protection#enabling-it).
+
+## Cloud load balancers
+
+In a cloud VPC, the provider's load balancer controller gives the `ssh-external` Service an address or a DNS name. In a private subnet it is reachable only from the VPC or over a VPN; in a public subnet, restrict access to the SSH port with security groups or firewall rules. Set the provider's annotations in `sshProxy.loadBalancer.annotations`.
+
+## Connection details in the Console
+
+The Console shows the SSH and VS Code commands of each workspace as `ssh <user string>@<domain>`, without a port. Set the domain to the host name users connect to:
+
+```yaml
+apiServer:
+  workspaces:
+    sshDomain: ssh.example.com
 ```
 
-### Cloud environments
-
-When running in a cloud VPC, the provider's load balancer controller (AWS NLB, GCP Network LB, Azure Load Balancer) provisions an external IP or DNS name automatically. Whether that address is public or private depends on the subnet:
-
-- **Private subnet** — the address is reachable only from within the VPC or over a VPN / Direct Connect. Suitable for internal or enterprise deployments.
-- **Public subnet** — the address is directly internet-reachable. Restrict access to TCP on the configured port via security groups or firewall rules.
-
-In cloud environments the load balancer itself can be configured to pass the client IP using a protocol the SSH Proxy understands — refer to the provider's documentation for NLB/proxy protocol support.
-
-In either case the client `~/.ssh/config` entry is the same:
+These commands work when SSH is reachable on port 22 at that name. On another port, users add it to their SSH configuration:
 
 ```
-Host my-k8shell
-    HostName <edge-host-or-load-balancer-ip>
-    Port 22
+Host ssh.example.com
+    Port 30022
 ```
 
-The specific addressing and routing decisions are outside k8shell's scope — the only requirement is that TCP traffic reaches the SSH Proxy Service, and that PROXY protocol is enabled end-to-end if real client IP tracking is required.
+The SSH username selects the workspace, for example `admin~ubuntu`. See [User String](/architecture/overview/user-string).

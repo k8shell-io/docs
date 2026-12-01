@@ -5,11 +5,13 @@ title: Deployment Models
 
 # Deployment Models
 
-A workspace can run in two different configurations, each offering different runtime capabilities to the user.
+A workspace can run in two different configurations, each offering different runtime capabilities to the user. This page describes what each model gives the user; how the Provisioner creates them is described in [Standalone Pod](/architecture/provisioner/standalone-pod) and [Workload Injection](/architecture/provisioner/workload-injection).
 
 ## Standalone pod
 
-In the standalone model the workspace runs as a dedicated Kubernetes pod created entirely from the blueprint. It has full access to all blueprint-defined capabilities: persistent storage, network policies, the Podman sidecar, and the complete security context. The workspace is completely isolated from other workloads at the pod boundary.
+In the standalone model the workspace runs as a dedicated Kubernetes pod created entirely from the blueprint, in its organization's namespace. It has every capability the blueprint defines: persistent storage, network policies, the web proxy, the Podman sidecar, GPUs, and the complete security context. With a Kata Containers runtime class it even runs in its own lightweight virtual machine. The workspace is isolated from other workloads at the pod boundary, or at the VM boundary with Kata.
+
+A standalone workspace can be stopped and started again, keeping its storage, and can have a run schedule.
 
 ## Injection into an existing workload
 
@@ -37,6 +39,10 @@ The combination of shared network and PID namespaces makes injection workspaces 
 Attaching a debugger to a process in another container requires the `SYS_PTRACE` Linux capability in the workspace container. This is not granted by default and must be explicitly enabled in the blueprint's security context configuration.
 :::
 
+### Hot reload
+
+Users can also change the service and try the change without rebuilding its image or restarting the pod: they build the service in the workspace and run the new build in place of the image's binary with `devrun reload`. The workload's image stays unchanged, and ejecting the workspace returns the workload to it. See [Hot reload with devrun](/architecture/provisioner/workload-injection#hot-reload-with-devrun).
+
 ### Workload scaling and multiple instances
 
 Because the workspace container is part of the workload's pod template, it scales with the workload. When a Deployment is scaled to multiple replicas, each replica runs an independent workspace instance. The SSH Proxy routes each connection to a specific pod — users connected to different replicas are in completely separate environments.
@@ -45,12 +51,4 @@ This means there is no single canonical workspace associated with an injection t
 
 ### Limitations
 
-Three workspace capabilities are unavailable in injection mode.
-
-**No home directory storage.** Blueprint-defined persistent volumes for the user home directory are not available. Because the workload may scale to multiple replicas, multiple workspace instances would share the same volume simultaneously, risking data corruption.
-
-**No Podman sidecar.** Container build capabilities are not available. Injection workspaces are designed for debugging running services, not for building images.
-
-**Network policies not applied.** Blueprint-defined network policies are not enforced. The workspace joins the workload's existing network namespace, and network access is governed by the workload's own policies in the cluster.
-
-For details on the provisioning mechanics see the [Standalone Pod](/architecture/provisioner/standalone-pod) and [Workload injection](/architecture/provisioner/workload-injection).
+Because the workspace lives in a pod it doesn't own, an injected workspace has no persistent home or other ReadWriteOnce storage, no Podman sidecar, no network policies or web proxy of its own, and no runtime class of its own. It can't be stopped, started or scheduled; it ends when it is ejected. See [Limitations](/architecture/provisioner/workload-injection#limitations) for the reasons.

@@ -2,5 +2,9 @@
   "label": "Installation",
   "position": 8,
   "collapsible": false,
-  "collapsed": false
+  "collapsed": false,
+  "link": {
+    "type": "doc",
+    "id": "installation/index"
+  }
 }

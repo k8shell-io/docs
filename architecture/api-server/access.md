@@ -4,73 +4,59 @@ sidebar_position: 2
 
 # Access
 
-The API Server is exposed through a Kubernetes Ingress that handles two hostnames. The base hostname (e.g. `app.k8shell.dev`) serves all standard API traffic. A wildcard subdomain (e.g. `*.app.k8shell.dev`) routes traffic to apps running inside workspaces, where the subdomain prefix identifies the target workspace and app port.
+The API Server is exposed through a Kubernetes Ingress (class `ingress.className`) with two host names: the Console's host (`frontend.host`, for example `app.k8shell.dev`) for the API, and its wildcard subdomain for apps and ports published by workspaces.
 
 ```
 app.k8shell.dev          → API Server (platform API)
-*.app.k8shell.dev        → API Server (workspace app reverse proxy)
+*.app.k8shell.dev        → API Server (workspace web proxy)
 ```
 
-The API Server handles three distinct traffic types on these hostnames.
+The API Server handles four kinds of traffic.
 
 ## Plain HTTP
 
-Standard request-response calls used by the CLI, Console, and automation. These cover the majority of platform operations:
-
-- **User management** — find, onboard, and update users via the [Identity service](/architecture/identity).
-- **Workspace operations** — list, create, start, stop, and delete workspaces via the [Provisioner](/architecture/provisioner).
-- **Session access** — retrieve current and past sessions from the [Session service](/architecture/session).
-- **Authentication flows** — login redirects, OAuth callbacks, token exchange, and logout.
-
-All requests are authenticated before dispatch. See [Authentication](./authentication.md) for how credentials are resolved.
-
-A full reference of paths and methods will be available on the API reference page.
+Request-response calls used by the Console, the CLI and automation, for every platform operation: users, organizations, workspaces, blueprints, sessions, recordings and more. The [API](api.md) page lists the groups; the full reference is the OpenAPI description served at `GET /api/v1/openapi`. Every request is authenticated before dispatch, see [Authentication](./authentication.md).
 
 ## WebSocket
 
-WebSocket connections power the **CloudShell** component of the browser-based Console. The connection uses the `cloudshell-v1` subprotocol and all messages are transmitted as binary frames serialized with **Protocol Buffers**. Using protobuf over binary WebSocket frames avoids the overhead of JSON serialization for the high-frequency, low-latency data that terminal I/O generates.
-
-Each WebSocket connection is shared by two components that handle different message types over the same connection:
+WebSocket connections power the Console's terminal and file manager. Each has its own endpoint and subprotocol, and all messages are binary frames serialized with **Protocol Buffers**, which avoids the overhead of JSON for the frequent, small messages terminal I/O generates.
 
 <StandardInlineTable data={`
 columns:
   - header: Component
-    width: 160px
-  - header: Messages in (browser → server)
-  - header: Messages out (server → browser)
-  - header: k8shelld RPC
-    width: 200px
+    width: 140px
+  - header: Endpoint
+    width: 290px
+  - header: How it works
 rows:
   - - "Terminal"
-    - "\`TerminalInput\`, \`TerminalResizeMessage\`"
-    - "\`TerminalOutput\`, \`TerminalError\`"
-    - "\`RunShell\`, \`ResizeTerminal\`"
-  - - "File explorer"
-    - "\`FileExplorerMessage\` (commands)"
-    - "\`FileExplorerMessage\` (responses)"
-    - "\`RunExec\` (SFTP subsystem)"
+    - "\`/api/v1/workspaces/{name}/interactive/webshell\`, subprotocol \`webshell-v1\`"
+    - "Streams terminal input and output between the browser and a shell started by \`k8shelld\`, and forwards resize events so the terminal matches the browser window."
+  - - "File manager"
+    - "\`/api/v1/workspaces/{name}/interactive/webfiles\`, subprotocol \`webfiles-v1\`"
+    - "Runs an SFTP server in the workspace through \`k8shelld\` and serves browsing, upload and download over it, without a separate transfer protocol."
 `} />
 
-- **Terminal** — streams PTY input and output between the browser and the workspace shell via k8shelld's `RunShell` gRPC call. Resize events arriving as `TerminalResizeMessage` frames are forwarded to k8shelld via `ResizeTerminal`, keeping the PTY dimensions in sync with the browser window.
-- **File explorer** — handles `FileExplorerMessage` frames for file system operations. It starts an SFTP subsystem inside the workspace by executing the SFTP binary via k8shelld's `RunExec`, then bridges the `pkg/sftp` client over that connection. This gives the Console seamless file transfer capability — upload, download, and directory browsing — without any separate transfer protocol.
+Opening either is authorized by the [`workspace:connect` policy](/architecture/authz/domain-workspace#workspaceconnect-workspacefiles-workspaceapp), with the type `webshell` or `webfiles`.
 
 ### Session persistence across page reloads
 
-Terminal sessions are identified by a session Id that is persisted in the user's session store, keyed by workspace and browser tab. When a WebSocket connection is closed — for example on a page reload — the underlying PTY session in the workspace is not terminated immediately. Instead, k8shelld keeps it alive in a detached state. When the browser reconnects, the API Server looks up the stored session Id and re-attaches to it, allowing the shell and any running processes to be preserved across reloads. This relies on the [detach/attach mechanism](/architecture/workspace/process-management#session-detach-and-attach) provided by k8shelld.  
+Terminal sessions are identified by a session ID that is kept in the user's browser session, per workspace and browser tab. When a WebSocket connection is closed — for example on a page reload — the underlying PTY session in the workspace is not terminated immediately. Instead, k8shelld keeps it alive in a detached state. When the browser reconnects, the API Server looks up the stored session ID and re-attaches to it, so the shell and any running processes survive the reload. The Console can also list the terminal sessions of a workspace that the browser opened and can rejoin (`GET .../interactive/sessions`); it never sees other users' or devices' sessions. This relies on the [detach/attach mechanism](/architecture/workspace/process-management#session-detach-and-attach) provided by k8shelld.  
 
-## Reverse proxy
+## Web proxy
 
-Traffic arriving on the wildcard domain `*.app.k8shell.dev` is handled by the API Server's reverse proxy component. Its primary purpose is to expose [workspace apps](/architecture/workspace/apps) — registered HTTP services running inside a workspace — through a stable, authenticated URL. The subdomain encodes the workspace identifier and the app's port — for example:
+Traffic on the wildcard subdomain is handled by the API Server's web proxy. It exposes [workspace apps](/architecture/workspace/apps) and any other HTTP service running in a workspace through a stable, authenticated URL, without any ingress configuration per workspace. The host name says where to go:
 
 ```
- https://8080--john-1a7fd88.app.k8shell.dev
- ```
- 
-routes to port `8080` in workspace with canonical ID `john-1a7fd88`. This allows the API Server to locate the correct workspace and forward traffic to the app running inside it without any additional ingress configuration per workspace.
+https://8080--alice-1a7fd88.app.k8shell.dev    → port 8080 of workspace alice-1a7fd88
+https://docs--acme.app.k8shell.dev              → the published port of the workspace with the alias "docs" in organization acme
+```
 
-The reverse proxy forwards requests to the workspace via a k8shelld-backed HTTP transport. For each upstream connection the transport opens a k8shelld `PortForward` gRPC stream, which implements the same direct TCP channel as the SSH `direct-tcpip` forwarding mechanism. The transport authenticates each stream using the user's token retrieved from the session, so the upstream app receives only legitimate, authenticated traffic.
+The alias form exists when the workspace's blueprint sets a [web proxy alias](/architecture/workspace/access#web-proxy).
 
-The proxy behaviour differs by traffic type:
+**Who may connect.** The workspace's owner may reach any port. Other users may reach only the port the workspace publishes (`network.webProxy.port`), and only if they hold one of its allowed roles (`network.webProxy.allowedRoles`). For WebSocket connections this is checked again every 30 seconds, so removing a role closes them. Personal access tokens also need the `workspace:connect:proxy` scope. A request that can't be served redirects to the Console's connection error page.
+
+**How it connects.** For each upstream connection, the proxy opens a `k8shelld` port-forward stream to the workspace, the same mechanism as SSH `direct-tcpip` forwarding, so nothing in the workspace is exposed outside the pod.
 
 <StandardInlineTable data={`
 columns:
@@ -92,7 +78,8 @@ rows:
     - "Delivers server-sent events and chunked output to the browser as soon as the upstream writes them."
 `} />
 
-:::info
-The reverse proxy is not limited to registered workspace apps. Any process running inside a workspace that listens on a port and speaks HTTP can be reached through the same subdomain routing — including ad-hoc development servers, Jupyter notebooks, or internal tooling that has not been formally registered as an app.
-:::
+## Git proxy
 
+The API Server also proxies git's smart HTTP protocol under `/git/<host>/<repository>`, so git in a workspace can push and pull with a [personal access token](/architecture/api-server/authentication#git-proxy) scoped to `git:fetch` or `git:push`, while the user's git credential stays in Identity. See [Credential Helpers](/architecture/identity/credential-helpers#git-proxy).
+
+The proxy only accepts requests from the pod address of one of the token owner's running workspaces, so workspaces reach it through the API Server's Service inside the cluster, not through the Ingress. It refuses to connect to private, loopback and link-local addresses. The API Server can allow internal networks for self-hosted git servers (`gitProxy.allowedCIDRs`), but the Helm chart doesn't expose that setting yet.

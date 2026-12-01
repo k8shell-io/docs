@@ -1,0 +1,34 @@
+---
+sidebar_position: 5
+title: Upgrading
+---
+
+# Upgrading
+
+To upgrade k8shell, upgrade its Helm release to the chart of the new version, with the same values:
+
+```bash
+helm upgrade k8shell oci://ghcr.io/k8shell-io/charts/k8shell \
+  --version <version> --namespace k8shell-system \
+  --values k8shell-values.yaml --wait --timeout 10m
+```
+
+An installation made with the [Quick Start](quickstart.md) is upgraded by running the script again: it finds the keys and passwords it kept in `~/k8shell-quickstart`, and upgrades the same installation to the newest 2.x version (or `--version`).
+
+Keep the SSH Proxy's host key, the JWT signing key and the database and NATS passwords the same across upgrades. Each release's notes, in [Releases](/releases), list what changes and what to do before upgrading.
+
+## From 26.11.2 to 26.11.3
+
+- **Workspaces move to organization namespaces.** Standalone workspaces now run in a namespace per organization, `<target namespace>-<organization>`. Workspaces created by an earlier version keep running in the old shared namespace, but are no longer listed or managed, and the Provisioner warns about them at startup; there is no migration. Before upgrading, let users save what they need from their workspaces, and recreate the workspaces after the upgrade.
+- **Organization limits without a license.** Without a license, an installation is limited in organizations, users per organization and workspaces per organization. If it already holds more than the limits allow, nothing new can be created after the upgrade until it is back within them or a license is uploaded. Nothing existing is locked or deleted.
+
+## From 26.6.x
+
+The 26.6 releases use an earlier line of the chart (chart version `26.6.x`); 26.11 uses chart version 2. The two differ in ways an upgrade must account for:
+
+- **PostgreSQL and NATS** are installed by the 2.x chart by default. To keep using the existing ones, set `postgresql.mode: external` with `postgresql.host`, and `nats.install: false`.
+- **All services are on.** The 2.x chart also runs Authz, the API Server, the Session service and the Console.
+- **Organizations.** Every user belongs to an organization declared in `identity.organizations`, and workspaces run in the organizations' namespaces; `provisioner.targetNamespace` may have at most 22 characters.
+- **Workspaces** are not migrated, as for 26.11.2 above.
+
+Because of these differences, review your values against the [values reference](/configuration/helm-charts) before upgrading, and try the upgrade on a test cluster first.

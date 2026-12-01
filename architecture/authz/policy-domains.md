@@ -5,45 +5,109 @@ title: Policy Domains
 
 # Policy Domains
 
-Policies are organized into **domains** — logical groupings of related enforcement contracts. Each domain covers a distinct area of the platform and defines the contracts that callers must satisfy when requesting an authorization decision.
+Policies are organized into **domains**. Each domain is a Rego package that covers one area of the platform and defines the **contracts** for it: the actions a caller can ask about, the resource and context it sends, and the obligations the policy may return. A request names its package and its action, for example package `ssh` and action `ssh:exec`.
 
 <StandardInlineTable data={`
 columns:
   - header: Domain
-    width: 160px
-  - header: Description
+    width: 150px
+  - header: Actions
+  - header: Asked by
+    width: 150px
 rows:
-  - - "**User**"
-    - "Controls user lifecycle events — initial onboarding (with sudo, role, and blueprint obligations), authentication method checks, read or list access to user data, and Personal Access Token lifecycle."
-  - - "**SSH**"
-    - "Controls each SSH channel type individually after a session has been admitted, letting policies allow or deny specific operations such as exec, file transfer, or TCP forwarding."
-  - - "**Session**"
-    - "Determines whether a new workspace session may be opened and which channel types (shell, exec, direct TCP/IP) must be recorded."
-  - - "**Workspace**"
-    - "Controls the full workspace lifecycle — who can provision, create, list, read, delete, and connect to workspaces — as well as fine-grained access to file transfer and in-workspace app operations."
+  - - "[User](/architecture/authz/domain-user)"
+    - "Sign-in methods (\`user:auth\`), user accounts (\`user:create\`, \`user:delete\`, \`user:exists\`, \`user:list\`, \`user:read\`, \`user:write\`), and personal access tokens (\`token:create\`, \`token:read\`, \`token:write\`, \`token:delete\`)."
+    - "API Server, Identity, SSH Proxy"
+  - - "[Workspace](/architecture/authz/domain-workspace#workspace)"
+    - "Workspace lifecycle (\`workspace:provision\`, \`create\`, \`list\`, \`read\`, \`update\`, \`delete\`, \`start:force\`), connections (\`workspace:connect\`), files (\`workspace:files\`), and apps (\`workspace:app\`)."
+    - "API Server, Provisioner"
+  - - "[Session](/architecture/authz/domain-ssh#sessions)"
+    - "Which sessions are recorded (\`session:record\`), listing sessions (\`session:list\`), and reading or overriding recordings (\`session:recording:read\`, \`session:recording:override\`)."
+    - "SSH Proxy, API Server"
+  - - "[SSH](/architecture/authz/domain-ssh#ssh)"
+    - "Each SSH channel and request type: \`ssh:shell\`, \`ssh:exec\`, \`ssh:sftp\`, \`ssh:direct-tcpip\`, \`ssh:direct-streamlocal\`, \`ssh:agent-forward\`."
+    - "SSH Proxy"
+  - - "[Organization](/architecture/authz/domain-admin#organization)"
+    - "\`org:list\`, \`org:read\`, \`org:create\`, \`org:update\`, \`org:delete\`, environment variables (\`org:envvar:read\`, \`org:envvar:write\`), node selectors (\`org:node:write\`), and quota (\`org:quota:write\`)."
+    - "API Server"
+  - - "[Role](/architecture/authz/domain-admin#role)"
+    - "\`role:list\`, \`role:create\`, \`role:update\`, \`role:delete\`."
+    - "API Server"
+  - - "[Onboarding rule](/architecture/authz/domain-admin#onboarding-rule)"
+    - "\`onboardrule:list\`, \`onboardrule:create\`, \`onboardrule:update\`, \`onboardrule:delete\`."
+    - "API Server"
+  - - "[Blueprint](/architecture/authz/domain-workspace#blueprint)"
+    - "\`blueprints:read\`, \`blueprints:write\`."
+    - "API Server"
+  - - "[Git](/architecture/authz/domain-workspace#git)"
+    - "Using the git proxy: \`git:fetch\`, \`git:push\`."
+    - "API Server"
+  - - "[Node](/architecture/authz/domain-admin#license-audit-announcement-node)"
+    - "Node capacity and usage: \`node:usage:read\`."
+    - "API Server"
+  - - "[License](/architecture/authz/domain-admin#license-audit-announcement-node)"
+    - "Uploading or removing the license: \`license:write\`."
+    - "API Server"
+  - - "[Audit](/architecture/authz/domain-admin#license-audit-announcement-node)"
+    - "Querying the audit trail: \`audit:list\`."
+    - "API Server"
+  - - "[Announcement](/architecture/authz/domain-admin#license-audit-announcement-node)"
+    - "Publishing announcements: \`announcement:write\`."
+    - "API Server"
+  - - "[Threat](/architecture/authz/domain-workspace#threat)"
+    - "Threat detection in workspaces by [Worktrace](/architecture/worktrace/): \`threat:detect\`, \`threat:list\`, \`threat:detection:override\`."
+    - "Provisioner, API Server"
 `} />
+
+The Helm chart ships a default policy for every domain. To change them, copy the chart's `files/policies/` directory, edit it, and point `authz.policiesConfigMap` at a ConfigMap with your files; it must hold the complete set.
 
 ## Input structure
 
-Every authorization request is evaluated against a structured `input` document. All contracts share the same top-level shape:
+Every request is evaluated against an `input` document with the same top-level shape:
 
-**`input.resource`** — the entity being acted on. Always has a `type` field (`"user"` or `"workspace"`) plus contract-specific fields such as `id`, `owner`, and `blueprint`.
+- **`input.subject`**: the user making the request, see [Subject claims](#subject-claims). Services fill it in from the verified JWT; it never comes from unverified caller input.
+- **`input.action`**: the action being evaluated, for example `ssh:exec` or `workspace:create`.
+- **`input.resource`**: the object acted on, with a `type` (for example `user`, `workspace`, `org`), an `id`, and contract-specific `attributes`, such as `input.resource.attributes.owner`.
+- **`input.context`**: details of the request that are not part of the resource, such as the SSH channel type, the sign-in surface, or the provisioning mode. The fields depend on the contract.
 
-**`input.context`** — additional details about the request that are not part of the resource identity, such as the SSH channel type, authentication method, or provisioning mode. The available fields are contract-specific.
+## Policy output
 
-**`input.action`** — the contract name being evaluated (e.g. `user:onboard`, `ssh:exec`).
+A policy package sets these values:
 
-**`input.subject`** — the authenticated user making the request. Injected by the backend from the JWT issued by Identity; policies never receive unverified caller input here. Present in every contract.
+<StandardInlineTable data={`
+columns:
+  - header: Value
+    width: 160px
+  - header: Description
+rows:
+  - - "\`allow\`"
+    - "Must be \`true\` for the request to be allowed."
+  - - "\`deny\`"
+    - "When \`true\`, refuses the request even if \`allow\` is \`true\`."
+  - - "\`reason\`"
+    - "Optional explanation, returned to the caller and recorded in the audit trail."
+  - - "\`obligations\`"
+    - "Key-value strings the caller must apply when the request is allowed, for example which sessions to record or which blueprint patches to apply. The keys depend on the contract."
+`} />
 
-**`obligations`** — a map of key-value strings the backend must act on when `allow` is true. Obligation keys and their semantics are contract-specific.
+List actions, such as `workspace:list` and `session:list`, use obligations to narrow the result instead of refusing it: `username`, `org` and `roles` limit the list to the user's own items, their organization, or the members of the groups they administer.
 
 :::info
-The k8shell uses the **attribute-based authorization model (ABAC)**. Policies evaluate any combination of subject, resource, and context attributes. Contracts that return obligations mandate side-effects the backend must enforce (e.g. assign roles, grant sudo, patch a blueprint, record a session). There is no implicit role-to-permission mapping; all logic lives in Rego.
+k8shell uses **attribute-based access control (ABAC)**. The engine has no built-in mapping from roles to permissions: policies decide using any attributes of the subject, resource and context. The default policies use these roles:
+
+- **`admin`**: full access to the whole platform.
+- **`org-admin`**: administers every user and workspace in their own organization.
+- **`<group>-admin`**: administers the users who hold the matching `<group>-user` role in their organization.
+- **`developer`**: may inject workspaces into existing workloads.
+- **`git-workspace`**: may browse the repositories of their identity provider and create workspaces from git.
+- **`record-<type>`** (`record-shell`, `record-exec`, `record-tcpip`, `record-sftp`): the user's sessions of that type are recorded.
+- **`session-recorder`**: may read their own recordings and override the recording of their own workspaces.
+- **`detect-<category>`** (`detect-all` for every category): Worktrace watches the user's workspaces for that category of threat.
 :::
 
 ## Subject claims
 
-The subject is derived from the JWT issued by the [Identity service](../identity/tokens.md) and is identical across all contracts.
+The subject comes from the JWT issued by the [Identity service](../identity/tokens.md) and is the same in every contract. For requests with a personal access token, the API Server exchanges the token for the user's JWT first.
 
 <StandardInlineTable data={`
 columns:
@@ -53,18 +117,22 @@ columns:
 rows:
   - - "\`input.subject.username\`"
     - "The user's username (\`sub\` claim)."
-  - - "\`input.subject.email\`"
-    - "User's email address."
-  - - "\`input.subject.name\`"
-    - "User's full name."
-  - - "\`input.subject.uid\`"
-    - "User's POSIX UID."
-  - - "\`input.subject.gid\`"
-    - "User's primary POSIX GID."
   - - "\`input.subject.roles\`"
-    - "Roles assigned to the user."
-  - - "\`input.subject.organization\`"
-    - "Organization the user belongs to."
+    - "The user's roles."
+  - - "\`input.subject.org\`"
+    - "The organization the user belongs to."
+  - - "\`input.subject.email\`"
+    - "The user's email address."
+  - - "\`input.subject.name\`"
+    - "The user's full name."
+  - - "\`input.subject.uid\`, \`input.subject.gid\`"
+    - "The user's Linux user and primary group IDs."
   - - "\`input.subject.source\`"
-    - "Identity provider that owns the user record."
+    - "The identity provider that owns the user record."
+  - - "\`input.subject.shell\`"
+    - "The user's login shell."
+  - - "\`input.subject.sudo\`"
+    - "Whether the user has sudo in workspaces."
 `} />
+
+Policies can also look up the current record of any user with the `enrich.user(username)` function, for example `enrich.user(input.resource.attributes.owner).sudo`.

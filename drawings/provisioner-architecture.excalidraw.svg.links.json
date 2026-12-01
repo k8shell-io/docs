@@ -1,7 +1,0 @@
-{
-  "SSH Proxy": "/architecture/ssh-proxy/",
-  "API Server": "/architecture/api-server/",
-  "Identity": "/architecture/identity/",
-  "Authz": "/architecture/authz/",
-  "Provisioner": "/architecture/provisioner/"
-}

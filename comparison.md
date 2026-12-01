@@ -13,7 +13,7 @@ The sections below describe where each platform sits and how it compares to k8sh
 
 ## Platforms
 
-**GitHub Codespaces** is a cloud-hosted CDE tightly integrated with GitHub. Workspaces are accessible via browser or local IDE and come pre-configured for a repository. Codespaces is strongly coupled to the GitHub ecosystem, offers no self-hosting option, and provides limited control over the underlying infrastructure and runtime environment..
+**GitHub Codespaces** is a cloud-hosted CDE tightly integrated with GitHub. Workspaces are accessible via browser or local IDE and come pre-configured for a repository. Codespaces is strongly coupled to the GitHub ecosystem, offers no self-hosting option, and provides limited control over the underlying infrastructure and runtime environment.
 
 **GitPod** (now **Ona**) pioneered ephemeral, prebuilt cloud development environments accessible from browser and IDE clients. While conceptually similar to on-demand workspace platforms, its current direction focuses on managed developer environments rather than Kubernetes-native workspace orchestration. Public documentation does not position Kubernetes as the primary workspace abstraction.
 
@@ -42,24 +42,24 @@ columns:
     width: 100px
 rows:
   - - "Commercial offering"
-    - "**Early Access ¹**"
     - "**Yes**"
     - "**Yes**"
     - "**Yes**"
-    - "No ²"
+    - "**Yes**"
+    - "No ¹"
     - "No"
   - - "Kubernetes-native environments"
     - "**Yes**"
     - "No"
-    - "Partial³"
-    - "Partial³"
-    - "Partial³"
+    - "Partial²"
+    - "Partial²"
+    - "Partial²"
     - "Yes"
   - - "SSH-based access"
     - "**Yes**"
     - "Yes"
-    - "Limited⁴"
-    - "Limited⁴"
+    - "Limited³"
+    - "Limited³"
     - "Limited"
     - "Yes"
   - - "Cloud vendor neutral"
@@ -69,20 +69,13 @@ rows:
     - "Yes"
     - "Yes"
     - "Yes"
-  - - "Open-source"
-    - "**Yes**"
-    - "No"
-    - "Partial⁵"
-    - "Yes"
-    - "Yes"
-    - "Yes"
   - - "Native auditability and session replay"
     - "**Yes**"
     - "No"
     - "No"
     - "No"
     - "No"
-    - "Partial⁶"
+    - "Partial⁴"
   - - "Native OPA policy enforcement"
     - "**Yes**"
     - "No"
@@ -92,12 +85,12 @@ rows:
     - "No"
   - - "Pluggable identity providers"
     - "**Yes**"
-    - "Limited⁷"
+    - "Limited⁵"
     - "Limited"
     - "Yes"
     - "No"
     - "Partial"
-  - - "Workspace injection ⁸"
+  - - "Workspace injection ⁶"
     - "**Yes**"
     - "No"
     - "No"
@@ -108,18 +101,14 @@ rows:
 
 ---
 
-¹ k8shell platform is currently available under Early Access. See [Licensing](/licensing#early-access) for more details.
+¹ DevPod is an open-source project and does not have a commercial SaaS or enterprise offering.
 
-² DevPod is an open-source project and does not have a commercial SaaS or enterprise offering.
+² Kubernetes can be used as a deployment or execution backend, but Kubernetes is not the primary user-facing workspace abstraction.
 
-³ Kubernetes can be used as a deployment or execution backend, but Kubernetes is not the primary user-facing workspace abstraction.
+³ SSH access is provided through a standard `sshd` running inside the workspace. Workspace lifecycle management is separate from the SSH connection itself.
 
-⁴ SSH access is provided through a standard `sshd` running inside the workspace. Workspace lifecycle management is separate from the SSH connection itself.
+⁴ ContainerSSH provides audit logging and session tracking, but not full workspace-level session replay capabilities.
 
-⁵ Ona originated from the open-source Gitpod project. The current commercial offering includes proprietary components and the open-source status of all platform components is not clearly documented.
+⁵ GitHub Codespaces inherits authentication and identity management from GitHub and GitHub Enterprise rather than exposing a generic pluggable identity-provider architecture.
 
-⁶ ContainerSSH provides audit logging and session tracking, but not full workspace-level session replay capabilities.
-
-⁷ GitHub Codespaces inherits authentication and identity management from GitHub and GitHub Enterprise rather than exposing a generic pluggable identity-provider architecture.
-
-⁸ Workspace injection refers to dynamically attaching a workspace runtime to an existing Kubernetes workload, pod, or application environment without modifying or rebuilding the workload.
+⁶ Workspace injection refers to dynamically attaching a workspace runtime to an existing Kubernetes workload, pod, or application environment without modifying or rebuilding the workload.
