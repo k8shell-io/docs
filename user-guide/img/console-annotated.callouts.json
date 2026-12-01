@@ -1,0 +1,96 @@
+{
+ "width": 2280,
+ "height": 1120,
+ "callouts": [
+  {
+   "n": 1,
+   "x": 1894,
+   "y": 123.10000610351562,
+   "w": 375.203125,
+   "h": 82.390625,
+   "label": "Search",
+   "href": "/user-guide/console-tour#search"
+  },
+  {
+   "n": 2,
+   "x": 38.90625,
+   "y": 174.10000610351562,
+   "w": 347.09375,
+   "h": 82.390625,
+   "label": "Your own work",
+   "href": "/user-guide/console-tour#the-sidebar"
+  },
+  {
+   "n": 3,
+   "x": 24.46875,
+   "y": 324.1000061035156,
+   "w": 361.53125,
+   "h": 82.390625,
+   "label": "Administration",
+   "href": "/user-guide/administration/overview#where-things-are-in-the-console"
+  },
+  {
+   "n": 4,
+   "x": 50.234375,
+   "y": 513.0999755859375,
+   "w": 335.765625,
+   "h": 82.390625,
+   "label": "Security",
+   "href": "/user-guide/administration/workspaces/sessions"
+  },
+  {
+   "n": 5,
+   "x": 156.875,
+   "y": 663.0999755859375,
+   "w": 229.125,
+   "h": 82.390625,
+   "label": "Performance",
+   "href": "/user-guide/administration/monitoring/usage"
+  },
+  {
+   "n": 6,
+   "x": 1894,
+   "y": 229.10000610351562,
+   "w": 353.265625,
+   "h": 82.390625,
+   "label": "Status and actions",
+   "href": "/user-guide/workspaces/workspace-home/#the-status-bar"
+  },
+  {
+   "n": 7,
+   "x": 1894,
+   "y": 363.1000061035156,
+   "w": 293.5625,
+   "h": 82.390625,
+   "label": "Workspace tabs",
+   "href": "/user-guide/workspaces/workspace-home/#the-tabs"
+  },
+  {
+   "n": 8,
+   "x": 1894,
+   "y": 496.1000061035156,
+   "w": 301.359375,
+   "h": 82.39059448242188,
+   "label": "Workspace details",
+   "href": "/user-guide/workspaces/workspace-home/#overview"
+  },
+  {
+   "n": 9,
+   "x": 1894,
+   "y": 692.0999755859375,
+   "w": 306.359375,
+   "h": 82.390625,
+   "label": "Connection details",
+   "href": "/user-guide/workspaces/workspace-home/#connection-details"
+  },
+  {
+   "n": 10,
+   "x": 107.828125,
+   "y": 1006.0999755859375,
+   "w": 278.171875,
+   "h": 82.390625,
+   "label": "User menu",
+   "href": "/user-guide/console-tour#the-user-menu"
+  }
+ ]
+}

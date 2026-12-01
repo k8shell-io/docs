@@ -1,0 +1,10 @@
+{
+  "label": "Users",
+  "position": 3,
+  "collapsible": true,
+  "collapsed": true,
+  "link": {
+    "type": "doc",
+    "id": "user-guide/administration/users/index"
+  }
+}
