@@ -1,5 +1,10 @@
 ---
 sidebar_position: 1
+see_also:
+  - label: "Signing In"
+    href: /user-guide/sign-in
+  - label: "Sign-ins and Devices"
+    href: /user-guide/account/sign-ins
 ---
 
 # Authentication

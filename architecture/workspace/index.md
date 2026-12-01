@@ -1,5 +1,8 @@
 ---
 title: Workspace
+see_also:
+  - label: "Workspace Home"
+    href: /user-guide/workspaces/workspace-home/
 ---
 
 # Workspace

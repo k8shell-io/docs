@@ -1,5 +1,12 @@
 ---
 sidebar_position: 3
+see_also:
+  - label: "User Guide Overview"
+    href: /user-guide/overview
+  - label: "Your First Workspace"
+    href: /user-guide/first-workspace
+  - label: "Workspace List"
+    href: /user-guide/workspaces/
 ---
 
 # Workspace

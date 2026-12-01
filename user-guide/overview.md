@@ -2,6 +2,13 @@
 sidebar_label: Overview
 sidebar_position: 1
 title: User Guide
+see_also:
+  - label: Architecture Overview
+    href: /architecture/overview/
+  - label: Workspace
+    href: /architecture/overview/workspace
+  - label: Blueprint
+    href: /architecture/overview/blueprint
 ---
 
 # User Guide

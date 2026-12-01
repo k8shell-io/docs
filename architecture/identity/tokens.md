@@ -1,5 +1,14 @@
 ---
 sidebar_position: 4
+see_also:
+  - label: "Signing In over SSH"
+    href: /user-guide/workspaces/connecting/authentication
+  - label: "Git and Credentials"
+    href: /user-guide/workspaces/working/git-and-credentials
+  - label: "Access Tokens"
+    href: /user-guide/account/access-tokens
+  - label: "Sign-ins and Devices"
+    href: /user-guide/account/sign-ins
 ---
 
 # Tokens

@@ -1,5 +1,14 @@
 ---
 sidebar_position: 2
+see_also:
+  - label: "User Guide Overview"
+    href: /user-guide/overview
+  - label: "Your First Workspace"
+    href: /user-guide/first-workspace
+  - label: "Creating a Workspace"
+    href: /user-guide/workspaces/create
+  - label: "Files and Storage"
+    href: /user-guide/workspaces/working/storage
 ---
 
 # Blueprint

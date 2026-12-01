@@ -1,6 +1,11 @@
 ---
 sidebar_position: 4
 title: Forwarding
+see_also:
+  - label: Protocol Support
+    href: /architecture/ssh-proxy/protocol-support
+  - label: Communication Flows
+    href: /architecture/ssh-proxy/communication-flows
 ---
 
 # Forwarding

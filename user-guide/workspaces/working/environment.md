@@ -1,6 +1,11 @@
 ---
 sidebar_position: 4
 title: Environment Variables
+see_also:
+  - label: Blueprint
+    href: /architecture/overview/blueprint
+  - label: Init and Bootstrap
+    href: /architecture/workspace/init-bootstrap
 ---
 
 # Environment Variables

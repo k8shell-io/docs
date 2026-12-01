@@ -1,6 +1,11 @@
 ---
 sidebar_position: 6
 title: Access
+see_also:
+  - label: "Terminal and Files"
+    href: /user-guide/workspaces/workspace-home/terminal-and-files
+  - label: "Applications"
+    href: /user-guide/workspaces/workspace-home/applications
 ---
 
 # Access

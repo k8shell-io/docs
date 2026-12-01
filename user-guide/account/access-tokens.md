@@ -1,6 +1,11 @@
 ---
 sidebar_position: 2
 title: Access Tokens
+see_also:
+  - label: Tokens
+    href: /architecture/identity/tokens
+  - label: User and Token Policies
+    href: /architecture/authz/domain-user
 ---
 
 # Access Tokens

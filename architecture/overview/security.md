@@ -1,5 +1,10 @@
 ---
 sidebar_position: 5
+see_also:
+  - label: "Organizations (Administration)"
+    href: /user-guide/administration/organizations
+  - label: "License (Administration)"
+    href: /user-guide/administration/platform/license
 ---
 
 # Security

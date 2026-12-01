@@ -2,6 +2,13 @@
 sidebar_position: 1
 sidebar_label: Workspace List
 title: Workspaces
+see_also:
+  - label: Workspace
+    href: /architecture/overview/workspace
+  - label: Provisioning Flow
+    href: /architecture/provisioner/provisioning-flow
+  - label: Workspace Policies
+    href: /architecture/authz/domain-workspace
 ---
 
 # Workspaces

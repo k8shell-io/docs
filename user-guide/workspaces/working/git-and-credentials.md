@@ -1,6 +1,11 @@
 ---
 sidebar_position: 3
 title: Git and Credentials
+see_also:
+  - label: Credential Helpers
+    href: /architecture/identity/credential-helpers
+  - label: Tokens
+    href: /architecture/identity/tokens
 ---
 
 # Git and Credentials

@@ -1,6 +1,9 @@
 ---
 sidebar_position: 8
 title: Podman Sidecar
+see_also:
+  - label: "Containers"
+    href: /user-guide/workspaces/working/containers
 ---
 
 # Podman Sidecar

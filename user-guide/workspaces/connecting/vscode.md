@@ -1,6 +1,11 @@
 ---
 sidebar_position: 6
 title: VS Code
+see_also:
+  - label: Protocol Support
+    href: /architecture/ssh-proxy/protocol-support
+  - label: App Manager
+    href: /architecture/workspace/apps
 ---
 
 # VS Code

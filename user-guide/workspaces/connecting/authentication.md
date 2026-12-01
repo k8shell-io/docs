@@ -1,6 +1,13 @@
 ---
 sidebar_position: 2
 title: Signing In over SSH
+see_also:
+  - label: Identity Providers
+    href: /architecture/identity/providers
+  - label: Tokens
+    href: /architecture/identity/tokens
+  - label: SSH Shield
+    href: /architecture/ssh-shield/
 ---
 
 # Signing In over SSH

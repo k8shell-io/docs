@@ -1,6 +1,13 @@
 ---
 sidebar_position: 3
 title: Users and Tokens
+see_also:
+  - label: "Your Profile"
+    href: /user-guide/account/profile
+  - label: "Access Tokens"
+    href: /user-guide/account/access-tokens
+  - label: "Users (Administration)"
+    href: /user-guide/administration/users/
 ---
 
 # Users and Tokens

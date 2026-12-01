@@ -1,6 +1,11 @@
 ---
 sidebar_position: 7
 title: App Manager
+see_also:
+  - label: "Applications"
+    href: /user-guide/workspaces/workspace-home/applications
+  - label: "VS Code"
+    href: /user-guide/workspaces/connecting/vscode
 ---
 
 # App Manager

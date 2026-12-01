@@ -1,6 +1,15 @@
 ---
 sidebar_position: 2
 title: Creating a Workspace
+see_also:
+  - label: Blueprint
+    href: /architecture/overview/blueprint
+  - label: Provisioning Flow
+    href: /architecture/provisioner/provisioning-flow
+  - label: Workload Injection
+    href: /architecture/provisioner/workload-injection
+  - label: Standalone Pod
+    href: /architecture/provisioner/standalone-pod
 ---
 
 # Creating a Workspace

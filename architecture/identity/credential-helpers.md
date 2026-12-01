@@ -1,5 +1,8 @@
 ---
 sidebar_position: 5
+see_also:
+  - label: "Git and Credentials"
+    href: /user-guide/workspaces/working/git-and-credentials
 ---
 
 # Credential Helpers

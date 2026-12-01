@@ -1,6 +1,15 @@
 ---
 sidebar_position: 1
 title: Working in a Workspace
+see_also:
+  - label: "Workspace Storage"
+    href: /architecture/workspace/storage
+  - label: "Podman Sidecar"
+    href: /architecture/workspace/podman-sidecar
+  - label: "Credential Helpers"
+    href: /architecture/identity/credential-helpers
+  - label: "Blueprint"
+    href: /architecture/overview/blueprint
 ---
 
 # Working in a Workspace

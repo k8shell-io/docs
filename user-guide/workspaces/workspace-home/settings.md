@@ -1,6 +1,11 @@
 ---
 sidebar_position: 6
 title: Workspace Settings
+see_also:
+  - label: Blueprint Reference
+    href: /architecture/provisioner/blueprint
+  - label: Workspace Policies
+    href: /architecture/authz/domain-workspace
 ---
 
 # Workspace Settings

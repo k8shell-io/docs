@@ -1,5 +1,8 @@
 ---
 sidebar_position: 1
+see_also:
+  - label: "Sessions and Recordings"
+    href: /user-guide/account/sessions
 ---
 
 # Session Store

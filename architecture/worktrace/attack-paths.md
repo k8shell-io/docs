@@ -1,5 +1,8 @@
 ---
 sidebar_position: 3
+see_also:
+  - label: "Threats (Administration)"
+    href: /user-guide/administration/monitoring/threats
 ---
 
 # Attack Paths

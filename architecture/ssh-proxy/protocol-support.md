@@ -1,5 +1,14 @@
 ---
 sidebar_position: 2
+see_also:
+  - label: "Shells and Commands"
+    href: /user-guide/workspaces/connecting/ssh-exec
+  - label: "Forwarding"
+    href: /user-guide/workspaces/connecting/forwarding
+  - label: "File Transfer"
+    href: /user-guide/workspaces/connecting/files
+  - label: "VS Code"
+    href: /user-guide/workspaces/connecting/vscode
 ---
 
 # Protocol Support

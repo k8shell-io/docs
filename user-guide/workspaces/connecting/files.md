@@ -1,6 +1,11 @@
 ---
 sidebar_position: 5
 title: File Transfer
+see_also:
+  - label: Protocol Support
+    href: /architecture/ssh-proxy/protocol-support
+  - label: Workspace Storage
+    href: /architecture/workspace/storage
 ---
 
 # File Transfer

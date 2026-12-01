@@ -2,6 +2,13 @@
 sidebar_position: 1
 sidebar_label: Overview
 title: Administration
+see_also:
+  - label: Authorization Service
+    href: /architecture/authz/
+  - label: Policy Domains
+    href: /architecture/authz/policy-domains
+  - label: Administration Policies
+    href: /architecture/authz/domain-admin
 ---
 
 # Administration

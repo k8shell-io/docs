@@ -1,6 +1,15 @@
 ---
 sidebar_label: Identity
 title: Identity Service
+see_also:
+  - label: "Users (Administration)"
+    href: /user-guide/administration/users/
+  - label: "Onboarding Rules (Administration)"
+    href: /user-guide/administration/users/onboarding
+  - label: "Access Tokens"
+    href: /user-guide/account/access-tokens
+  - label: "Git and Credentials"
+    href: /user-guide/workspaces/working/git-and-credentials
 ---
 
 # Identity Service

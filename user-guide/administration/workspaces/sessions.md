@@ -1,6 +1,11 @@
 ---
 sidebar_position: 1
 title: Sessions
+see_also:
+  - label: Session Recording
+    href: /architecture/session/recording
+  - label: SSH and Session Policies
+    href: /architecture/authz/domain-ssh
 ---
 
 # Sessions

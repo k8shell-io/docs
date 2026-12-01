@@ -1,6 +1,11 @@
 ---
 sidebar_position: 5
 title: Applications
+see_also:
+  - label: App Manager
+    href: /architecture/workspace/apps
+  - label: Workspace Access
+    href: /architecture/workspace/access
 ---
 
 # Applications

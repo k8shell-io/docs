@@ -1,6 +1,15 @@
 ---
 sidebar_position: 6
 title: Process Management
+see_also:
+  - label: "Workspace Home"
+    href: /user-guide/workspaces/workspace-home/
+  - label: "Terminal and Files"
+    href: /user-guide/workspaces/workspace-home/terminal-and-files
+  - label: "Logs"
+    href: /user-guide/workspaces/workspace-home/logs
+  - label: "Shells and Commands"
+    href: /user-guide/workspaces/connecting/ssh-exec
 ---
 
 # Process Management

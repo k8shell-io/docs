@@ -1,6 +1,11 @@
 ---
 sidebar_position: 3
 title: Init and Bootstrap
+see_also:
+  - label: "Logs"
+    href: /user-guide/workspaces/workspace-home/logs
+  - label: "Environment Variables"
+    href: /user-guide/workspaces/working/environment
 ---
 
 # Init and Bootstrap

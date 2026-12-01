@@ -1,6 +1,15 @@
 ---
 sidebar_position: 1
 title: Basic Configuration
+see_also:
+  - label: "Administration"
+    href: /user-guide/administration/overview
+  - label: "Organizations (Administration)"
+    href: /user-guide/administration/organizations
+  - label: "Blueprints (Administration)"
+    href: /user-guide/administration/blueprints
+  - label: "Onboarding Rules (Administration)"
+    href: /user-guide/administration/users/onboarding
 ---
 
 # Basic Configuration

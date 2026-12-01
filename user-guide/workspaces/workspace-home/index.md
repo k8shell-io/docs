@@ -1,6 +1,13 @@
 ---
 sidebar_position: 3
 title: Workspace Home
+see_also:
+  - label: Workspace (k8shelld)
+    href: /architecture/workspace/
+  - label: Deployment Models
+    href: /architecture/workspace/deployment-models
+  - label: Process Management
+    href: /architecture/workspace/process-management
 ---
 
 # Workspace Home
