@@ -513,7 +513,7 @@ rows:
 
 #### provisioner.schedule
 
-How workspace run schedules are read. See [Schedules](/architecture/provisioner/provisioning-flow#schedules) and the blueprint's [schedule](/architecture/provisioner/blueprint#schedule).
+How workspace run schedules are read and enforced. See [Schedules](/architecture/provisioner/provisioning-flow#schedules) and the blueprint's [schedule](/architecture/provisioner/blueprint#schedule).
 
 <StandardInlineTable data={`
 columns:
@@ -521,6 +521,10 @@ columns:
     width: 260px
   - header: Description
 rows:
+  - - "\`enforcement\`"
+    - "\`enforce\`, \`dry-run\` or \`off\`: whether the Provisioner warns, stops and deletes workspaces whose schedule has ended, only logs it, or does nothing. See [Schedules](/architecture/provisioner/provisioning-flow#schedules). Default: \`enforce\`"
+  - - "\`interval\`"
+    - "How often schedules are checked, for example \`1m\`, at least \`1s\`. Empty: \`30s\`. Default: empty"
   - - "\`timezone\`"
     - "IANA time zone, for example \`Europe/Prague\`, for schedule times without an offset, unless the blueprint sets its own. Empty: the Provisioner's local zone, UTC in the container. Default: empty"
   - - "\`forceStartDuration\`"
