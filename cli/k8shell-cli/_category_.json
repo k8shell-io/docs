@@ -1,6 +1,6 @@
 {
   "label": "k8shell CLI",
-  "position": 2,
+  "position": 3,
   "link": {
     "type": "doc",
     "id": "cli/k8shell-cli/index"

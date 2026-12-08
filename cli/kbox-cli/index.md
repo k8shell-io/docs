@@ -21,6 +21,7 @@ Usage:
 Available Commands:
   apps        Manage workspace apps
   attach      Attach to a detached shell session
+  cluster     Manage your clusters
   credentials Credentials helpers
   detach      Detach from the current shell session (keeps the process alive)
   identity    Display workspace identity claims

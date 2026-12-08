@@ -1,0 +1,67 @@
+# Clusters: control planes in the k8shell cluster, workers on a cluster host
+# (steps match the list on the page). All boxes 8x3, columns at x 1.5 / 14 / 29.5,
+# rows at y 2 / 9 / 16. Arrows meet a box side at its middle.
+title: Clusters architecture
+nodes:
+  - id: api
+    label: API Server
+    category: access
+    at: [1.5, 2]
+    size: [8, 3]
+    link: /architecture/api-server/
+  - id: prov
+    label: Provisioner
+    category: core
+    at: [14, 2]
+    size: [8, 3]
+    link: /architecture/provisioner/
+    ports: [{side: left, label: gRPC, kind: grpc}]
+  - id: agent
+    label: Host agent
+    category: core
+    at: [29.5, 2]
+    size: [8, 3]
+    link: /configuration/basic-configuration/cluster-hosts#the-host-agent
+    ports: [{side: left, label: gRPC, kind: grpc}]
+  - id: sveltos
+    label: Sveltos
+    sub: add-on sets
+    category: infra
+    optional: true
+    at: [1.5, 9]
+    size: [8, 3]
+  - id: cp
+    label: Control plane
+    sub: Kamaji pods
+    category: infra
+    at: [14, 9]
+    size: [8, 3]
+  - id: workers
+    label: Worker nodes
+    sub: Sysbox containers
+    category: workspace
+    at: [29.5, 9]
+    size: [8, 3]
+  - id: ws
+    label: Workspace
+    sub: the owner's
+    category: workspace
+    at: [14, 16]
+    size: [8, 3]
+    link: /architecture/workspace/
+groups:
+  - label: k8shell cluster
+    at: [0, 0]
+    size: [23.5, 20.5]
+  - label: Cluster host
+    at: [28, 0]
+    size: [11, 13.5]
+edges:
+  - {from: api.right, to: prov.left, label: create, step: 1}
+  - {from: prov.bottom, to: cp.top, label: TenantControlPlane, step: 2}
+  - {from: prov.right, to: agent.left, label: mTLS, step: 3}
+  - {from: agent.bottom, to: workers.top, label: runs, step: 4}
+  - {from: workers.left, to: cp.right, label: join, step: 5}
+  - {from: sveltos.right, to: cp.left, label: add-ons, step: 6}
+  - {from: ws.top, to: cp.bottom, label: kubectl, step: 7}
+  - {from: ws.right, to: workers.bottom, via: [[33.5, 17.5]], label: "ingress,\nnode ports", step: 8}

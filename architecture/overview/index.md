@@ -53,3 +53,5 @@ The color of a box marks its category; a dashed box is an optional component, of
 * **PostgreSQL** – Persistent store for the k8shell services. Installed by the chart, or an existing database.
 * **NATS** – Async messaging backbone for event propagation across services. Installed by the chart, or an existing server.
 * **cert-manager** – Optional. Issues the TLS certificates for the services and workspaces.
+* **[Kamaji](../provisioner/clusters)** – Optional. Runs the control planes of user clusters as pods in the k8shell cluster.
+* **[Sveltos](../provisioner/clusters)** – Optional. Installs the add-ons of user clusters.

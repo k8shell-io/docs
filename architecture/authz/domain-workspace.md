@@ -12,7 +12,7 @@ see_also:
 
 # Workspaces
 
-This page covers the domains around workspaces: the **Workspace** domain (Rego package `workspace`) for the workspace lifecycle and access, the **Blueprint** domain (`blueprint`) for the blueprint catalog, the **Git** domain (`git`) for the git proxy, and the **Threat** domain (`threat`) for threat detection by [Worktrace](/architecture/worktrace/). Every contract also receives the subject, see [Subject claims](./policy-domains.md#subject-claims).
+This page covers the domains around workspaces: the **Workspace** domain (Rego package `workspace`) for the workspace lifecycle and access, the **Blueprint** domain (`blueprint`) for the blueprint catalog, the **Git** domain (`git`) for the git proxy, the **Threat** domain (`threat`) for threat detection by [Worktrace](/architecture/worktrace/), and the **Cluster** domain (`cluster`) for users' own Kubernetes clusters. Every contract also receives the subject, see [Subject claims](./policy-domains.md#subject-claims).
 
 ## Workspace
 
@@ -230,6 +230,78 @@ rows:
 `threat:list` decides who may query detected threats; its obligations, such as `org`, narrow the query. `threat:detection:override` decides who may read, set and clear a workspace's detection override, which replaces the `detect` obligation until it is cleared.
 
 **Default policy:** admins see all threats; org-admins those of their organization. Overrides can switch detection off, so they are allowed only to admins, org-admins and `<group>-admins` for the workspaces they manage, and never to the owner alone.
+
+## Cluster
+
+The **Cluster** domain (Rego package `cluster`) covers [clusters](/architecture/provisioner/clusters). Every contract has `resource.type` `cluster`, the cluster id in `resource.id` (empty for `cluster:create` and `cluster:list`) and its owner in `resource.attributes.owner`.
+
+### `cluster:create`
+
+<CallerBadge services="API Server" />
+
+Decides who may create a cluster for an owner. The per-user limit is the Provisioner's, not the policy's.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 230px
+  - header: Description
+rows:
+  - - "\`resource.attributes.owner\`"
+    - "Username of the future owner: the caller, or the user an administrator creates the cluster for. Required."
+  - - "\`context.plan\`"
+    - "Name of the plan. Required."
+`} />
+
+### `cluster:read`, `cluster:kubeconfig`, `cluster:proxy`, `cluster:delete`
+
+<CallerBadge services="API Server" />
+
+Decide access to an existing cluster. `resource.attributes.organization` holds the cluster's organization. No context and no obligations.
+
+<StandardInlineTable data={`
+columns:
+  - header: Action
+    width: 200px
+  - header: Covers
+rows:
+  - - "\`cluster:read\`"
+    - "Seeing the cluster, its nodes, Ingresses and add-ons."
+  - - "\`cluster:kubeconfig\`"
+    - "Getting the cluster's admin kubeconfig, that is, using the cluster."
+  - - "\`cluster:proxy\`"
+    - "Opening the cluster's Ingresses in the browser through the API Server."
+  - - "\`cluster:delete\`"
+    - "Deleting the cluster."
+`} />
+
+### `cluster:list`
+
+<CallerBadge services="API Server" />
+
+Decides who may list clusters, and narrows the list with obligations. `resource.attributes.owner` is set when the list is for one owner.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 230px
+  - header: Description
+rows:
+  - - "Obligation \`username\`"
+    - "Only clusters of this user are listed."
+  - - "Obligation \`org\`"
+    - "Only clusters in this organization are listed."
+  - - "Obligation \`exclude_roles\`"
+    - "JSON array of role names. Clusters of users with one of these roles are left out."
+`} />
+
+### Default policy
+
+- **Users with the role `clusters`** may create clusters for themselves, get their kubeconfig and open their Ingresses in the browser.
+- **Owners** may see and delete their clusters, also after the role was taken away.
+- **Org-admins** may create, see, delete and get the kubeconfig of the clusters of their organization's users, whether or not the user has the role; administrators' clusters are off limits to them.
+- **Admins** may do everything except open other users' Ingresses: `cluster:proxy` is for the owner only.
+- **Listing:** users list their own clusters, org-admins those of their organization, admins all.
 
 ## Example
 
