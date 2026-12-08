@@ -651,6 +651,48 @@ rows:
     - "Cache the tokens to save calls. Default: \`false\`"
 `} />
 
+#### provisioner.clusters
+
+Users' own Kubernetes clusters. See [Clusters](/configuration/basic-configuration/clusters) and [Cluster Hosts](/configuration/basic-configuration/cluster-hosts).
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 260px
+  - header: Description
+rows:
+  - - "\`enabled\`"
+    - "Turn on clusters. Needs Kamaji in the cluster; without it the Provisioner keeps them off and logs a warning. Default: \`false\`"
+  - - "\`maxPerUser\`"
+    - "Clusters a user may have at a time. Default: \`1\`"
+  - - "\`agentSecret\`"
+    - "Secret in the release namespace with the Provisioner's client certificate for the host agents: \`tls.crt\`, \`tls.key\`, and \`ca.crt\`, the agents' CA. Default: \`hostagent-client\`"
+  - - "\`hosts\`"
+    - "Cluster hosts, each with \`name\`, \`address\` (\`host:port\` of its agent) and \`organizations\` (names, or \`*\` for all). Default: \`[]\`"
+  - - "\`controlPlane.address\`"
+    - "IP of a k8shell cluster node at which the hosts reach the control planes' NodePorts. Never a public address."
+  - - "\`controlPlane.nodePortRange\`"
+    - "NodePorts the control planes use, \`min-max\`. Each cluster takes two."
+  - - "\`controlPlane.dataStore\`"
+    - "Kamaji DataStore for the control planes. Empty: Kamaji's default."
+  - - "\`images\`"
+    - "Node image per Kubernetes version, for example \`v1.35.11: <registry>/cluster-node:v1.35.11\`."
+  - - "\`dnsServers\`"
+    - "DNS servers of the worker nodes. Empty: the hosts' own."
+  - - "\`reconcileInterval\`"
+    - "How often clusters are reconciled. Default: \`30s\`"
+  - - "\`workerRestartAfter\`"
+    - "A worker that stays stopped, or whose node stays not ready, this long is restarted. Default: \`5m\`"
+  - - "\`workerReplaceAfter\`"
+    - "A restarted worker that still isn't healthy this long after is replaced by a new one, and its disk is lost. Default: \`5m\`"
+  - - "\`plans\`"
+    - "Plans users create clusters from. See [Plans](/configuration/basic-configuration/clusters#plans). Default: \`[]\`"
+  - - "\`ingress.enabled\`"
+    - "Give the owner's workspaces and browser access to each cluster's ingress controller. Needs a worker block on the host. Default: \`true\`"
+  - - "\`ingress.nodePort\`"
+    - "The NodePort at which the plans' add-ons expose the ingress controller's HTTP port. Default: \`30080\`"
+`} />
+
 ### frontend
 
 The Console, the web UI of k8shell. See [Console](/user-guide/console-tour).
@@ -679,7 +721,7 @@ rows:
 
 #### frontend.sessionCookie
 
-The Console's session cookie, `k8shell-session`. The API Server sets it for the domain `.<frontend.host>`. See [Session lifetime](/architecture/api-server/authentication#session-lifetime).
+The Console's session cookie, by default `k8shell-session`. The API Server sets it for the domain `.<frontend.host>`. See [Session lifetime](/architecture/api-server/authentication#session-lifetime).
 
 <StandardInlineTable data={`
 columns:
@@ -687,6 +729,8 @@ columns:
     width: 260px
   - header: Description
 rows:
+  - - "\`name\`"
+    - "Cookie name. Change it when this k8shell runs where another k8shell's cookie also arrives, for example inside a cluster behind the other k8shell's browser route. Default: \`k8shell-session\`"
   - - "\`secure\`"
     - "Set the \`Secure\` flag, for \`https\`. Default: \`false\`"
   - - "\`httpOnly\`"

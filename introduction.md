@@ -65,14 +65,26 @@ Follow the [Quick Start](/installation/quickstart) to get a working installation
 <div className="service-grid">
   <Link className="service-card" to="/configuration/helm-charts">Helm Charts</Link>
   <Link className="service-card" to="/configuration/basic-configuration">Basic Configuration</Link>
+  <Link className="service-card" to="/configuration/basic-configuration/cluster-hosts">Cluster Hosts</Link>
+  <Link className="service-card" to="/configuration/basic-configuration/clusters">Clusters</Link>
 </div>
 
-**User Guide** — How to connect to and work within k8shell workspaces via the Console and SSH. 
+**User Guide** — How to work with k8shell workspaces and clusters via the Console and SSH, and how to administer k8shell.
 
 <div className="service-grid">
   <Link className="service-card" to="/user-guide/console-tour">Console</Link>
   <Link className="service-card" to="/user-guide/workspaces/">Workspaces</Link>
   <Link className="service-card" to="/user-guide/workspaces/connecting/">Connecting</Link>
+  <Link className="service-card" to="/user-guide/clusters/">Clusters</Link>
+  <Link className="service-card" to="/user-guide/administration/overview">Administration</Link>
+</div>
+
+**CLI** — the command-line tools: kbox inside a workspace, and the k8shell CLI on your own machine.
+
+<div className="service-grid">
+  <Link className="service-card" to="/cli/">Overview</Link>
+  <Link className="service-card" to="/cli/kbox-cli/">kbox</Link>
+  <Link className="service-card" to="/cli/k8shell-cli/">k8shell CLI</Link>
 </div>
 
 
