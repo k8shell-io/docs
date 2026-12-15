@@ -14,7 +14,7 @@ see_also:
 
 The worker nodes of [clusters](/configuration/basic-configuration/clusters) run on machines: hosts that an organization brings for its clusters, outside the k8shell cluster. Each runs the k8shell **host agent**, which creates, repairs and deletes the nodes for the Provisioner. A machine isn't a Kubernetes node itself, and k8shell neither creates nor changes it: you prepare it, register it in the Console, and its agent enrols with a one-time token.
 
-A machine runs nodes as [Sysbox](https://github.com/nestybox/sysbox) system containers on Docker: each node has its own systemd, containerd and kubelet, pinned to cores of its own, with a ZFS volume for its data. That suits many small clusters on one machine, with nodes that start in seconds.
+A machine runs nodes as [Sysbox](https://github.com/nestybox/sysbox) system containers on Docker: each node has its own systemd, containerd and kubelet, pinned to as many cores as its plan has, with a ZFS volume for its data. That suits many small clusters on one machine, with nodes that start in seconds. A machine can also [share](#sharing-cores-memory-and-disk) its cores, memory and disk between nodes, so that many lightly used clusters fit on a few machines.
 
 ## Requirements
 
@@ -33,7 +33,7 @@ rows:
   - - "Kernel modules"
     - "Loaded at boot, because a node can't load modules: \`br_netfilter\`, \`bridge\`, \`overlay\`, \`veth\`, \`vxlan\`, the conntrack, NAT and nftables modules, \`ip_tables\` and the \`xt_*\` matches that kube-proxy and the pod network use."
   - - "Sysctls"
-    - "\`net.bridge.bridge-nf-call-iptables=1\`, \`net.bridge.bridge-nf-call-ip6tables=1\`, \`net.ipv4.ip_forward=1\`."
+    - "\`net.bridge.bridge-nf-call-iptables=1\`, \`net.bridge.bridge-nf-call-ip6tables=1\`, \`net.ipv4.ip_forward=1\`. With more than about 15 clusters, a larger neighbour table too; see [Many clusters on a machine](#many-clusters-on-a-machine)."
   - - "Network"
     - "A private address the Provisioner reaches the agent at, and a route to the k8shell cluster's \`controlPlane.address\`; see [Network](/configuration/basic-configuration/clusters#network). Docker's address pools must not overlap the k8shell cluster's networks."
   - - "Node image"
@@ -63,6 +63,10 @@ resources:
   reservedMemory: 4Gi                 # memory kept for the machine
   defaultPidsLimit: 4096
   defaultRootDisk: 10Gi
+  overcommit:                         # sharing between nodes; 1: none
+    cpu: 3
+    memory: 1.4
+    disk: 2
 workerBlock: 10.240.8.0/22            # routed node addresses; optional
 siteSources: [10.10.0.0/24]           # k8shell's nodes, as seen here
 dnsServers: [1.1.1.1, 8.8.8.8]
@@ -88,6 +92,8 @@ rows:
     - "Other block devices the nodes write to; a plan's \`io\` limits apply to them as well."
   - - "\`resources\`"
     - "Cores and memory kept for the machine, and the defaults for plans that don't set \`pidsLimit\` or \`rootDisk\`."
+  - - "\`resources.overcommit\`"
+    - "How far nodes share the machine: \`cpu\` (1 to 8), \`memory\` (1 to 2) and \`disk\` (1 to 10). Default: \`1\` each, no sharing. See [Sharing cores, memory and disk](#sharing-cores-memory-and-disk)."
   - - "\`workerBlock\`"
     - "An address range the k8shell cluster routes to this machine. Each cluster gets a subnet of it, sized to its nodes, so owners' workspaces reach their nodes and ingress. Empty: Docker's pools; clusters on the machine then get no ingress address and no node access."
   - - "\`siteSources\`"
@@ -101,6 +107,66 @@ rows:
   - - "\`cordonFile\`"
     - "While this file exists, the machine is cordoned; see [Maintenance](#maintenance). Default: \`/etc/k8shell/cordon\`."
 `} />
+
+## Sharing cores, memory and disk
+
+Without sharing, a node owns its cores, and its memory and disk are counted in full: a machine is full after as many nodes as its cores and memory hold, even when they're idle. Lightly used clusters, such as one for each participant of a course, use a fraction of that. With `resources.overcommit`, the nodes share the machine:
+
+<StandardInlineTable data={`
+columns:
+  - header: Ratio
+    width: 150px
+  - header: How nodes share
+rows:
+  - - "\`cpu\`"
+    - "A node stays pinned to as many cores as its plan has, so it never gets more, but a core takes up to \`cpu\` nodes (rounded up), the least used cores first. The nodes' cores add up to at most the usable cores (all but \`reservedCPUs\`) times \`cpu\`. Busy nodes on the same cores slow each other down; nothing fails."
+  - - "\`memory\`"
+    - "A node's limit stays its plan's memory. The limits add up to at most the usable memory (less \`reservedMemory\`) times \`memory\`. Each node reserves its limit divided by \`memory\`: when the machine runs short, the kernel takes memory back from the nodes above their reservation first. If the nodes together use more than the machine has, workloads or nodes are killed for lack of memory, so \`memory\` is at most 2."
+  - - "\`disk\`"
+    - "A node's volume is sparse: it takes space only as the node writes to it. The volumes' sizes add up to at most the pool's size times \`disk\`. If the pool fills up, writes fail on every node of the machine, so watch the pool's use."
+`} />
+
+The agent reports its ratios. The Provisioner places clusters by what each machine can take with them (see [Placement](/configuration/basic-configuration/clusters#placement)), and the machine's page in the Console shows the cores, memory and disk allocated against the shared amounts.
+
+To change the ratios, edit the configuration and restart the agent (`systemctl restart hostagent`); its nodes keep running. The new ratios count for the nodes created afterwards: running nodes keep their cores and reservations. A machine with more allocated than its new ratios allow takes no new nodes until enough clusters are deleted.
+
+### Choosing the ratios
+
+- **`cpu`**: by how busy the nodes are on average. Nodes of courses and workshops idle most of the time, and `3` leaves plenty of room.
+- **`memory`**: carefully. A node with a small application uses well under its limit: about 1 GiB of its 2 GiB under load in the test below. Stay at `1` for nodes whose workloads fill their memory, and between `1.2` and `1.5` for light use.
+- **`disk`**: by how much the nodes write. `2` suits nodes that hold images and small volumes.
+
+The ratios of a scale test with 120 clusters, one for each of 120 users running a small web shop:
+
+<StandardInlineTable data={`
+columns:
+  - header: What
+    width: 200px
+  - header: Size
+rows:
+  - - "Plan"
+    - "2 workers of 2 cores, 2 GiB memory and 10 GiB disk each"
+  - - "Machines"
+    - "6, each with 32 cores, 64 GiB memory and a 250 GiB ZFS pool; 1 core and 4 GiB reserved"
+  - - "Ratios"
+    - "\`cpu: 3\`, \`memory: 1.4\`, \`disk: 2\`"
+  - - "Per machine"
+    - "20 clusters, 40 nodes: 80 of 93 shared cores, 80 of 82 GiB shared memory and 400 of 500 GiB shared disk allocated"
+  - - "Under load"
+    - "All 120 shops together served about 1,200 requests a second with a median response of 7 ms. Each machine had 2 to 4 cores busy and about 41 GiB of memory in use."
+`} />
+
+## Many clusters on a machine
+
+All of a machine's network namespaces share one neighbour (ARP) table: the machine's own, its nodes' and their pods'. Each cluster takes about 60 entries, more with more pods, and the kernel's default limit is 1,024. Above about 15 clusters, the machine drops packets once the table is full: connections to the clusters' ingress and nodes time out at random, and the kernel log repeats `neighbour: arp_cache: neighbor table overflow!`. Raise the limits in `/etc/sysctl.d/`:
+
+```ini
+net.ipv4.neigh.default.gc_thresh1 = 4096
+net.ipv4.neigh.default.gc_thresh2 = 8192
+net.ipv4.neigh.default.gc_thresh3 = 16384
+```
+
+That is room for well over 100 clusters, and an entry takes under a kilobyte of memory. What many clusters need in the k8shell cluster is in [Many small clusters](/configuration/basic-configuration/clusters#many-small-clusters).
 
 ## Registering and enrolling
 

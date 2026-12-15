@@ -18,9 +18,9 @@ A cluster is a user's own Kubernetes cluster. Its control plane runs as pods in 
 
 :::NumberedList
 * **Request.** The API Server checks the [policy](/architecture/authz/domain-workspace#cluster) and asks the Provisioner to create the cluster. The Provisioner checks the per-user limit and picks a ready machine of the organization that has room for the plan; see [Placement](/configuration/basic-configuration/clusters#placement).
-* **Control plane.** The Provisioner creates a Kamaji `TenantControlPlane` in the organization's namespace, with two NodePorts from its range: the API server and the konnectivity server.
+* **Control plane.** The Provisioner creates a Kamaji `TenantControlPlane` in the organization's namespace, with two NodePorts from its range, the API server and the konnectivity server, and the plan's [control plane resources](/configuration/basic-configuration/clusters#control-plane-resources).
 * **Host agent.** Once the control plane is up, the Provisioner installs the pod network into the cluster, creates a bootstrap token, and asks the machine's agent, over gRPC with mutual TLS, to create the workers.
-* **Workers.** The agent runs each worker as a Sysbox container with dedicated cores, memory, a process limit, a ZFS volume for its data and I/O limits, in a network and firewall chain of the cluster's own.
+* **Workers.** The agent runs each worker as a Sysbox container pinned to the plan's cores, with a memory limit, a process limit, a ZFS volume for its data and I/O limits, in a network and firewall chain of the cluster's own. A machine can [share](/configuration/basic-configuration/machines#sharing-cores-memory-and-disk) its cores, memory and disk between workers.
 * **Join.** Inside each worker, systemd starts containerd, and the agent runs `kubeadm join` against the control plane's NodePort on the k8shell cluster.
 * **Add-ons.** If the plan has add-on sets, the Provisioner registers the cluster with Sveltos, whose ClusterProfiles install them.
 * **kubectl.** The owner's workspaces reach the API server at the control plane's Service, `https://<id>.<namespace>.svc:<port>`.
@@ -35,7 +35,7 @@ The Provisioner keeps no table of clusters. The `TenantControlPlane` is the reco
 
 One Provisioner replica at a time, chosen with a Kubernetes Lease, reconciles every cluster every `reconcileInterval`:
 
-- It checks the [machines](#machines): it enrols those whose agent waits with a token, asks the enrolled agents for their workers and capacity, and renews their certificates.
+- It checks the [machines](#machines): it enrols those whose agent waits with a token, asks the enrolled agents for their workers, capacity and sharing ratios, and renews their certificates.
 - It creates workers that are missing, and replaces failed ones.
 - It repairs unhealthy workers: a worker that stays stopped, or whose node stays not ready, for `workerRestartAfter` is restarted through its agent, and replaced if it still isn't healthy `workerReplaceAfter` later. A replacement first deletes the old Node object, because a new worker of the same name can't join while it exists.
 - It sets the status. **Ready** needs every worker running, every node ready, and the cluster's system workloads ready: the pod network and kube-proxy DaemonSets with a ready pod on every node, and all CoreDNS replicas. Before that the cluster is **Provisioning**; after it, a problem makes it **Degraded**.

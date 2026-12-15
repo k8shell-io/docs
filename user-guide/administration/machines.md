@@ -86,7 +86,7 @@ If the token is lost or has expired before the agent enrolled, select **New enro
 
 ## The machine's page
 
-Select a row to open the machine's page. It shows the machine's fields, the system its agent reports, and when the agent enrolled and when its certificate expires. While clusters run on it, it also shows how many workers, clusters, cores and memory of the machine are in use. k8shell renews the agent's certificate by itself, a while before it expires; if that fails, the page says so.
+Select a row to open the machine's page. It shows the machine's fields, the system its agent reports, and when the agent enrolled and when its certificate expires. While clusters run on it, it also shows how many workers and clusters it runs, and how much of its cores, memory and disk is allocated to them. On a machine that [shares](/configuration/basic-configuration/machines#sharing-cores-memory-and-disk) them, the gauges count against the shared amounts: the usable amount times the ratio. Hover over a gauge to see both. k8shell renews the agent's certificate by itself, a while before it expires; if that fails, the page says so.
 
 ![A machine's page](./img/machine-detail.light.webp "A ready machine")
 
