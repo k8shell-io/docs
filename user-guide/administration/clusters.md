@@ -33,7 +33,7 @@ rows:
   - - "**Add-ons**"
     - "The state of the plan's add-ons."
   - - "**Host**"
-    - "The cluster host its nodes run on."
+    - "The [machine](/user-guide/administration/machines) its nodes run on."
   - - "**Status**"
     - "See [Statuses](/user-guide/clusters/#statuses)."
   - - "**Created**"
@@ -43,7 +43,7 @@ rows:
 The filter bar works as on the workspace lists; see [Filtering](/user-guide/workspaces/#filtering). Its fields are `name`, `id`, `username`, `organization`, `plan`, `kubernetes_version`, `status`, `addons`, `nodes_ready`, `host` and `created`. For example:
 
 - `status=degraded` shows the clusters that need attention.
-- `host=host-1` shows the clusters on one cluster host, for example before its [maintenance](/configuration/basic-configuration/cluster-hosts#maintenance).
+- `host=host-1` shows the clusters on one machine, for example before its [maintenance](/configuration/basic-configuration/machines#maintenance).
 
 Select a row to open the cluster's page, with the same tabs as the owner's; see [The cluster's page](/user-guide/clusters/#the-clusters-page). You can download the cluster's kubeconfig, which makes you its administrator too. You can't open its apps in the browser: that is for the owner only.
 

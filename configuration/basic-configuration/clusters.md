@@ -2,8 +2,8 @@
 sidebar_position: 11
 title: Clusters
 see_also:
-  - label: Cluster Hosts
-    href: /configuration/basic-configuration/cluster-hosts
+  - label: Machines
+    href: /configuration/basic-configuration/machines
   - label: Clusters (architecture)
     href: /architecture/provisioner/clusters
   - label: Clusters (User Guide)
@@ -12,7 +12,7 @@ see_also:
 
 # Clusters
 
-Clusters give users Kubernetes clusters of their own, in which they are `cluster-admin`: for what a namespace can't hold, such as operators, CRDs, cluster-wide RBAC or ingress controllers, in development and testing as much as in courses and workshops. Each cluster has a control plane in the k8shell cluster and worker nodes on **cluster hosts**, machines outside the k8shell cluster. The feature is off until you configure it.
+Clusters give users Kubernetes clusters of their own, in which they are `cluster-admin`: for what a namespace can't hold, such as operators, CRDs, cluster-wide RBAC or ingress controllers, in development and testing as much as in courses and workshops. Each cluster has a control plane in the k8shell cluster and worker nodes on **machines** its organization brings, outside the k8shell cluster. The feature is off until you configure it.
 
 How it works is in [Clusters](/architecture/provisioner/clusters) in the architecture part; how users work with clusters is in the [User Guide](/user-guide/clusters/).
 
@@ -28,12 +28,14 @@ rows:
     - "Runs each cluster's control plane as pods in the k8shell cluster, with a DataStore for their state (for example Kamaji's default etcd). Without it, the Provisioner turns clusters off with a warning."
   - - "Authorization (\`authz.enabled\`)"
     - "Who may create and use clusters is decided by the [policies](/architecture/authz/domain-workspace#cluster). The chart refuses clusters without it."
-  - - "One or more cluster hosts"
-    - "Machines outside the k8shell cluster that run the worker nodes, with the k8shell host agent. See [Cluster Hosts](/configuration/basic-configuration/cluster-hosts)."
+  - - "One or more machines"
+    - "Hosts outside the k8shell cluster that run the worker nodes, with the k8shell host agent, registered in the Console. See [Machines](/configuration/basic-configuration/machines)."
+  - - "The Provisioner's database"
+    - "The Provisioner keeps the registered machines in its PostgreSQL schema. Without it, there are no machines."
   - - "[Sveltos](https://projectsveltos.github.io/sveltos/) (optional)"
     - "Installs add-ons, such as an ingress controller or a storage class, into new clusters. Without it, plans can't have add-ons."
-  - - "A certificate authority for the host agents"
-    - "The Provisioner and the agents authenticate each other with mutual TLS. See [Certificates](#certificates)."
+  - - "[cert-manager](https://cert-manager.io/) with an issuer for the host agents"
+    - "The Provisioner and the agents authenticate each other with mutual TLS; the issuer signs the agents' certificates when they enrol. See [Certificates](#certificates)."
 `} />
 
 ## Network
@@ -47,45 +49,80 @@ columns:
   - header: For
 rows:
   - - "The Provisioner"
-    - "Each host agent, at its address and port (for example 9443)"
-    - "Creating, repairing and deleting workers."
-  - - "The cluster hosts"
+    - "Each machine's agent address (for example port 9443)"
+    - "Enrolling the agents, creating, repairing and deleting workers."
+  - - "The machines"
     - "\`controlPlane.address\`, the NodePorts in \`controlPlane.nodePortRange\`"
     - "The workers' kubelets reach their API server and konnectivity server."
   - - "The k8shell cluster"
-    - "Each host's worker block, routed to the host"
+    - "Each machine's worker block, routed to the machine"
     - "Owners' workspaces reach their clusters' ingress and nodes. Optional; without it, clusters get no ingress address and no node access."
 `} />
 
-Keep all of it on private networks, for example a VPN between the k8shell cluster and the hosts. The clusters aren't meant to be reachable from the internet: users reach their apps through k8shell, see [Apps in the cluster](/user-guide/clusters/using#apps-in-the-cluster).
+Keep all of it on private networks, for example a VPN between the k8shell cluster and the machines. The agent only ever answers the Provisioner; the machines never connect to it. The clusters aren't meant to be reachable from the internet: users reach their apps through k8shell, see [Apps in the cluster](/user-guide/clusters/using#apps-in-the-cluster).
 
 Workspaces with broad egress, such as the `system` network class or a blueprint's `allowEgressToCIDRs`, never reach the worker blocks: the Provisioner excludes them from those policies, also for workspaces that already run. Only the owner's workspaces reach a cluster's workers.
 
 ## Certificates
 
-The host agent accepts only clients with a certificate from its CA, and the Provisioner accepts only agents with a server certificate from the same CA. With cert-manager, a CA issuer of its own does it:
+The host agents accept only the Provisioner's client certificate, and the Provisioner accepts only agents with a certificate for their machine, from the same CA. With [cert-manager](https://cert-manager.io/), a CA of its own does it:
 
 <StandardInlineTable data={`
 columns:
-  - header: Certificate
+  - header: What
     width: 210px
   - header: Requirements
 rows:
-  - - "Provisioner (client)"
-    - "A Secret in the release namespace, \`hostagent-client\` by default (\`agentSecret\`), with \`tls.crt\`, \`tls.key\` and the CA as \`ca.crt\`. Its common name or a DNS or URI SAN must be in the agents' \`allowedClients\`, for example \`provisioner.k8shell-system\`."
-  - - "Each host agent (server)"
-    - "Common name or DNS SAN: the host's \`name\` in the values; an IP SAN: the address the Provisioner connects to."
+  - - "The agents' issuer (\`agentIssuer\`)"
+    - "A cert-manager \`ClusterIssuer\`, or an \`Issuer\` in the release namespace, of a CA of its own. When an agent enrols or renews, the Provisioner creates a \`CertificateRequest\` for it in the release namespace; the chart gives it the rights to. cert-manager's default approver approves it; with approver-policy, allow requests for this issuer."
+  - - "The Provisioner's client certificate (\`agentSecret\`)"
+    - "A Secret in the release namespace, \`hostagent-client\` by default, with \`tls.crt\`, \`tls.key\` and the issuer's CA as \`ca.crt\`. Its first DNS SAN, or else its common name, is the client name the agents accept, for example \`provisioner.k8shell-system\`."
 `} />
 
-The Provisioner and the agents read their certificates again when the files change, so renewals need no restart.
+For example, with a CA from an existing `ClusterIssuer` `root-ca`:
+
+```yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: hostagent-ca
+  namespace: cert-manager              # cert-manager's own namespace
+spec:
+  isCA: true
+  commonName: k8shell host agent CA
+  secretName: hostagent-ca
+  privateKey: {algorithm: ECDSA, size: 256}
+  issuerRef: {kind: ClusterIssuer, name: root-ca}
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: hostagent-ca
+spec:
+  ca: {secretName: hostagent-ca}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: hostagent-client
+  namespace: k8shell-system            # the release namespace
+spec:
+  commonName: provisioner.k8shell-system
+  usages: [client auth, digital signature]
+  secretName: hostagent-client
+  issuerRef: {kind: ClusterIssuer, name: hostagent-ca}
+```
+
+The agents' certificates are valid for `agentIssuer.duration`, `2160h` (90 days) by default, and renewed when a third is left; see [Certificates](/configuration/basic-configuration/machines#certificates). The Provisioner reads its client certificate again when the Secret changes, so its renewals need no restart.
 
 ## Enabling clusters
 
 :::NumberedList
-* **Prepare the hosts.** Set up each cluster host and its agent; see [Cluster Hosts](/configuration/basic-configuration/cluster-hosts).
-* **Configure the chart.** Set `provisioner.clusters`, at least `hosts`, `controlPlane`, `images` and `plans`, as in the example below.
+* **Prepare the certificates.** Create the agents' issuer and the Provisioner's client certificate; see [Certificates](#certificates).
+* **Configure the chart.** Set `provisioner.clusters`, at least `agentIssuer`, `controlPlane`, `images` and `plans`, as in the example below.
 * **Grant the role.** The chart creates the role `clusters`. Give it to the users who may create clusters; see [Roles](/user-guide/administration/users#roles).
-* **Upgrade the release.** **Clusters** appears in the Console for those users, and under **Administration** for administrators.
+* **Upgrade the release.** **Clusters** appears in the Console for those users, and **Clusters** and **Machines** under **Administration** for administrators.
+* **Add machines.** Prepare each machine and its agent, register it and let it enrol; see [Machines](/configuration/basic-configuration/machines).
 :::
 
 ```yaml
@@ -94,12 +131,12 @@ provisioner:
     enabled: true
     maxPerUser: 1
     agentSecret: hostagent-client
-    hosts:
-      - name: host-1
-        address: 10.20.0.11:9443       # the agent, on a private network
-        organizations: ["*"]           # or a list of organization names
+    agentIssuer:
+      kind: ClusterIssuer
+      name: hostagent-ca
+      duration: 2160h                  # the agents' certificates
     controlPlane:
-      address: 10.10.0.21              # a k8shell node the hosts reach
+      address: 10.10.0.21              # a k8shell node the machines reach
       nodePortRange: 31600-31699       # two ports per cluster
     images:
       v1.35.11: registry.example.com/k8shell/cluster-node:v1.35.11
@@ -123,9 +160,9 @@ provisioner:
 
 The Provisioner checks the configuration at startup and refuses to start with a list of what's wrong, for example a NodePort range outside 30000-32767 or a plan whose Kubernetes version has no image.
 
-## Hosts
+## Placement
 
-Each entry in `hosts` is one cluster host. `organizations` lists the organizations whose clusters may run on it; `"*"` or an empty list allows all. A new cluster goes to a host its organization may use, that isn't [cordoned](/configuration/basic-configuration/cluster-hosts#maintenance) and that has room for all of the plan's nodes. Of those, it takes the one with the fewest cores left afterwards (best fit), so that larger plans still find a host. All of a cluster's nodes run on the same host. If no host has room for the plan, creating the cluster fails and names the reason per host.
+A cluster's nodes run on the machines of its organization: an organization's machines serve only its own clusters, registered by its organization administrators or by administrators. A new cluster goes to a machine that is **Ready**, isn't [cordoned](/configuration/basic-configuration/machines#maintenance) and has room for all of the plan's nodes. Of those, it takes the one with the fewest cores left afterwards (best fit), so that larger plans still find a machine. All of a cluster's nodes run on the same machine. If no machine has room for the plan, creating the cluster fails and names the reason per machine.
 
 ## Plans
 
@@ -165,7 +202,7 @@ Changing a plan affects only clusters created afterwards: a cluster keeps a copy
 
 - `maxPerUser` is how many clusters a user may have at a time, also those an administrator created for them. Default: `1`.
 - Who may create clusters, and for whom, comes from the [policies](/architecture/authz/domain-workspace#cluster): by default users with the role `clusters` for themselves, organization administrators for the users of their organization, and administrators for everyone.
-- A host refuses workers that don't fit its free cores, memory or disk. Cores and memory aren't shared between nodes.
+- A machine refuses workers that don't fit its free cores, memory or disk. Cores and memory aren't shared between nodes.
 
 ## Add-ons
 
@@ -207,7 +244,7 @@ A typical set holds a default storage class (for example local-path-provisioner)
 
 ## Ingress
 
-When a cluster host has a routed worker block, every cluster on it gets a Service `<id>-ingress` in the organization's namespace, whose endpoints are the cluster's nodes at `ingress.nodePort` (default `30080`). The owner's workspaces reach the cluster's ingress controller through it, and the API Server opens the cluster's Ingresses in the owner's browser at `<host>--<id>.<console domain>`. For this, an add-on set must expose the ingress controller's HTTP port at that NodePort, as in the example above. Set `ingress.enabled: false` to leave the Service out.
+When a machine has a routed worker block, every cluster on it gets a Service `<id>-ingress` in the organization's namespace, whose endpoints are the cluster's nodes at `ingress.nodePort` (default `30080`). The owner's workspaces reach the cluster's ingress controller through it, and the API Server opens the cluster's Ingresses in the owner's browser at `<host>--<id>.<console domain>`. For this, an add-on set must expose the ingress controller's HTTP port at that NodePort, as in the example above. Set `ingress.enabled: false` to leave the Service out.
 
 ## Self-healing
 

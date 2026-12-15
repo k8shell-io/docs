@@ -12,7 +12,7 @@ see_also:
 
 # Workspaces
 
-This page covers the domains around workspaces: the **Workspace** domain (Rego package `workspace`) for the workspace lifecycle and access, the **Blueprint** domain (`blueprint`) for the blueprint catalog, the **Git** domain (`git`) for the git proxy, the **Threat** domain (`threat`) for threat detection by [Worktrace](/architecture/worktrace/), and the **Cluster** domain (`cluster`) for users' own Kubernetes clusters. Every contract also receives the subject, see [Subject claims](./policy-domains.md#subject-claims).
+This page covers the domains around workspaces: the **Workspace** domain (Rego package `workspace`) for the workspace lifecycle and access, the **Blueprint** domain (`blueprint`) for the blueprint catalog, the **Git** domain (`git`) for the git proxy, the **Threat** domain (`threat`) for threat detection by [Worktrace](/architecture/worktrace/), the **Cluster** domain (`cluster`) for users' own Kubernetes clusters, and the **Machine** domain (`machine`) for the machines they run on. Every contract also receives the subject, see [Subject claims](./policy-domains.md#subject-claims).
 
 ## Workspace
 
@@ -302,6 +302,56 @@ rows:
 - **Org-admins** may create, see, delete and get the kubeconfig of the clusters of their organization's users, whether or not the user has the role; administrators' clusters are off limits to them.
 - **Admins** may do everything except open other users' Ingresses: `cluster:proxy` is for the owner only.
 - **Listing:** users list their own clusters, org-admins those of their organization, admins all.
+
+## Machine
+
+The **Machine** domain (Rego package `machine`) covers [machines](/architecture/provisioner/clusters#machines), the hosts an organization brings for its clusters. Every contract has `resource.type` `machine`, the machine id in `resource.id` (empty for `machine:list` and `machine:register`) and its organization in `resource.attributes.org`. No context.
+
+### `machine:register`, `machine:read`, `machine:update`, `machine:delete`, `machine:enrol`
+
+<CallerBadge services="API Server" />
+
+Decide access to one organization's machines. `resource.attributes.org` is required: for `machine:register` the organization the machine will belong to. No obligations.
+
+<StandardInlineTable data={`
+columns:
+  - header: Action
+    width: 200px
+  - header: Covers
+rows:
+  - - "\`machine:register\`"
+    - "Registering a machine, which gives its first enrolment token."
+  - - "\`machine:read\`"
+    - "Seeing the machine, its state and what its agent reports."
+  - - "\`machine:update\`"
+    - "Changing its description and agent address."
+  - - "\`machine:delete\`"
+    - "Deleting it, which also releases its agent."
+  - - "\`machine:enrol\`"
+    - "Giving a machine that isn't enrolled yet a new enrolment token."
+`} />
+
+### `machine:list`
+
+<CallerBadge services="API Server" />
+
+Decides who may list machines, and narrows the list with an obligation. `resource.attributes.org` is set when the list is for one organization.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 230px
+  - header: Description
+rows:
+  - - "Obligation \`org\`"
+    - "Only machines of this organization are listed."
+`} />
+
+### Default policy
+
+- **Org-admins** may register, see, change and delete their organization's machines, give them new enrolment tokens, and list them.
+- **Admins** may do all of it for every organization.
+- **Other users** have no machine actions: their clusters are placed on their organization's machines without them.
 
 ## Example
 

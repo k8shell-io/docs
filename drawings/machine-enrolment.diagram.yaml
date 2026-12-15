@@ -1,0 +1,50 @@
+# Enrolment of a machine's host agent (steps match the list on the page
+# architecture/provisioner/clusters.md#enrolment). All boxes 8x3, columns at
+# x 1.5 / 14 / 29.5, rows at y 2 / 9, as in clusters.diagram.yaml.
+title: Enrolment of a machine
+nodes:
+  - id: api
+    label: API Server
+    sub: register
+    category: access
+    at: [1.5, 2]
+    size: [8, 3]
+    link: /architecture/api-server/
+  - id: prov
+    label: Provisioner
+    sub: machines table
+    category: core
+    at: [14, 2]
+    size: [8, 3]
+    link: /architecture/provisioner/
+  - id: agent
+    label: Host agent
+    category: core
+    at: [29.5, 2]
+    size: [8, 3]
+    link: /configuration/basic-configuration/machines#the-host-agent
+    ports: [{side: left, label: gRPC, kind: grpc}]
+  - id: issuer
+    label: cert-manager
+    sub: agentIssuer
+    category: security
+    at: [14, 9]
+    size: [8, 3]
+  - id: token
+    label: Token file
+    sub: one-time, 24 h
+    category: security
+    at: [29.5, 9]
+    size: [8, 3]
+groups:
+  - label: k8shell cluster
+    at: [0, 0]
+    size: [23.5, 13.5]
+  - label: Machine
+    at: [28, 0]
+    size: [11, 13.5]
+edges:
+  - {from: api.right, to: prov.left, label: token, step: 1}
+  - {from: token.top, to: agent.bottom, label: reads, step: 2}
+  - {from: prov.right, to: agent.left, label: proofs, step: 3}
+  - {from: prov.bottom, to: issuer.top, label: CertificateRequest, step: 4}
