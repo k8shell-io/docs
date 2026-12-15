@@ -162,7 +162,7 @@ The Provisioner checks the configuration at startup and refuses to start with a 
 
 ## Placement
 
-A cluster's nodes run on the machines of its organization: an organization's machines serve only its own clusters, registered by its organization administrators or by administrators. A new cluster goes to a machine that is **Ready**, isn't [cordoned](/configuration/basic-configuration/machines#maintenance) and has room for all of the plan's nodes. Of those, it takes the one with the fewest cores left afterwards (best fit), so that larger plans still find a machine. All of a cluster's nodes run on the same machine. If no machine has room for the plan, creating the cluster fails and names the reason per machine.
+A cluster's nodes run on the machines of its organization: an organization's machines serve only its own clusters, registered by its organization administrators or by administrators. A new cluster goes to a machine that is **Ready**, isn't [cordoned](/configuration/basic-configuration/machines#maintenance) and has room for all of the plan's nodes: free cores, memory and disk, counted with the machine's [sharing ratios](/configuration/basic-configuration/machines#sharing-cores-memory-and-disk) when it shares them. Of those, it takes the one with the fewest cores left afterwards (best fit), so that larger plans still find a machine. All of a cluster's nodes run on the same machine. If no machine has room for the plan, creating the cluster fails and names the reason per machine.
 
 ## Plans
 
@@ -181,7 +181,7 @@ rows:
   - - "\`workers\`"
     - "Number of worker nodes."
   - - "\`cpus\`"
-    - "CPU cores per node. Each node gets cores of its own on the host."
+    - "CPU cores per node. Each node is pinned to that many cores of its machine, shared with other nodes if the machine shares its cores."
   - - "\`memory\`"
     - "Memory per node, for example \`4Gi\`. No swap."
   - - "\`disk\`"
@@ -194,15 +194,65 @@ rows:
     - "Disk I/O limits per node: \`readBytesPerSecond\`, \`writeBytesPerSecond\` (for example \`100Mi\`), \`readIOPS\`, \`writeIOPS\`. \`0\` or unset: unlimited."
   - - "\`addons\`"
     - "Names of add-on sets installed into the plan's clusters. See [Add-ons](#add-ons)."
+  - - "\`controlPlane\`"
+    - "Resources of the control plane's pods: \`apiServer\`, \`controllerManager\` and \`scheduler\`, each with \`cpu\` and \`memory\` requests and a \`memoryLimit\`. See [Control plane resources](#control-plane-resources)."
 `} />
 
 Changing a plan affects only clusters created afterwards: a cluster keeps a copy of its plan.
+
+### Control plane resources
+
+Each cluster's control plane runs in the k8shell cluster, and its requests count against the k8shell cluster's nodes. A plan that sets no `controlPlane` gets resources for clusters in regular use:
+
+<StandardInlineTable data={`
+columns:
+  - header: Component
+    width: 200px
+  - header: cpu
+    width: 100px
+  - header: memory
+    width: 100px
+  - header: memoryLimit
+rows:
+  - - "\`apiServer\`"
+    - "250m"
+    - "512Mi"
+    - "1Gi"
+  - - "\`controllerManager\`"
+    - "100m"
+    - "128Mi"
+    - "256Mi"
+  - - "\`scheduler\`"
+    - "50m"
+    - "64Mi"
+    - "128Mi"
+`} />
+
+Lightly used clusters need much less, so that many of them fit. Set only what differs; the rest keeps the defaults:
+
+```yaml
+plans:
+  - name: course
+    description: Two workers, 2 cores and 2 GiB each
+    kubernetesVersion: v1.35.11
+    workers: 2
+    cpus: 2
+    memory: 2Gi
+    disk: 10Gi
+    controlPlane:
+      apiServer: { cpu: 100m, memory: 320Mi }
+      controllerManager: { cpu: 50m, memory: 64Mi }
+      scheduler: { cpu: 25m, memory: 32Mi }
+```
+
+With these requests, 120 idle control planes used about 46m CPU and 410 MiB memory each. The limits stay, so a busy control plane still has room above its requests.
 
 ### Limits
 
 - `maxPerUser` is how many clusters a user may have at a time, also those an administrator created for them. Default: `1`.
 - Who may create clusters, and for whom, comes from the [policies](/architecture/authz/domain-workspace#cluster): by default users with the role `clusters` for themselves, organization administrators for the users of their organization, and administrators for everyone.
-- A machine refuses workers that don't fit its free cores, memory or disk. Cores and memory aren't shared between nodes.
+- A machine refuses workers that don't fit its free cores, memory or disk, counted with its [sharing ratios](/configuration/basic-configuration/machines#sharing-cores-memory-and-disk).
+- Each cluster takes two ports of `controlPlane.nodePortRange`. When none are left, creating a cluster fails and names the range and how many clusters it holds.
 
 ## Add-ons
 
@@ -249,5 +299,31 @@ When a machine has a routed worker block, every cluster on it gets a Service `<i
 ## Self-healing
 
 The Provisioner checks every cluster every `reconcileInterval` (default `30s`). A node that stays stopped, or not ready, for `workerRestartAfter` (default `5m`) is restarted; if it still isn't healthy `workerReplaceAfter` later (default `5m`), it's replaced by a new node with an empty disk. A node that failed outright is replaced at once. Tell your users that a replaced node loses its data; see [When a node fails](/user-guide/clusters/using#when-a-node-fails).
+
+## Many small clusters
+
+For a course or a workshop, with a cluster and a workspace for each of a hundred or more users, let the machines [share their resources](/configuration/basic-configuration/machines#sharing-cores-memory-and-disk), give the plan small [control plane resources](#control-plane-resources), and check these limits of the k8shell cluster first. A scale test with 120 clusters ran into each of them:
+
+<StandardInlineTable data={`
+columns:
+  - header: Limit
+    width: 200px
+  - header: What to do
+rows:
+  - - "NodePort range"
+    - "Each cluster takes two ports of \`controlPlane.nodePortRange\`: 120 clusters need 240 ports, for example \`31600-31899\`."
+  - - "Pods per node"
+    - "Each control plane is a pod on the k8shell cluster's nodes, next to the users' workspaces. The kubelet's default of 110 pods per node may be too few: raise its \`max-pods\` (the node's pod network must have the addresses for it)."
+  - - "inotify instances"
+    - "Each control plane's containers open inotify instances, all counted for root on their node. With \`fs.inotify.max_user_instances\` at 1,024 (the kernel's default is 128), a node with about 60 control planes can't start more API servers: they fail with \`too many open files\`. Raise it to \`8192\` on the nodes that run control planes."
+  - - "Kamaji"
+    - "Kamaji's controller needs more memory with every control plane: about 1 GiB for 120. Give it a memory limit of 2 GiB, or it is killed for lack of memory and no control plane is created or changed until it is back."
+  - - "Connection tracking"
+    - "Workspaces reach their clusters' ingress and nodes over the network between the k8shell cluster and the machines. A router, firewall or NAT gateway on that path tracks each connection: with many workspaces opening connections, its table can fill up and it drops new connections, the clusters' health checks included. Size the table for it, or leave routed traffic between the networks untracked."
+  - - "Cluster DNS"
+    - "Every new connection from a workspace looks up its cluster's \`<id>-ingress\` Service name in the k8shell cluster's DNS. Give the DNS enough replicas and CPU for many workspaces at once."
+`} />
+
+The machines' own limits are in [Many clusters on a machine](/configuration/basic-configuration/machines#many-clusters-on-a-machine).
 
 All `provisioner.clusters` values are listed in the [values reference](/configuration/helm-charts/service-values#provisionerclusters).
