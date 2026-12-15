@@ -653,7 +653,7 @@ rows:
 
 #### provisioner.clusters
 
-Users' own Kubernetes clusters. See [Clusters](/configuration/basic-configuration/clusters) and [Cluster Hosts](/configuration/basic-configuration/cluster-hosts).
+Users' own Kubernetes clusters. See [Clusters](/configuration/basic-configuration/clusters) and [Machines](/configuration/basic-configuration/machines).
 
 <StandardInlineTable data={`
 columns:
@@ -667,10 +667,12 @@ rows:
     - "Clusters a user may have at a time. Default: \`1\`"
   - - "\`agentSecret\`"
     - "Secret in the release namespace with the Provisioner's client certificate for the host agents: \`tls.crt\`, \`tls.key\`, and \`ca.crt\`, the agents' CA. Default: \`hostagent-client\`"
-  - - "\`hosts\`"
-    - "Cluster hosts, each with \`name\`, \`address\` (\`host:port\` of its agent) and \`organizations\` (names, or \`*\` for all). Default: \`[]\`"
+  - - "\`agentIssuer.kind\`, \`agentIssuer.name\`"
+    - "The cert-manager issuer that signs the agents' certificates when they enrol and renew: a \`ClusterIssuer\` or an \`Issuer\` in the release namespace, of the CA in \`agentSecret\`'s \`ca.crt\`. Without a name, machines can't enrol. Default: \`ClusterIssuer\`, no name"
+  - - "\`agentIssuer.duration\`"
+    - "How long the agents' certificates are valid, at least \`1h\`; they are renewed when a third is left. Default: \`2160h\`"
   - - "\`controlPlane.address\`"
-    - "IP of a k8shell cluster node at which the hosts reach the control planes' NodePorts. Never a public address."
+    - "IP of a k8shell cluster node at which the machines reach the control planes' NodePorts. Never a public address."
   - - "\`controlPlane.nodePortRange\`"
     - "NodePorts the control planes use, \`min-max\`. Each cluster takes two."
   - - "\`controlPlane.dataStore\`"
@@ -678,7 +680,7 @@ rows:
   - - "\`images\`"
     - "Node image per Kubernetes version, for example \`v1.35.11: <registry>/cluster-node:v1.35.11\`."
   - - "\`dnsServers\`"
-    - "DNS servers of the worker nodes. Empty: the hosts' own."
+    - "DNS servers of the worker nodes. Empty: the machines' own."
   - - "\`reconcileInterval\`"
     - "How often clusters are reconciled. Default: \`30s\`"
   - - "\`workerRestartAfter\`"
@@ -688,7 +690,7 @@ rows:
   - - "\`plans\`"
     - "Plans users create clusters from. See [Plans](/configuration/basic-configuration/clusters#plans). Default: \`[]\`"
   - - "\`ingress.enabled\`"
-    - "Give the owner's workspaces and browser access to each cluster's ingress controller. Needs a worker block on the host. Default: \`true\`"
+    - "Give the owner's workspaces and browser access to each cluster's ingress controller. Needs a worker block on the machine. Default: \`true\`"
   - - "\`ingress.nodePort\`"
     - "The NodePort at which the plans' add-ons expose the ingress controller's HTTP port. Default: \`30080\`"
 `} />

@@ -1,4 +1,4 @@
-# Clusters: control planes in the k8shell cluster, workers on a cluster host
+# Clusters: control planes in the k8shell cluster, workers on a machine
 # (steps match the list on the page). All boxes 8x3, columns at x 1.5 / 14 / 29.5,
 # rows at y 2 / 9 / 16. Arrows meet a box side at its middle.
 title: Clusters architecture
@@ -21,7 +21,7 @@ nodes:
     category: core
     at: [29.5, 2]
     size: [8, 3]
-    link: /configuration/basic-configuration/cluster-hosts#the-host-agent
+    link: /configuration/basic-configuration/machines#the-host-agent
     ports: [{side: left, label: gRPC, kind: grpc}]
   - id: sveltos
     label: Sveltos
@@ -53,7 +53,7 @@ groups:
   - label: k8shell cluster
     at: [0, 0]
     size: [23.5, 20.5]
-  - label: Cluster host
+  - label: Machine
     at: [28, 0]
     size: [11, 13.5]
 edges:

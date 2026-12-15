@@ -65,7 +65,7 @@ Follow the [Quick Start](/installation/quickstart) to get a working installation
 <div className="service-grid">
   <Link className="service-card" to="/configuration/helm-charts">Helm Charts</Link>
   <Link className="service-card" to="/configuration/basic-configuration">Basic Configuration</Link>
-  <Link className="service-card" to="/configuration/basic-configuration/cluster-hosts">Cluster Hosts</Link>
+  <Link className="service-card" to="/configuration/basic-configuration/machines">Machines</Link>
   <Link className="service-card" to="/configuration/basic-configuration/clusters">Clusters</Link>
 </div>
 
