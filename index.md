@@ -44,6 +44,7 @@ We believe k8shell should be the platform for developing modern microservice arc
 ## 10,000 foot view
 
 * **Workspaces on demand:** Standalone, or injected next to a running service with hot reload.
+* **Clusters on demand:** Your own Kubernetes clusters with add-ons, from the Console or kbox.
 * **Security:** OPA, TLS, GitHub/Google/password sign-in, eBPF session auditing, zero-trust ready.
 * **Access via SSH:** Plain SSH from any IDE, CLI or terminal; no custom protocols or plugins.
 * **Browser-based Console:** Web terminal, file transfer, workspace apps and administration.
