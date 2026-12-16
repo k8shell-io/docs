@@ -1,26 +1,28 @@
 ---
 sidebar_position: 1
-title: Usage
+title: Node usage
 see_also:
+  - label: Machine usage
+    href: /user-guide/administration/monitoring/machine-usage
   - label: Provisioner Service
     href: /architecture/provisioner/
   - label: Deployment Models
     href: /architecture/workspace/deployment-models
 ---
 
-# Usage
+# Node usage
 
-The Usage page shows each node of the cluster with the workspaces on it: what they request, what they are limited to and what they use now, against what the node can allocate. Use it to see which nodes are full, how far the cluster is overcommitted and which workspaces wait for room.
+The Node usage page shows each node of the cluster with the workspaces on it: what they request, what they are limited to and what they use now, against what the node can allocate. Use it to see which nodes are full, how far the cluster is overcommitted and which workspaces wait for room. The machines that run the nodes of the clusters are on [Machine usage](/user-guide/administration/monitoring/machine-usage).
 
-Select **Usage** under **Performance** in the sidebar. The entry appears only when node usage is turned on in the installation and your roles allow it. Administrators see every node. Organization administrators and group administrators see the nodes their organization's workspaces may run on; see [Organization administrators](/user-guide/administration/monitoring/usage#organization-administrators).
+Select **Node usage** under **Performance** in the sidebar. The entry appears only when node usage is turned on in the installation and your roles allow it. Administrators see every node. Organization administrators and group administrators see the nodes their organization's workspaces may run on; see [Organization administrators](/user-guide/administration/monitoring/usage#organization-administrators).
 
-![The Usage page](../img/usage.light.webp "The Usage page in the CPU view, with the tiles on top and a card for each node, grouped by node pool")
+![The Node usage page](../img/usage.light.webp "The Node usage page in the CPU view, with the tiles on top and a card for each node, grouped by node pool")
 
 The page shows the current state, not a history. It reloads every 15 seconds; the line below the description says when it was last **Updated**. A workspace's usage over the last 12 hours is on its page; see [Usage charts](/user-guide/workspaces/workspace-home#usage-charts).
 
 ## CPU and memory
 
-**CPU** and **Memory** at the top right switch the whole page between the two resources. On a cluster with GPUs, the CPU view adds the GPU compute of the GPU nodes and the memory view their GPU memory. The URL keeps the view, so a link or a reload opens the same one.
+**CPU** and **Memory** at the top right switch the whole page between the two resources. On a cluster with GPUs, the CPU view adds the GPU compute of the GPU nodes and the memory view their GPU memory. The URL keeps the view, so a link or a reload opens the same one. Your browser also remembers the last view you chose, so the page opens with it again.
 
 ## The tiles
 
@@ -59,9 +61,9 @@ Below the tiles, the nodes are grouped by their node pool. Nodes outside every p
 - On a GPU node, a line per card: its model, its utilization and its memory used, with **unhealthy** when the card reports a fault. Bars for the GPU follow.
 - A column for each workspace, highest usage first. The light blue part is the request, dark blue is usage within it, orange is usage above it.
 
-All columns share one scale, so the workspaces of different nodes can be compared. Hover over a column for the workspace, its owner, organization, blueprint and status, and what it uses against its request and limit. Select the column to open the workspace; see [Workspaces](/user-guide/administration/workspaces).
+A card has room for 30 columns; with more workspaces, the arrows below the columns page through them, and they are disabled when all fit. All columns share one scale, so the workspaces of different nodes can be compared. Hover over a column for the workspace, its owner, organization, blueprint and status, and what it uses against its request and limit. Select the column to open the workspace; see [Workspaces](/user-guide/administration/workspaces).
 
-![A workspace on the Usage page](../img/usage-workspace.light.webp "The memory view with the tooltip of a workspace of hbenes: what it uses against its request and limit")
+![A workspace on the Node usage page](../img/usage-workspace.light.webp "The memory view with the tooltip of a workspace of hbenes: what it uses against its request and limit")
 
 The legend below the nodes explains the colors.
 

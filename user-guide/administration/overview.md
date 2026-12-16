@@ -76,8 +76,11 @@ rows:
     - "[Threats](/user-guide/administration/monitoring/threats)"
     - "Threats detected in workspaces, when the installation runs Worktrace."
   - - "**Performance**"
-    - "[Usage](/user-guide/administration/monitoring/usage)"
+    - "[Node usage](/user-guide/administration/monitoring/usage)"
     - "The nodes' capacity and usage, when node usage is enabled."
+  - - ""
+    - "[Machine usage](/user-guide/administration/monitoring/machine-usage)"
+    - "Each organization's machines with their capacity and the clusters on them, when clusters are turned on."
   - - "User menu"
     - "[License](/user-guide/administration/platform/license)"
     - "The installation's license."
@@ -124,15 +127,18 @@ rows:
   - - "**Threats**"
     - "All threats."
     - "The threats of their organization."
-  - - "**Usage**"
+  - - "**Node usage**"
     - "All nodes."
     - "The nodes their organization's workspaces may run on."
+  - - "**Machine usage**"
+    - "All machines."
+    - "The machines of their organization."
   - - "**License**"
     - "View, upload and remove the license."
     - "View the license."
 `} />
 
-Organization administrators can't raise their organization's quota or change its node pools, so they can't take a bigger share of the cluster. Group administrators see **Users**, **Workspaces**, **Sessions** and **Usage** for the users of their group, and no **Decisions**. The full list of actions and who may do them is in the [administration domain](/architecture/authz/domain-admin).
+Organization administrators can't raise their organization's quota or change its node pools, so they can't take a bigger share of the cluster. Group administrators see **Users**, **Workspaces**, **Sessions** and **Node usage** for the users of their group, and no **Decisions**. The full list of actions and who may do them is in the [administration domain](/architecture/authz/domain-admin).
 
 ## Giving someone a role
 

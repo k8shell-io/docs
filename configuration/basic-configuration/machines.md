@@ -126,7 +126,7 @@ rows:
     - "A node's volume is sparse: it takes space only as the node writes to it. The volumes' sizes add up to at most the pool's size times \`disk\`. If the pool fills up, writes fail on every node of the machine, so watch the pool's use."
 `} />
 
-The agent reports its ratios. The Provisioner places clusters by what each machine can take with them (see [Placement](/configuration/basic-configuration/clusters#placement)), and the machine's page in the Console shows the cores, memory and disk allocated against the shared amounts.
+The agent reports its ratios. The Provisioner places clusters by what each machine can take with them (see [Placement](/configuration/basic-configuration/clusters#placement)), and the machine's page in the Console shows the cores, memory and disk allocated against the shared amounts. [Machine usage](/user-guide/administration/monitoring/machine-usage) shows all machines with what they allocate and use.
 
 To change the ratios, edit the configuration and restart the agent (`systemctl restart hostagent`); its nodes keep running. The new ratios count for the nodes created afterwards: running nodes keep their cores and reservations. A machine with more allocated than its new ratios allow takes no new nodes until enough clusters are deleted.
 

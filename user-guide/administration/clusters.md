@@ -45,7 +45,7 @@ The filter bar works as on the workspace lists; see [Filtering](/user-guide/work
 - `status=degraded` shows the clusters that need attention.
 - `host=host-1` shows the clusters on one machine, for example before its [maintenance](/configuration/basic-configuration/machines#maintenance).
 
-Select a row to open the cluster's page, with the same tabs as the owner's; see [The cluster's page](/user-guide/clusters/#the-clusters-page). You can download the cluster's kubeconfig, which makes you its administrator too. You can't open its apps in the browser: that is for the owner only.
+Select a row to open the cluster's page, with the same tabs as the owner's; see [The cluster's page](/user-guide/clusters/#the-clusters-page). Its **Machine** opens the [machine's page](/user-guide/administration/machines#the-machines-page). You can download the cluster's kubeconfig, which makes you its administrator too. You can't open its apps in the browser: that is for the owner only.
 
 ## Creating a cluster for a user
 

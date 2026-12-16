@@ -335,7 +335,7 @@ rows:
 
 <CallerBadge services="API Server" />
 
-Decides who may list machines, and narrows the list with an obligation. `resource.attributes.org` is set when the list is for one organization.
+Decides who may list machines, and narrows the list with an obligation. The same decision covers the machines' usage on the Machine usage page. `resource.attributes.org` is set when the list is for one organization.
 
 <StandardInlineTable data={`
 columns:
