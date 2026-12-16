@@ -36,6 +36,8 @@ rows:
     - "When the agent last answered."
   - - "**Clusters**"
     - "How many clusters have nodes on it."
+  - - "**CPU**, **Memory**, **Disk**"
+    - "How much of the machine's own is in use, as its agent last reported it. As a percentage; hover over it for the amounts. A dash when the agent doesn't answer."
 `} />
 
 The filter bar works as on the workspace lists; see [Filtering](/user-guide/workspaces/#filtering). Its fields are `name`, `id`, `organization`, `state`, `description`, `address`, `version`, `cpus`, `created` and `last_seen`. For example, `state=unreachable` shows the machines that need attention.
@@ -96,7 +98,7 @@ Select **Edit** on the machine's page to change its agent address or description
 
 ## Deleting machines
 
-Select the checkboxes of rows and **Delete machines**, or **Delete** on a machine's page. First delete the clusters that have nodes on the machine: as long as it runs nodes, it can't be deleted.
+Select the checkboxes of rows and **Delete machines**, or **Delete** on a machine's page. First delete the clusters that have nodes on the machine: as long as it runs nodes, it can't be deleted. A machine that is **Unreachable**, for example because it's gone for good, holds its clusters' deletion for 10 minutes only; once they're deleted, you can delete the machine even though it last reported nodes. If it comes back later, register and enrol it again: the nodes left on it are then removed.
 
 Deleting a machine releases its host agent: the agent deletes its certificate and waits for a new enrolment token, so you can register the machine again. Nothing else on the machine changes. If k8shell can't reach the agent, the machine is deleted all the same and the Console tells you: then remove the agent's state directory on the machine, `/var/lib/k8shell/hostagent` by default, before registering it again.
 

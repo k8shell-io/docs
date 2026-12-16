@@ -72,7 +72,7 @@ columns:
   - header: What it shows
 rows:
   - - "**Home**"
-    - "The status, the nodes that are ready, the size of each node, the plan and the Kubernetes version. **Connection details** has the API server's address and the cluster's kubeconfig to **Download** or **Copy**."
+    - "The [usage tiles](#usage), then the cluster's name, owner, plan, Kubernetes version and machine. **Connection details** has the API server's address and, on your own cluster, the `kbox cluster use` command that switches `kubectl` to it in your workspace."
   - - "**Nodes**"
     - "Each node with its state, whether Kubernetes reports it ready, its internal IP, pod CIDR, kubelet version and when it joined. A node that has problems lists them."
   - - "**Access**"
@@ -80,6 +80,28 @@ rows:
   - - "**Add-ons**"
     - "The add-ons of the plan, each with its components, chart versions and state."
 `} />
+
+### Usage
+
+The tiles at the top of the **Home** tab show the last 12 hours of the cluster's nodes, added up. Each tile shows the latest value; hover over the chart for earlier values, and over the info icon for what the tile measures.
+
+<StandardInlineTable data={`
+columns:
+  - header: Tile
+    width: 140px
+  - header: What it shows
+rows:
+  - - "**CPU**"
+    - "Cores in use on all nodes, as a share of the cores the plan gives them."
+  - - "**Memory**"
+    - "Memory in use on all nodes, as a share of the memory the plan gives them."
+  - - "**Disk**"
+    - "Disk in use on the nodes' volumes, as a share of the disk the plan gives them."
+  - - "**Network**"
+    - "Traffic received and sent by the nodes, in bytes per second. Traffic between two nodes counts as both."
+`} />
+
+The machine the nodes run on keeps one point a minute for a day. A new cluster shows *Collecting data…* for its first minutes. When the machine's host agent doesn't answer, or is too old to keep this history, the tiles say *No usage history*.
 
 ## Statuses
 
@@ -105,7 +127,7 @@ A cluster can turn **Degraded** because of something you did in it, for example 
 
 ## Deleting a cluster
 
-Select the cluster's **Delete** button, or select clusters in the list and **Delete clusters**. The cluster is deleted with everything in it: its nodes, workloads and data. This can't be undone.
+Select the cluster's **Delete** button, or select clusters in the list and **Delete clusters**. The cluster is deleted with everything in it: its nodes, workloads and data. This can't be undone. If its machine doesn't answer, the cluster stays **Deleting** for up to 10 minutes in case the machine comes back; then it's deleted without its nodes, which are removed once the machine is back.
 
 From a workspace: `kbox cluster delete lab`. It also removes the cluster's `kubectl` context.
 

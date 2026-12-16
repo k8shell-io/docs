@@ -83,7 +83,7 @@ rows:
   - - "\`listen\`"
     - "Address and port of the gRPC API. The machine's agent address in k8shell must lead here."
   - - "\`stateDir\`"
-    - "Where the agent keeps what it gets when it enrols: its key and certificate, the CA of the Provisioner's certificate and the client names it accepts. Default: \`/var/lib/k8shell/hostagent\`."
+    - "Where the agent keeps what it gets when it enrols (its key and certificate, the CA of the Provisioner's certificate and the client names it accepts) and the usage history of the machine and its nodes: one point a minute for a day, kept across restarts. Default: \`/var/lib/k8shell/hostagent\`."
   - - "\`enrolmentTokenFile\`"
     - "Where the agent reads its enrolment token. It removes the file once enrolled. Default: \`/etc/k8shell/hostagent-enrolment-token\`."
   - - "\`storage.workersDataset\`"
@@ -189,7 +189,7 @@ If a renewal fails, the machine's page says so, with the date the certificate ex
 
 On a machine's page, **Edit** changes its description and agent address; its name stays. The agent stays enrolled with a new address: change `listen` on the machine, or the route to it, to match.
 
-**Delete** removes a machine from k8shell. Delete the clusters with nodes on it first: as long as it runs nodes, deleting it fails. Deleting also releases the agent: it deletes its certificate and key and waits for a new enrolment token, so the machine can be registered again, in this installation or another. Nothing else on the machine changes. If the Provisioner can't reach the agent, the machine is deleted anyway and the Console says so: then remove the agent's `stateDir` on the machine before it is registered again.
+**Delete** removes a machine from k8shell. Delete the clusters with nodes on it first: as long as it runs nodes, deleting it fails. A lost machine doesn't hold its clusters for good: a cluster being deleted waits `deleteUnreachableAfter` (default `10m`, in the Provisioner's cluster configuration) for an **Unreachable** machine, then deletes its control plane and leaves its nodes behind. Once no cluster uses the unreachable machine, it can be deleted even though its agent last reported nodes. If the machine comes back, register and enrol it again: the Provisioner removes the nodes of deleted clusters on it. Deleting also releases the agent: it deletes its certificate and key and waits for a new enrolment token, so the machine can be registered again, in this installation or another. Nothing else on the machine changes. If the Provisioner can't reach the agent, the machine is deleted anyway and the Console says so: then remove the agent's `stateDir` on the machine before it is registered again.
 
 Every cluster gets a Docker network and a firewall chain of its own: its nodes reach their control plane and the internet, but not the machine, other clusters' nodes or the networks behind it. The agent applies the rules again on every check, so a Docker restart that drops them doesn't leave a node unconfined.
 
