@@ -533,7 +533,7 @@ rows:
 
 #### provisioner.nodeUsage
 
-The node usage view in the Console (Performance, Usage). Each flag adds the cluster-wide rules it needs to the Provisioner's ClusterRole. If a permission is missing anyway, the Provisioner logs a warning and leaves that part out.
+The node usage view in the Console (Performance, Node usage). Each flag adds the cluster-wide rules it needs to the Provisioner's ClusterRole. If a permission is missing anyway, the Provisioner logs a warning and leaves that part out.
 
 <StandardInlineTable data={`
 columns:

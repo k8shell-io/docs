@@ -12,7 +12,7 @@ see_also:
 
 # Monitoring
 
-Three Console pages show what is happening in the installation. They only display; nothing on them changes the installation.
+Four Console pages show what is happening in the installation. They only display; nothing on them changes the installation.
 
 <StandardInlineTable data={`
 columns:
@@ -22,9 +22,12 @@ columns:
     width: 170px
   - header: Shows
 rows:
-  - - "[Usage](/user-guide/administration/monitoring/usage)"
-    - "**Performance** > **Usage**"
+  - - "[Node usage](/user-guide/administration/monitoring/usage)"
+    - "**Performance** > **Node usage**"
     - "The nodes' capacity and the workspaces running on them, live. Only when node usage is enabled."
+  - - "[Machine usage](/user-guide/administration/monitoring/machine-usage)"
+    - "**Performance** > **Machine usage**"
+    - "The machines' capacity and the clusters running on them, live. Only when clusters are turned on."
   - - "[Decisions](/user-guide/administration/monitoring/decisions)"
     - "**Security** > **Decisions**"
     - "Every authorization decision: who was allowed or denied what."

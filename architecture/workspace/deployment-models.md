@@ -4,7 +4,7 @@ title: Deployment Models
 see_also:
   - label: "Workspace Home"
     href: /user-guide/workspaces/workspace-home/
-  - label: "Usage (Administration)"
+  - label: "Node usage (Administration)"
     href: /user-guide/administration/monitoring/usage
 ---
 
