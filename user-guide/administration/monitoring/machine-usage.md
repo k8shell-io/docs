@@ -22,9 +22,9 @@ The page shows the current state, not a history. It reloads every 15 seconds; th
 
 ## Organization, CPU, memory and disk
 
-A machine belongs to one organization and runs only its clusters, so the page shows one organization at a time. **Organization** at the top right chooses it: administrators may choose any organization that has machines, and it opens on their own when it has some. Organization administrators see their own organization, and no choice.
+A machine belongs to one organization and runs only its clusters, so the page shows one organization at a time. **Organization** at the top right chooses it: administrators may choose any organization that has machines, and it opens on their own when it has some, until they choose another. Organization administrators see their own organization, and no choice.
 
-**CPU**, **Memory** and **Disk** switch the whole page between the three resources. The URL keeps the organization and the view, so a link or a reload opens the same ones.
+**CPU**, **Memory** and **Disk** switch the whole page between the three resources. The URL keeps the organization and the view, so a link or a reload opens the same ones. Your browser also remembers the last ones you chose, so the page opens with them again.
 
 ## The tiles
 
@@ -60,7 +60,7 @@ Below the tiles, every card shows one machine of the organization:
 - Two bars against the capacity, the dashed line. **used** splits into the clusters' nodes and the rest of the machine, **alloc.** is what the nodes are allocated. Right of the dashed line the machine shares; the dotted line is as far as it may share.
 - A column for each cluster on the machine. The light part is what its nodes there are allocated, the dark part what they use.
 
-All columns share one scale, so the clusters of different machines can be compared. Hover over a column for the cluster, its owner and what it uses against its allocation. Select the column to open the cluster; see [Clusters](/user-guide/administration/clusters).
+A card has room for 30 columns, as on Node usage; with more clusters, the arrows below the columns page through them. All columns share one scale, so the clusters of different machines can be compared. Hover over a column for the cluster, its owner and what it uses against its allocation. Select the column to open the cluster; see [Clusters](/user-guide/administration/clusters).
 
 ![A cluster on the Machine usage page](../img/machine-usage-cluster.light.webp "The memory view with the tooltip of an idle cluster")
 
