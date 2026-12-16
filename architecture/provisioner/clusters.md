@@ -38,6 +38,7 @@ One Provisioner replica at a time, chosen with a Kubernetes Lease, reconciles ev
 - It checks the [machines](#machines): it enrols those whose agent waits with a token, asks the enrolled agents for their workers, capacity and sharing ratios, and renews their certificates.
 - It creates workers that are missing, and replaces failed ones.
 - It repairs unhealthy workers: a worker that stays stopped, or whose node stays not ready, for `workerRestartAfter` is restarted through its agent, and replaced if it still isn't healthy `workerReplaceAfter` later. A replacement first deletes the old Node object, because a new worker of the same name can't join while it exists.
+- It deletes clusters: their workers through the agent first, then the control plane. A machine that stays unreachable holds a deletion for `deleteUnreachableAfter` only; then the control plane goes and the workers are left behind. Workers whose cluster no longer exists are deleted once they have been seen for `orphanGrace` (10 minutes), so those come off a machine that comes back.
 - It sets the status. **Ready** needs every worker running, every node ready, and the cluster's system workloads ready: the pod network and kube-proxy DaemonSets with a ready pod on every node, and all CoreDNS replicas. Before that the cluster is **Provisioning**; after it, a problem makes it **Degraded**.
 - It keeps the access objects and the add-on registration in step with the cluster.
 

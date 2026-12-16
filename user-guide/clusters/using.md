@@ -29,7 +29,7 @@ kubectl config use-context default
 
 Your other contexts stay. `kbox cluster create --use` does the same right after creating a cluster, and `kbox cluster delete` removes the context again.
 
-The kubeconfig holds the cluster's admin credentials. You can also take it from the **Home** tab of the cluster's page (**Download** or **Copy**), or with `kbox cluster kubeconfig lab -o lab.yaml`. Keep it private: anyone with it can do anything in the cluster.
+The kubeconfig holds the cluster's admin credentials. The **Home** tab of the cluster's page shows the `kbox cluster use` command to copy. To write the kubeconfig to a file instead, use `kbox cluster kubeconfig lab -o lab.yaml`. Keep it private: anyone with it can do anything in the cluster.
 
 The API server's address, for example `https://tc-3f9a1c2b7e.workspaces-acme.svc:31600`, works only inside k8shell: from your workspaces, not from your computer. The worker nodes have no control plane of their own, so `kubectl get nodes` lists only the workers.
 

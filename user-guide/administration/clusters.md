@@ -26,13 +26,15 @@ rows:
     - "The cluster's name."
   - - "**Owner**, **Org**"
     - "The user the cluster belongs to, and their organization."
-  - - "**Plan**, **Version**"
-    - "The plan it was created from, and its Kubernetes version."
+  - - "**Plan**"
+    - "The plan it was created from. Its Kubernetes version is on the cluster's page."
   - - "**Nodes**"
     - "Ready nodes against the plan's nodes."
+  - - "**CPU**, **Memory**, **Disk**"
+    - "How much of what the plan gives its nodes they use now, as on the cluster's [usage tiles](/user-guide/clusters/#usage). As a percentage; hover over it for the amounts. A dash when its machine doesn't answer."
   - - "**Add-ons**"
     - "The state of the plan's add-ons."
-  - - "**Host**"
+  - - "**Machine**"
     - "The [machine](/user-guide/administration/machines) its nodes run on."
   - - "**Status**"
     - "See [Statuses](/user-guide/clusters/#statuses)."
@@ -45,7 +47,7 @@ The filter bar works as on the workspace lists; see [Filtering](/user-guide/work
 - `status=degraded` shows the clusters that need attention.
 - `host=host-1` shows the clusters on one machine, for example before its [maintenance](/configuration/basic-configuration/machines#maintenance).
 
-Select a row to open the cluster's page, with the same tabs as the owner's; see [The cluster's page](/user-guide/clusters/#the-clusters-page). Its **Machine** opens the [machine's page](/user-guide/administration/machines#the-machines-page). You can download the cluster's kubeconfig, which makes you its administrator too. You can't open its apps in the browser: that is for the owner only.
+Select a row to open the cluster's page, with the same tabs as the owner's; see [The cluster's page](/user-guide/clusters/#the-clusters-page). Its **Machine** opens the [machine's page](/user-guide/administration/machines#the-machines-page). Only the owner uses the cluster, from their workspaces with `kbox cluster use`, and opens its apps in the browser: the page offers you neither.
 
 ## Creating a cluster for a user
 

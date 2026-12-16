@@ -18,7 +18,7 @@ Select **Machine usage** under **Performance** in the sidebar. The entry is ther
 
 ![The Machine usage page](../img/machine-usage.light.webp "The Machine usage page in the CPU view, with the tiles on top and a card for each machine of the organization")
 
-The page shows the current state, not a history. It reloads every 15 seconds; the line below the description says when it was last **Updated**. The figures come from the machines' host agents, asked at most every 10 seconds.
+The page shows the current state, not a history. It reloads every 15 seconds; the line below the description says when it was last **Updated**. The figures come from the machines' host agents, asked at most every 10 seconds. A cluster's usage over the last 12 hours is on its page; see [Usage](/user-guide/clusters/#usage).
 
 ## Organization, CPU, memory and disk
 
