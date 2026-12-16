@@ -61,7 +61,7 @@ Below the tiles, the nodes are grouped by their node pool. Nodes outside every p
 - On a GPU node, a line per card: its model, its utilization and its memory used, with **unhealthy** when the card reports a fault. Bars for the GPU follow.
 - A column for each workspace, highest usage first. The light blue part is the request, dark blue is usage within it, orange is usage above it.
 
-A card has room for 30 columns; with more workspaces, the arrows below the columns page through them. All columns share one scale, so the workspaces of different nodes can be compared. Hover over a column for the workspace, its owner, organization, blueprint and status, and what it uses against its request and limit. Select the column to open the workspace; see [Workspaces](/user-guide/administration/workspaces).
+A card has room for 30 columns; with more workspaces, the arrows below the columns page through them, and they are disabled when all fit. All columns share one scale, so the workspaces of different nodes can be compared. Hover over a column for the workspace, its owner, organization, blueprint and status, and what it uses against its request and limit. Select the column to open the workspace; see [Workspaces](/user-guide/administration/workspaces).
 
 ![A workspace on the Node usage page](../img/usage-workspace.light.webp "The memory view with the tooltip of a workspace of hbenes: what it uses against its request and limit")
 

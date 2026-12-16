@@ -60,7 +60,7 @@ Below the tiles, every card shows one machine of the organization:
 - Two bars against the capacity, the dashed line. **used** splits into the clusters' nodes and the rest of the machine, **alloc.** is what the nodes are allocated. Right of the dashed line the machine shares; the dotted line is as far as it may share.
 - A column for each cluster on the machine. The light part is what its nodes there are allocated, the dark part what they use.
 
-A card has room for 30 columns, as on Node usage; with more clusters, the arrows below the columns page through them. All columns share one scale, so the clusters of different machines can be compared. Hover over a column for the cluster, its owner and what it uses against its allocation. Select the column to open the cluster; see [Clusters](/user-guide/administration/clusters).
+A card has room for 30 columns, as on Node usage; with more clusters, the arrows below the columns page through them, and they are disabled when all fit. All columns share one scale, so the clusters of different machines can be compared. Hover over a column for the cluster, its owner and what it uses against its allocation. Select the column to open the cluster; see [Clusters](/user-guide/administration/clusters).
 
 ![A cluster on the Machine usage page](../img/machine-usage-cluster.light.webp "The memory view with the tooltip of an idle cluster")
 
