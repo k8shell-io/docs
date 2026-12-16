@@ -12,21 +12,23 @@ see_also:
 
 # Machine usage
 
-The Machine usage page shows each [machine](/user-guide/administration/machines) with the clusters whose nodes run on it: what they are allocated and what they use now, against what the machine has and may share. Use it to see which machines are full, how far they share their cores, memory and disk, and which clusters sit idle. [Node usage](/user-guide/administration/monitoring/usage) is the same for the nodes of the installation's own cluster, where the workspaces run.
+The Machine usage page shows an organization's [machines](/user-guide/administration/machines), each with the clusters whose nodes run on it: what they are allocated and what they use now, against what the machine has and may share. Use it to see which machines are full, how far they share their cores, memory and disk, and which clusters sit idle. [Node usage](/user-guide/administration/monitoring/usage) is the same for the nodes of the installation's own cluster, where the workspaces run.
 
-Select **Machine usage** under **Performance** in the sidebar. The entry is there when your installation has clusters turned on and your roles let you see machines. Administrators see every organization's machines, organization administrators those of their own organization.
+Select **Machine usage** under **Performance** in the sidebar. The entry is there when your installation has clusters turned on and your roles let you see machines.
 
-![The Machine usage page](../img/machine-usage.light.webp "The Machine usage page in the CPU view, with the tiles on top and a card for each machine, grouped by organization")
+![The Machine usage page](../img/machine-usage.light.webp "The Machine usage page in the CPU view, with the tiles on top and a card for each machine of the organization")
 
 The page shows the current state, not a history. It reloads every 15 seconds; the line below the description says when it was last **Updated**. The figures come from the machines' host agents, asked at most every 10 seconds.
 
-## CPU, memory and disk
+## Organization, CPU, memory and disk
 
-**CPU**, **Memory** and **Disk** at the top right switch the whole page between the three resources. The URL keeps the view, so a link or a reload opens the same one.
+A machine belongs to one organization and runs only its clusters, so the page shows one organization at a time. **Organization** at the top right chooses it: administrators may choose any organization that has machines, and it opens on their own when it has some. Organization administrators see their own organization, and no choice.
+
+**CPU**, **Memory** and **Disk** switch the whole page between the three resources. The URL keeps the organization and the view, so a link or a reload opens the same ones.
 
 ## The tiles
 
-The tiles sum up the machines that answered. Hover over a tile for what it measures.
+The tiles sum up the organization's machines that answered. Hover over a tile for what it measures.
 
 <StandardInlineTable data={`
 columns:
@@ -50,7 +52,7 @@ rows:
 
 ## The machines
 
-Below the tiles, the machines are grouped by organization. Every card shows one machine:
+Below the tiles, every card shows one machine of the organization:
 
 - The machine's name, which opens its page, with **cordoned**, **unavailable** or **not enrolled** when it takes no new clusters or doesn't answer.
 - Its capacity and, on a machine that [shares](/configuration/basic-configuration/machines#sharing-cores-memory-and-disk), the ratio, for example *31 CPU · shared up to 3×*.
@@ -72,4 +74,4 @@ Opened while clusters are off, the page says *Machines are not enabled in this i
 
 ## Organization administrators
 
-By default, organization administrators see the machines of their organization and the clusters on them; administrators see all. Listing machines is the `machine:list` action; see [the machine domain](/architecture/authz/domain-workspace#machine).
+By default, organization administrators see the machines of their own organization and the clusters on them; administrators see every organization's. Listing machines is the `machine:list` action; see [the machine domain](/architecture/authz/domain-workspace#machine).

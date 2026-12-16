@@ -80,7 +80,7 @@ rows:
     - "The nodes' capacity and usage, when node usage is enabled."
   - - ""
     - "[Machine usage](/user-guide/administration/monitoring/machine-usage)"
-    - "The machines' capacity and the clusters on them, when clusters are turned on."
+    - "Each organization's machines with their capacity and the clusters on them, when clusters are turned on."
   - - "User menu"
     - "[License](/user-guide/administration/platform/license)"
     - "The installation's license."
