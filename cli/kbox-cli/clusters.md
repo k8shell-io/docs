@@ -18,7 +18,7 @@ Commands that print a table take `--json` for the API's JSON instead.
 
 ## kbox cluster plans
 
-Lists the plans clusters can be created from.
+Lists the plans you may create clusters from: those of your organization that one of your roles may use.
 
 ```
 kbox cluster plans [--json]

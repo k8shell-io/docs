@@ -31,7 +31,7 @@ rows:
   - - "One or more machines"
     - "Hosts outside the k8shell cluster that run the worker nodes, with the k8shell host agent, registered in the Console. See [Machines](/configuration/basic-configuration/machines)."
   - - "The Provisioner's database"
-    - "The Provisioner keeps the registered machines in its PostgreSQL schema. Without it, there are no machines."
+    - "The Provisioner keeps the registered machines and the organizations' plans in its PostgreSQL schema. Without it, there are no machines and no plans."
   - - "[Sveltos](https://projectsveltos.github.io/sveltos/) (optional)"
     - "Installs add-ons, such as an ingress controller or a storage class, into new clusters. Without it, plans can't have add-ons."
   - - "[cert-manager](https://cert-manager.io/) with an issuer for the host agents"
@@ -119,9 +119,10 @@ The agents' certificates are valid for `agentIssuer.duration`, `2160h` (90 days)
 
 :::NumberedList
 * **Prepare the certificates.** Create the agents' issuer and the Provisioner's client certificate; see [Certificates](#certificates).
-* **Configure the chart.** Set `provisioner.clusters`, at least `agentIssuer`, `controlPlane`, `images` and `plans`, as in the example below.
+* **Configure the chart.** Set `provisioner.clusters`, at least `agentIssuer`, `controlPlane` and `images`, and the global `plans`, as in the example below.
 * **Grant the role.** The chart creates the role `clusters`. Give it to the users who may create clusters; see [Roles](/user-guide/administration/users#roles).
-* **Upgrade the release.** **Clusters** appears in the Console for those users, and **Clusters** and **Machines** under **Administration** for administrators.
+* **Upgrade the release.** **Clusters** appears in the Console for those users, and **Clusters**, **Plans** and **Machines** under **Infrastructure** for administrators.
+* **Make plans available.** In each organization, set the roles that may use the global plans, or add plans of its own, under **Infrastructure → Plans**. A plan without roles is offered to nobody. See [Who may use a plan](#who-may-use-a-plan).
 * **Add machines.** Prepare each machine and its agent, register it and let it enrol; see [Machines](/configuration/basic-configuration/machines).
 :::
 
@@ -140,7 +141,7 @@ provisioner:
       nodePortRange: 31600-31699       # two ports per cluster
     images:
       v1.35.11: registry.example.com/k8shell/cluster-node:v1.35.11
-    plans:
+    plans:                             # global, in every organization
       - name: small
         description: Two workers, 2 cores and 4 GiB each
         kubernetesVersion: v1.35.11
@@ -166,7 +167,12 @@ A cluster's nodes run on the machines of its organization: an organization's mac
 
 ## Plans
 
-Users create clusters from plans. A plan fixes the cluster's size for its whole life:
+Users create clusters from plans. There are two kinds:
+
+- **Global plans** come from `plans` in the chart values. They are the same in every organization and read-only in the Console.
+- **Organization plans** belong to one organization. Administrators and organization administrators create them under **Infrastructure → Plans**, see [Plans](/user-guide/administration/plans); the Provisioner keeps them in its database.
+
+A plan fixes the cluster's size for its whole life. Both kinds have the same fields, in the chart values as in the Console's YAML editor:
 
 <StandardInlineTable data={`
 columns:
@@ -198,7 +204,17 @@ rows:
     - "Resources of the control plane's pods: \`apiServer\`, \`controllerManager\` and \`scheduler\`, each with \`cpu\` and \`memory\` requests and a \`memoryLimit\`. See [Control plane resources](#control-plane-resources)."
 `} />
 
-Changing a plan affects only clusters created afterwards: a cluster keeps a copy of its plan.
+Changing a plan affects only clusters created afterwards: a cluster keeps a copy of its plan. Deleting a plan leaves its clusters running unchanged.
+
+### Who may use a plan
+
+Each plan lists the roles of its organization whose users may create clusters from it; `*` stands for all users, and with no role, nobody may. Users also need the role `clusters` to create clusters at all; the plan's roles decide which plans they see. A cluster an administrator creates for a user can only have a plan that the user's roles may use.
+
+A global plan's roles are set per organization, in the Console, and start empty: nobody in an organization can use a global plan until its roles are set there. An organization plan can't take the name of a global plan. If the chart values later add a global plan with a name an organization already uses, that organization keeps its own plan under the name.
+
+:::warning
+In releases before plans had roles, every user with the role `clusters` could use every plan. After the upgrade, the global plans have no roles in any organization: set them under **Infrastructure → Plans** before users create clusters again.
+:::
 
 ### Control plane resources
 
@@ -250,7 +266,7 @@ With these requests, 120 idle control planes used about 46m CPU and 410 MiB memo
 ### Limits
 
 - `maxPerUser` is how many clusters a user may have at a time, also those an administrator created for them. Default: `1`.
-- Who may create clusters, and for whom, comes from the [policies](/architecture/authz/domain-workspace#cluster): by default users with the role `clusters` for themselves, organization administrators for the users of their organization, and administrators for everyone.
+- Who may create clusters, and for whom, comes from the [policies](/architecture/authz/domain-workspace#cluster): by default users with the role `clusters` for themselves, organization administrators for the users of their organization, and administrators for everyone. Which plans they may use comes from the plans' [roles](#who-may-use-a-plan).
 - A machine refuses workers that don't fit its free cores, memory or disk, counted with its [sharing ratios](/configuration/basic-configuration/machines#sharing-cores-memory-and-disk).
 - Each cluster takes two ports of `controlPlane.nodePortRange`. When none are left, creating a cluster fails and names the range and how many clusters it holds.
 

@@ -17,7 +17,7 @@ A cluster is a user's own Kubernetes cluster. Its control plane runs as pods in 
 ![Clusters architecture](diagram:drawings/clusters.diagram.yaml)
 
 :::NumberedList
-* **Request.** The API Server checks the [policy](/architecture/authz/domain-workspace#cluster) and asks the Provisioner to create the cluster. The Provisioner checks the per-user limit and picks a ready machine of the organization that has room for the plan; see [Placement](/configuration/basic-configuration/clusters#placement).
+* **Request.** The API Server checks the [policy](/architecture/authz/domain-workspace#cluster) and that one of the owner's roles may use the [plan](#plans), and asks the Provisioner to create the cluster. The Provisioner checks the per-user limit and picks a ready machine of the organization that has room for the plan; see [Placement](/configuration/basic-configuration/clusters#placement).
 * **Control plane.** The Provisioner creates a Kamaji `TenantControlPlane` in the organization's namespace, with two NodePorts from its range, the API server and the konnectivity server, and the plan's [control plane resources](/configuration/basic-configuration/clusters#control-plane-resources).
 * **Host agent.** Once the control plane is up, the Provisioner installs the pod network into the cluster, creates a bootstrap token, and asks the machine's agent, over gRPC with mutual TLS, to create the workers.
 * **Workers.** The agent runs each worker as a Sysbox container pinned to the plan's cores, with a memory limit, a process limit, a ZFS volume for its data and I/O limits, in a network and firewall chain of the cluster's own. A machine can [share](/configuration/basic-configuration/machines#sharing-cores-memory-and-disk) its cores, memory and disk between workers.
@@ -30,6 +30,14 @@ A cluster is a user's own Kubernetes cluster. Its control plane runs as pods in 
 ## The cluster's record
 
 The Provisioner keeps no table of clusters. The `TenantControlPlane` is the record: its labels hold the owner, organization and machine, its annotations the plan and the last observed status. A worker's spec is kept in its container's labels on the machine. So the Provisioner recovers its whole state after a restart, and deleting a `TenantControlPlane` by hand leaves orphaned workers, which the Provisioner removes once their cluster has stayed unlisted for 10 minutes. The wait keeps a cluster missing from one listing, for example during an upgrade, from losing its workers.
+
+## Plans
+
+The Provisioner keeps the organizations' plans in its PostgreSQL schema: one row per organization and name, with the plan's fields and its roles. The global plans come from its configuration and aren't stored; for them it keeps only each organization's roles. In an organization, its own plan wins over a global plan of the same name. Who manages plans is in [Plans](/user-guide/administration/plans); the fields are in [Plans](/configuration/basic-configuration/clusters#plans).
+
+The Provisioner copies the plan into a new cluster's record, so changing or deleting the plan later doesn't touch the cluster. Which plans a user may use is decided by the API Server from the plans' roles, not by a policy.
+
+Each plan has a revision: a hash of its fields and roles, for a global plan of its fields and that organization's roles. An update may name the revision it was made from. The Provisioner then checks and stores the update in one transaction, under a lock for the plan, and refuses it if the plan changed in between; the API Server answers `409`, and the Console offers to reload the plan.
 
 ## Reconciling
 

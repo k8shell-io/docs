@@ -688,7 +688,7 @@ rows:
   - - "\`workerReplaceAfter\`"
     - "A restarted worker that still isn't healthy this long after is replaced by a new one, and its disk is lost. Default: \`5m\`"
   - - "\`plans\`"
-    - "Plans users create clusters from. See [Plans](/configuration/basic-configuration/clusters#plans). Default: \`[]\`"
+    - "Global plans users create clusters from, the same in every organization and read-only in the Console; each organization sets who may use them and can add plans of its own. See [Plans](/configuration/basic-configuration/clusters#plans). Default: \`[]\`"
   - - "\`ingress.enabled\`"
     - "Give the owner's workspaces and browser access to each cluster's ingress controller. Needs a worker block on the machine. Default: \`true\`"
   - - "\`ingress.nodePort\`"

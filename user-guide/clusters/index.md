@@ -28,7 +28,7 @@ rows:
     - "See and delete clusters that are yours, for example one an administrator created for you, or yours after the role was taken away. Using them, with their kubeconfig or their apps in the browser, needs the role."
 `} />
 
-Your administrator decides who gets the role, and which plans exist. See [Clusters](/user-guide/administration/clusters) in the administration part.
+Your administrator decides who gets the role, which plans exist, and which of them you may use. See [Clusters](/user-guide/administration/clusters) in the administration part.
 
 ## Plans
 
@@ -39,7 +39,7 @@ A cluster is created from a **plan**, which fixes its size for the cluster's who
 - the Kubernetes version;
 - the **add-ons** installed into the new cluster, for example a storage class, an ingress controller and `kubectl top`.
 
-The Console shows each plan's size, for example "2 × 2 vCPU, 4 GiB memory, 10 GiB disk". `kbox cluster plans` lists them in a workspace.
+You see the plans of your organization that one of your roles may use. The Console shows each plan's size, for example "2 × 2 vCPU, 4 GiB memory, 10 GiB disk". `kbox cluster plans` lists them in a workspace.
 
 ## Creating a cluster
 
@@ -72,7 +72,7 @@ columns:
   - header: What it shows
 rows:
   - - "**Home**"
-    - "The [usage tiles](#usage), then the cluster's name, owner, plan, Kubernetes version and machine. **Connection details** has the API server's address and, on your own cluster, the `kbox cluster use` command that switches `kubectl` to it in your workspace."
+    - "The [usage tiles](#usage), then the cluster's name, owner, plan, Kubernetes version and machine. **Connection details** has the API server's address and, on your own cluster, the \`kbox cluster use\` command that switches \`kubectl\` to it in your workspace."
   - - "**Nodes**"
     - "Each node with its state, whether Kubernetes reports it ready, its internal IP, pod CIDR, kubelet version and when it joined. A node that has problems lists them."
   - - "**Access**"
