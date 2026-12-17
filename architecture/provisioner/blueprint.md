@@ -6,7 +6,7 @@ see_also:
   - label: "GPUs"
     href: /user-guide/workspaces/working/gpus
   - label: "Blueprints (Administration)"
-    href: /user-guide/administration/blueprints
+    href: /user-guide/administration/workspaces/blueprints
 ---
 
 # Blueprint

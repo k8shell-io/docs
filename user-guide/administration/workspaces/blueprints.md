@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 0.5
 title: Blueprints
 see_also:
   - label: Blueprint
@@ -16,7 +16,7 @@ A blueprint describes the workspaces created from it: their image, resources, ne
 
 Select **Blueprints** under **Administration** in the sidebar. Administrators see every blueprint. Organization administrators see the blueprints of their organization and the global ones.
 
-![The Blueprints page](./img/blueprints.light.webp "The Blueprints page with the global blueprints and those of brightline-logistics and kestrel-analytics")
+![The Blueprints page](../img/blueprints.light.webp "The Blueprints page with the global blueprints and those of brightline-logistics and kestrel-analytics")
 
 ## Global and organization blueprints
 
@@ -62,7 +62,7 @@ Select a row to open the blueprint.
 
 Select **Add** above the list.
 
-![Adding a blueprint](./img/blueprint-add.light.webp "The Add blueprint form with Name, Organization, Template and Description")
+![Adding a blueprint](../img/blueprint-add.light.webp "The Add blueprint form with Name, Organization, Template and Description")
 
 - **Name**: at most 40 characters. It can't be changed later, and it can't be the name of a global blueprint.
 - **Organization**: the organization the blueprint belongs to. Organization administrators can choose only their own.
@@ -71,7 +71,7 @@ Select **Add** above the list.
 
 Select **Save**. k8shell validates the blueprint and stores it; it says *Blueprint created.* and opens the blueprint's page, where you set the rest. The new blueprint has everything from its template until you change it.
 
-A new blueprint is ready at once. Administrators and organization administrators can use it; other users need a role that grants it. See [Granting a blueprint](/user-guide/administration/blueprints#granting-a-blueprint).
+A new blueprint is ready at once. Administrators and organization administrators can use it; other users need a role that grants it. See [Granting a blueprint](/user-guide/administration/workspaces/blueprints#granting-a-blueprint).
 
 ## A blueprint's page
 
@@ -82,7 +82,7 @@ The top of the page shows:
 - **Revision**: a short code of the merged blueprint, including what it inherits. It changes whenever the blueprint or one of its templates changes. *n/a* means the blueprint no longer resolves, for example because its template was deleted.
 - **Inheritance**: the chain of templates, from the first one to this blueprint. Select a template to open it. With unsaved changes, the Console asks first: **Discard and open** drops them.
 
-![A blueprint's page](./img/blueprint-general.light.webp "The General tab of the blueprint jupyter of brightline-logistics, inheriting from base")
+![A blueprint's page](../img/blueprint-general.light.webp "The General tab of the blueprint jupyter of brightline-logistics, inheriting from base")
 
 The buttons below:
 
@@ -103,7 +103,7 @@ rows:
   - - "**Cancel**"
     - "Goes back to the list. Unsaved changes are lost."
   - - "**Delete**"
-    - "Deletes the blueprint. See [Deleting a blueprint](/user-guide/administration/blueprints#deleting-a-blueprint)."
+    - "Deletes the blueprint. See [Deleting a blueprint](/user-guide/administration/workspaces/blueprints#deleting-a-blueprint)."
 `} />
 
 Global blueprints can be viewed, validated and previewed, but **Save** and **Delete** stay disabled. Change them in the chart values.
@@ -144,11 +144,11 @@ Any value can be a CEL expression, evaluated when a workspace is created, such a
 
 **YAML** opens this blueprint's own fields as YAML: what it sets itself, not what it inherits. A comment marks each tab's part, and the chips above the editor jump to it. Edit the YAML and select **Save**, or **Form** to go back to the tabs; the Console validates the YAML first and stays in the editor if it isn't valid.
 
-![The YAML editor](./img/blueprint-yaml.light.webp "The YAML editor with the own fields of the blueprint jupyter")
+![The YAML editor](../img/blueprint-yaml.light.webp "The YAML editor with the own fields of the blueprint jupyter")
 
 **Preview** shows the merged blueprint, read-only. Fields with a blue marker are set by this blueprint, fields in silver are inherited.
 
-![The preview](./img/blueprint-preview.light.webp "The preview of jupyter with its own fields marked blue and the fields inherited from base in silver")
+![The preview](../img/blueprint-preview.light.webp "The preview of jupyter with its own fields marked blue and the fields inherited from base in silver")
 
 ### Validation
 

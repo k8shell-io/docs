@@ -33,7 +33,7 @@ The Provisioner keeps no table of clusters. The `TenantControlPlane` is the reco
 
 ## Plans
 
-The Provisioner keeps the organizations' plans in its PostgreSQL schema: one row per organization and name, with the plan's fields and its roles. The global plans come from its configuration and aren't stored; for them it keeps only each organization's roles. In an organization, its own plan wins over a global plan of the same name. Who manages plans is in [Plans](/user-guide/administration/plans); the fields are in [Plans](/configuration/basic-configuration/clusters#plans).
+The Provisioner keeps the organizations' plans in its PostgreSQL schema: one row per organization and name, with the plan's fields and its roles. The global plans come from its configuration and aren't stored; for them it keeps only each organization's roles. In an organization, its own plan wins over a global plan of the same name. Who manages plans is in [Plans](/user-guide/administration/infrastructure/plans); the fields are in [Plans](/configuration/basic-configuration/clusters#plans).
 
 The Provisioner copies the plan into a new cluster's record, so changing or deleting the plan later doesn't touch the cluster. Which plans a user may use is decided by the API Server from the plans' roles, not by a policy.
 

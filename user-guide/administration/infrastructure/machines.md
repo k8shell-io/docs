@@ -1,18 +1,18 @@
 ---
-sidebar_position: 5.6
+sidebar_position: 4
 title: Machines
 see_also:
   - label: Configuring Machines
     href: /configuration/basic-configuration/machines
   - label: Clusters (Administration)
-    href: /user-guide/administration/clusters
+    href: /user-guide/administration/infrastructure/clusters
 ---
 
 # Machines
 
-Machines are the hosts your organization brings for its [clusters](/user-guide/administration/clusters): their nodes run there. k8shell doesn't create machines. You prepare them, register them here, and their host agent enrols with a one-time token. Select **Machines** under **Administration** in the sidebar. The entry is there when your installation has clusters turned on. Administrators see every organization's machines, organization administrators those of their own organization.
+Machines are the hosts your organization brings for its [clusters](/user-guide/administration/infrastructure/clusters): their nodes run there. k8shell doesn't create machines. You prepare them, register them here, and their host agent enrols with a one-time token. Select **Machines** under **Infrastructure** in the sidebar. The entry is there when your installation has clusters turned on. Administrators see every organization's machines, organization administrators those of their own organization.
 
-![The Machines list](./img/machines.light.webp "The Machines list under Administration")
+![The Machines list](../img/machines.light.webp "The Machines list under Infrastructure")
 
 ## The list
 
@@ -78,11 +78,11 @@ rows:
     - "Optional, for example where the machine is or who looks after it."
 `} />
 
-![Registering a machine](./img/machine-register.light.webp "Registering a machine")
+![Registering a machine](../img/machine-register.light.webp "Registering a machine")
 
 After **Register**, the Console shows the machine's enrolment token, with the commands to save it on the machine. The token is shown only once and is valid for 24 hours. Copy it, and follow the steps: once the agent has the token, the machine turns **Ready** within about a minute and shows its cores, memory and system.
 
-![The enrolment token](./img/machine-token.light.webp "The enrolment token, shown once")
+![The enrolment token](../img/machine-token.light.webp "The enrolment token, shown once")
 
 If the token is lost or has expired before the agent enrolled, select **New enrolment token** on the machine's page. The old token stops working.
 
@@ -90,7 +90,7 @@ If the token is lost or has expired before the agent enrolled, select **New enro
 
 Select a row to open the machine's page. It shows the machine's fields, the system its agent reports, and when the agent enrolled and when its certificate expires. While clusters run on it, it also shows how many workers and clusters it runs, and how much of its cores, memory and disk is allocated to them. On a machine that [shares](/configuration/basic-configuration/machines#sharing-cores-memory-and-disk) them, the gauges count against the shared amounts: the usable amount times the ratio. Hover over a gauge to see both. All machines side by side, with what their clusters use now, are on [Machine usage](/user-guide/administration/monitoring/machine-usage). k8shell renews the agent's certificate by itself, a while before it expires; if that fails, the page says so.
 
-![A machine's page](./img/machine-detail.light.webp "A ready machine")
+![A machine's page](../img/machine-detail.light.webp "A ready machine")
 
 ## Changing a machine
 

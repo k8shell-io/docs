@@ -299,7 +299,7 @@ rows:
 
 <CallerBadge services="API Server" />
 
-Decide who may list and manage an organization's [cluster plans](/user-guide/administration/plans): its own plans, and the roles it gives the global plans. They are flat actions, like `blueprints:write`, in the Rego package `cluster`. The resource type is `clusterplan`, with no id and no context.
+Decide who may list and manage an organization's [cluster plans](/user-guide/administration/infrastructure/plans): its own plans, and the roles it gives the global plans. They are flat actions, like `blueprints:write`, in the Rego package `cluster`. The resource type is `clusterplan`, with no id and no context.
 
 <StandardInlineTable data={`
 columns:

@@ -3,7 +3,7 @@ sidebar_position: 1.5
 title: Machine usage
 see_also:
   - label: Machines (Administration)
-    href: /user-guide/administration/machines
+    href: /user-guide/administration/infrastructure/machines
   - label: Configuring Machines
     href: /configuration/basic-configuration/machines
   - label: Node usage
@@ -12,7 +12,7 @@ see_also:
 
 # Machine usage
 
-The Machine usage page shows an organization's [machines](/user-guide/administration/machines), each with the clusters whose nodes run on it: what they are allocated and what they use now, against what the machine has and may share. Use it to see which machines are full, how far they share their cores, memory and disk, and which clusters sit idle. [Node usage](/user-guide/administration/monitoring/usage) is the same for the nodes of the installation's own cluster, where the workspaces run.
+The Machine usage page shows an organization's [machines](/user-guide/administration/infrastructure/machines), each with the clusters whose nodes run on it: what they are allocated and what they use now, against what the machine has and may share. Use it to see which machines are full, how far they share their cores, memory and disk, and which clusters sit idle. [Node usage](/user-guide/administration/monitoring/usage) is the same for the nodes of the installation's own cluster, where the workspaces run.
 
 Select **Machine usage** under **Performance** in the sidebar. The entry is there when your installation has clusters turned on and your roles let you see machines.
 
@@ -60,7 +60,7 @@ Below the tiles, every card shows one machine of the organization:
 - Two bars against the capacity, the dashed line. **used** splits into the clusters' nodes and the rest of the machine, **alloc.** is what the nodes are allocated. Right of the dashed line the machine shares; the dotted line is as far as it may share.
 - A column for each cluster on the machine. The light part is what its nodes there are allocated, the dark part what they use.
 
-A card has room for 30 columns, as on Node usage; with more clusters, the arrows below the columns page through them, and they are disabled when all fit. All columns share one scale, so the clusters of different machines can be compared. Hover over a column for the cluster, its owner and what it uses against its allocation. Select the column to open the cluster; see [Clusters](/user-guide/administration/clusters).
+A card has room for 30 columns, as on Node usage; with more clusters, the arrows below the columns page through them, and they are disabled when all fit. All columns share one scale, so the clusters of different machines can be compared. Hover over a column for the cluster, its owner and what it uses against its allocation. Select the column to open the cluster; see [Clusters](/user-guide/administration/infrastructure/clusters).
 
 ![A cluster on the Machine usage page](../img/machine-usage-cluster.light.webp "The memory view with the tooltip of an idle cluster")
 
@@ -68,7 +68,7 @@ The legend below the machines explains the colors.
 
 ## When a machine doesn't answer
 
-A machine whose host agent doesn't answer within a few seconds is **unavailable**: its card shows the reason, and the tiles leave it out. A registered machine whose agent hasn't enrolled yet is **not enrolled**. See [States](/user-guide/administration/machines#states).
+A machine whose host agent doesn't answer within a few seconds is **unavailable**: its card shows the reason, and the tiles leave it out. A registered machine whose agent hasn't enrolled yet is **not enrolled**. See [States](/user-guide/administration/infrastructure/machines#states).
 
 Opened while clusters are off, the page says *Machines are not enabled in this installation*. With no machine registered, it points to **Infrastructure** > **Machines**.
 
