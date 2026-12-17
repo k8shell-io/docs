@@ -170,7 +170,7 @@ A cluster's nodes run on the machines of its organization: an organization's mac
 Users create clusters from plans. There are two kinds:
 
 - **Global plans** come from `plans` in the chart values. They are the same in every organization and read-only in the Console.
-- **Organization plans** belong to one organization. Administrators and organization administrators create them under **Infrastructure → Plans**, see [Plans](/user-guide/administration/plans); the Provisioner keeps them in its database.
+- **Organization plans** belong to one organization. Administrators and organization administrators create them under **Infrastructure → Plans**, see [Plans](/user-guide/administration/infrastructure/plans); the Provisioner keeps them in its database.
 
 A plan fixes the cluster's size for its whole life. Both kinds have the same fields, in the chart values as in the Console's YAML editor:
 

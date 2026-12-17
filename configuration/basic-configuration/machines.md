@@ -5,7 +5,7 @@ see_also:
   - label: Clusters
     href: /configuration/basic-configuration/clusters
   - label: Machines (User Guide)
-    href: /user-guide/administration/machines
+    href: /user-guide/administration/infrastructure/machines
   - label: Clusters (architecture)
     href: /architecture/provisioner/clusters
 ---
@@ -171,7 +171,7 @@ That is room for well over 100 clusters, and an entry takes under a kilobyte of 
 ## Registering and enrolling
 
 :::NumberedList
-* **Register.** Under **Infrastructure → Machines**, select **Register**, and give the machine's organization, a name and the agent address, the `listen` address as the Provisioner reaches it. The Console shows the machine's enrolment token once. See [Machines](/user-guide/administration/machines) in the User Guide.
+* **Register.** Under **Infrastructure → Machines**, select **Register**, and give the machine's organization, a name and the agent address, the `listen` address as the Provisioner reaches it. The Console shows the machine's enrolment token once. See [Machines](/user-guide/administration/infrastructure/machines) in the User Guide.
 * **Give the agent the token.** On the machine, save the token in `/etc/k8shell/hostagent-enrolment-token`, readable only by root, with the command the Console shows.
 * **Start the agent.** Until it has a token, the agent waits for one and looks for it every few seconds. With the token, it serves the enrolment on its `listen` address.
 * **Enrolment.** The Provisioner connects within a minute. The agent and the Provisioner prove to each other that they know the token, and the agent gets its certificate, signed by the installation's agent issuer. It removes the token and from then on accepts only the Provisioner. The machine is **Ready** and shows its cores, memory and system.

@@ -7,7 +7,7 @@ see_also:
   - label: "Organizations (Administration)"
     href: /user-guide/administration/organizations
   - label: "Blueprints (Administration)"
-    href: /user-guide/administration/blueprints
+    href: /user-guide/administration/workspaces/blueprints
   - label: "Onboarding Rules (Administration)"
     href: /user-guide/administration/users/onboarding
 ---

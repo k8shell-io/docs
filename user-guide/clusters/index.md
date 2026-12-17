@@ -28,7 +28,7 @@ rows:
     - "See and delete clusters that are yours, for example one an administrator created for you, or yours after the role was taken away. Using them, with their kubeconfig or their apps in the browser, needs the role."
 `} />
 
-Your administrator decides who gets the role, which plans exist, and which of them you may use. See [Clusters](/user-guide/administration/clusters) in the administration part.
+Your administrator decides who gets the role, which plans exist, and which of them you may use. See [Clusters](/user-guide/administration/infrastructure/clusters) in the administration part.
 
 ## Plans
 

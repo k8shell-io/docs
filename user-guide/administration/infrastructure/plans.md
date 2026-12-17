@@ -1,11 +1,11 @@
 ---
-sidebar_position: 5.55
+sidebar_position: 3
 title: Plans
 see_also:
   - label: Plans (configuration)
     href: /configuration/basic-configuration/clusters#plans
   - label: Clusters (Administration)
-    href: /user-guide/administration/clusters
+    href: /user-guide/administration/infrastructure/clusters
   - label: Clusters (User Guide)
     href: /user-guide/clusters/
 ---
@@ -16,7 +16,7 @@ Users create [clusters](/user-guide/clusters/) from plans. A plan fixes a cluste
 
 Select **Plans** under **Infrastructure** in the sidebar. The entry is there when your installation has clusters turned on. Administrators see the plans of every organization. Organization administrators see those of their own organization.
 
-![The Plans page](./img/plans.light.webp "The Plans page with the global plans and those of the organizations")
+![The Plans page](../img/plans.light.webp "The Plans page with the global plans and those of the organizations")
 
 ## Global and organization plans
 
@@ -66,7 +66,7 @@ Select a row to open the plan.
 
 Select **Add** above the list.
 
-![Adding a plan](./img/plan-add.light.webp "The Add a plan form with Name, Organization and Description")
+![Adding a plan](../img/plan-add.light.webp "The Add a plan form with Name, Organization and Description")
 
 - **Name**: lowercase letters, digits and dashes, at most 40 characters. It can't be changed later, and it can't be the name of a global plan.
 - **Organization**: the organization the plan belongs to. Organization administrators can choose only their own.
@@ -83,7 +83,7 @@ The top of the page shows:
 - **Revision**: a short code of the plan and its roles. It changes whenever either changes.
 - **Clusters**: how many clusters created from the plan exist.
 
-![A plan's page](./img/plan-general.light.webp "The General tab of the plan workshop of brightline-logistics")
+![A plan's page](../img/plan-general.light.webp "The General tab of the plan workshop of brightline-logistics")
 
 The buttons below:
 
@@ -119,7 +119,7 @@ rows:
     - "The CPU and memory requests and the memory limit of the API server, controller manager and scheduler, as Kubernetes quantities such as \`250m\` or \`512Mi\`. Empty keeps the default; see [Control plane resources](/configuration/basic-configuration/clusters#control-plane-resources)."
 `} />
 
-![The Size and limits tab](./img/plan-size.light.webp "The Size and limits tab: version and worker size on the left, the worker's limits on the right")
+![The Size and limits tab](../img/plan-size.light.webp "The Size and limits tab: version and worker size on the left, the worker's limits on the right")
 
 The Kubernetes version needs a node image in the installation; ask the person who runs it which versions there are. The fields are described in [Plans](/configuration/basic-configuration/clusters#plans).
 
@@ -127,7 +127,7 @@ The Kubernetes version needs a node image in the installation; ask the person wh
 
 **Roles that may use it** lists the organization's roles whose users may create clusters from the plan. **All users** lets every user of the organization use it. With no role, nobody can. A role the organization doesn't have is marked *not found* and lets nobody use the plan.
 
-Users also need the role `clusters` to create clusters at all; the plan's roles only decide which plans they see. When you create a cluster for a user, the plans offered are those the user's roles allow. See [Creating a cluster for a user](/user-guide/administration/clusters#creating-a-cluster-for-a-user).
+Users also need the role `clusters` to create clusters at all; the plan's roles only decide which plans they see. When you create a cluster for a user, the plans offered are those the user's roles allow. See [Creating a cluster for a user](/user-guide/administration/infrastructure/clusters#creating-a-cluster-for-a-user).
 
 A global plan's roles belong to each organization: they start empty, so nobody in an organization can use a global plan until that organization's roles are set. Administrators choose the organization on the **General** tab first.
 
@@ -135,7 +135,7 @@ A global plan's roles belong to each organization: they start empty, so nobody i
 
 **Edit YAML** opens the whole plan as YAML, in the shape of the chart's `provisioner.clusters.plans`. The chips above the editor jump to each tab's part. Edit it and select **Save**, or **Form editor** to go back to the tabs; YAML that can't be read, or with a field the plan doesn't know, stays in the editor with the reason. A global plan's YAML is read-only: set its roles in the form.
 
-![The YAML editor](./img/plan-yaml.light.webp "The YAML editor with a plan's fields")
+![The YAML editor](../img/plan-yaml.light.webp "The YAML editor with a plan's fields")
 
 ### When someone else saved the plan
 
