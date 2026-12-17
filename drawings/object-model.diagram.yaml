@@ -1,0 +1,109 @@
+# Object model: the objects k8shell manages and how they relate (list on the page).
+# All boxes 8.5x3.5, columns at x 2 / 15.75 / 29.5, rows at y 2 / 10.5 / 17.5 / 24.5.
+# The installation-wide objects sit on the top row, the organization's below it.
+# Arrows meet a box side at its middle and run straight.
+title: k8shell object model
+nodes:
+  - id: license
+    label: License
+    sub: free-tier limits
+    category: infra
+    at: [2, 2]
+    size: [8.5, 3.5]
+    link: /licensing
+  - id: idp
+    label: Identity provider
+    sub: GitHub, Google, local
+    category: idp
+    at: [15.75, 2]
+    size: [8.5, 3.5]
+    link: /architecture/identity/providers
+  - id: announcement
+    label: Announcement
+    sub: to orgs and roles
+    category: client
+    at: [29.5, 2]
+    size: [8.5, 3.5]
+    link: /user-guide/administration/platform/announcements
+  - id: session
+    label: Session
+    sub: recordings
+    category: access
+    at: [2, 10.5]
+    size: [8.5, 3.5]
+    link: /architecture/session/
+  - id: rule
+    label: Onboarding rule
+    sub: allow, waitlist, reject
+    category: security
+    at: [15.75, 10.5]
+    size: [8.5, 3.5]
+    link: /architecture/identity/user-management#onboarding-rules
+  - id: machine
+    label: Machine
+    sub: host agent
+    category: infra
+    at: [29.5, 10.5]
+    size: [8.5, 3.5]
+    link: /architecture/provisioner/clusters#machines
+  - id: workspace
+    label: Workspace
+    sub: pod, apps
+    category: workspace
+    at: [2, 17.5]
+    size: [8.5, 3.5]
+    link: /architecture/overview/workspace
+  - id: user
+    label: User
+    sub: keys, tokens
+    category: security
+    at: [15.75, 17.5]
+    size: [8.5, 3.5]
+    link: /architecture/identity/user-management
+  - id: cluster
+    label: Cluster
+    sub: control plane, workers
+    category: workspace
+    at: [29.5, 17.5]
+    size: [8.5, 3.5]
+    link: /architecture/provisioner/clusters
+  - id: blueprint
+    label: Blueprint
+    sub: global, org, custom
+    category: core
+    at: [2, 24.5]
+    size: [8.5, 3.5]
+    link: /architecture/overview/blueprint
+  - id: role
+    label: Role
+    sub: global or org
+    category: security
+    at: [15.75, 24.5]
+    size: [8.5, 3.5]
+    link: /architecture/identity/user-management#roles
+  - id: plan
+    label: Cluster plan
+    sub: global or org
+    category: core
+    at: [29.5, 24.5]
+    size: [8.5, 3.5]
+    link: /architecture/provisioner/clusters#plans
+groups:
+  - label: k8shell installation
+    at: [0, 0]
+    size: [40, 30]
+  - label: Organization
+    at: [1, 8]
+    size: [38, 21]
+edges:
+  - {from: rule.top, to: idp.bottom, label: for}
+  - {from: rule.bottom, to: user.top, label: admits}
+  - {from: session.bottom, to: workspace.top, label: connects to}
+  - {from: cluster.top, to: machine.bottom, label: runs on}
+  - {from: user.left, to: workspace.right, label: owns}
+  - {from: user.right, to: cluster.left, label: owns}
+  - {from: user.bottom, to: role.top, label: holds}
+  - {from: workspace.bottom, to: blueprint.top, label: built from}
+  - {from: cluster.bottom, to: plan.top, label: built from}
+  - {from: role.left, to: blueprint.right, label: grants}
+  - {from: role.right, to: plan.left, label: may use}
