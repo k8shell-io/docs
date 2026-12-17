@@ -22,7 +22,7 @@ The page shows the current state, not a history. It reloads every 15 seconds; th
 
 ## Organization, CPU, memory and disk
 
-A machine belongs to one organization and runs only its clusters, so the page shows one organization at a time. **Organization** at the top right chooses it: administrators may choose any organization that has machines, and it opens on their own when it has some, until they choose another. Organization administrators see their own organization, and no choice.
+A machine belongs to one organization and runs only its clusters, so the page shows one organization at a time. **Organization** at the top right chooses it: administrators may choose any organization that has machines, and it opens on their own when it has some, until they choose another. Organization administrators see their own organization: the choice shows it, disabled, as it does whenever only one organization has machines.
 
 **CPU**, **Memory** and **Disk** switch the whole page between the three resources. The URL keeps the organization and the view, so a link or a reload opens the same ones. Your browser also remembers the last ones you chose, so the page opens with them again.
 
@@ -70,7 +70,7 @@ The legend below the machines explains the colors.
 
 A machine whose host agent doesn't answer within a few seconds is **unavailable**: its card shows the reason, and the tiles leave it out. A registered machine whose agent hasn't enrolled yet is **not enrolled**. See [States](/user-guide/administration/machines#states).
 
-Opened while clusters are off, the page says *Machines are not enabled in this installation*. With no machine registered, it points to **Administration** > **Machines**.
+Opened while clusters are off, the page says *Machines are not enabled in this installation*. With no machine registered, it points to **Infrastructure** > **Machines**.
 
 ## Organization administrators
 

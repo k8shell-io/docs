@@ -295,6 +295,26 @@ rows:
     - "JSON array of role names. Clusters of users with one of these roles are left out."
 `} />
 
+### `clusterplans:list`, `clusterplans:write`
+
+<CallerBadge services="API Server" />
+
+Decide who may list and manage an organization's [cluster plans](/user-guide/administration/plans): its own plans, and the roles it gives the global plans. They are flat actions, like `blueprints:write`, in the Rego package `cluster`. The resource type is `clusterplan`, with no id and no context.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 230px
+  - header: Description
+rows:
+  - - "\`resource.attributes.org\`"
+    - "\`clusterplans:write\`: the organization whose plans are created, changed, deleted or given roles. Required."
+  - - "Obligation \`org\` (\`clusterplans:list\`)"
+    - "Only this organization's plans are listed, together with the global ones. When missing, every organization's."
+`} />
+
+Which plans a user may create clusters from isn't a policy decision: the API Server offers a user the plans of their organization whose roles include one of the user's roles, or `*`, and checks it again on `cluster:create`.
+
 ### Default policy
 
 - **Users with the role `clusters`** may create clusters for themselves, get their kubeconfig and open their Ingresses in the browser.
@@ -302,6 +322,7 @@ rows:
 - **Org-admins** may create, see, delete and get the kubeconfig of the clusters of their organization's users, whether or not the user has the role; administrators' clusters are off limits to them.
 - **Admins** may do everything except open other users' Ingresses: `cluster:proxy` is for the owner only.
 - **Listing:** users list their own clusters, org-admins those of their organization, admins all.
+- **Plans:** admins list and manage the plans of every organization, org-admins those of their own.
 
 ## Machine
 

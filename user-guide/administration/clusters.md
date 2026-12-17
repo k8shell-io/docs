@@ -10,7 +10,7 @@ see_also:
 
 # Clusters
 
-Select **Clusters** under **Administration** in the sidebar to see other users' [clusters](/user-guide/clusters/). The entry is there when your installation has clusters turned on. Administrators see every cluster. Organization administrators see the clusters of their organization's users, except those of administrators. Your own clusters stay under **Clusters** at the top of the sidebar.
+Select **Clusters** under **Infrastructure** in the sidebar to see other users' [clusters](/user-guide/clusters/). The entry is there when your installation has clusters turned on. Administrators see every cluster. Organization administrators see the clusters of their organization's users, except those of administrators. Your own clusters stay under **Clusters** at the top of the sidebar.
 
 ![The administration Clusters list](./img/admin-clusters.light.webp "The Clusters list under Administration")
 
@@ -51,7 +51,7 @@ Select a row to open the cluster's page, with the same tabs as the owner's; see 
 
 ## Creating a cluster for a user
 
-Select **Create**. Next to the name and the plan, pick the **User** the cluster is for, for example to prepare clusters for the students of a course. They see the cluster under **Clusters** and can delete it. To use it, with its kubeconfig and its apps in the browser, they need the role `clusters`, so give them the role as well.
+Select **Create**. Next to the name and the plan, pick the **User** the cluster is for, for example to prepare clusters for the students of a course. The plans offered are those the user's roles may use; see [Roles](/user-guide/administration/plans#roles). They see the cluster under **Clusters** and can delete it. To use it, with its kubeconfig and its apps in the browser, they need the role `clusters`, so give them the role as well.
 
 The per-user limit (one cluster by default) applies to clusters you create for a user as well.
 

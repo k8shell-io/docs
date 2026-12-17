@@ -171,7 +171,7 @@ That is room for well over 100 clusters, and an entry takes under a kilobyte of 
 ## Registering and enrolling
 
 :::NumberedList
-* **Register.** Under **Administration → Machines**, select **Register**, and give the machine's organization, a name and the agent address, the `listen` address as the Provisioner reaches it. The Console shows the machine's enrolment token once. See [Machines](/user-guide/administration/machines) in the User Guide.
+* **Register.** Under **Infrastructure → Machines**, select **Register**, and give the machine's organization, a name and the agent address, the `listen` address as the Provisioner reaches it. The Console shows the machine's enrolment token once. See [Machines](/user-guide/administration/machines) in the User Guide.
 * **Give the agent the token.** On the machine, save the token in `/etc/k8shell/hostagent-enrolment-token`, readable only by root, with the command the Console shows.
 * **Start the agent.** Until it has a token, the agent waits for one and looks for it every few seconds. With the token, it serves the enrolment on its `listen` address.
 * **Enrolment.** The Provisioner connects within a minute. The agent and the Provisioner prove to each other that they know the token, and the agent gets its certificate, signed by the installation's agent issuer. It removes the token and from then on accepts only the Provisioner. The machine is **Ready** and shows its cores, memory and system.
@@ -221,7 +221,7 @@ Update the runtime, change Docker's configuration and reboot in a planned mainte
 :::NumberedList
 * **Cordon.** Write the reason into the cordon file, for example `echo "runtime update" > /etc/k8shell/cordon`. The machine takes no new clusters; when no other machine has room, creating a cluster fails with this reason. Existing clusters keep running.
 * **Update.** Unhold and upgrade the packages, apply Docker's configuration, reboot if needed. The nodes stop with the runtime. When it's back, the agent starts them again, and restarts those that kept running without it.
-* **Check.** Under **Administration → Clusters**, filter on `host=<machine>` and wait until the clusters are **Ready**. The Provisioner repairs nodes that don't come back on their own.
+* **Check.** Under **Infrastructure → Clusters**, filter on `host=<machine>` and wait until the clusters are **Ready**. The Provisioner repairs nodes that don't come back on their own.
 * **Uncordon.** Remove the cordon file.
 :::
 

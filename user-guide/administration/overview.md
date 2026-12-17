@@ -15,7 +15,7 @@ see_also:
 
 This part of the User Guide is for the people who run k8shell for others: administrators of the whole installation and administrators of an organization. It covers the administration pages of the Console. Installing and configuring k8shell with Helm is in [Installation](/installation/) and [Configuration](/configuration/basic-configuration/); how the services work is in [Architecture](/architecture/overview/).
 
-![An administrator's Console](./img/admin-home.light.webp "An administrator's Console, with the Administration, Security and Performance sections")
+![An administrator's Console](./img/admin-home.light.webp "An administrator's Console, with the Administration, Infrastructure, Security and Performance sections")
 
 ## Who administers
 
@@ -35,7 +35,7 @@ Only `admin` and `org-admin` are built in. The group level comes from the defaul
 
 ## Where things are in the Console
 
-Administrators and organization administrators get up to three more sections in the sidebar, below their own **Home**, **Workspaces** and **Sessions**. An entry appears only when you're allowed to use it.
+Administrators and organization administrators get up to four more sections in the sidebar, below their own **Home**, **Workspaces** and **Sessions**. An entry appears only when you're allowed to use it.
 
 <StandardInlineTable data={`
 columns:
@@ -49,20 +49,23 @@ rows:
     - "[Organizations](/user-guide/administration/organizations)"
     - "Organizations with their roles, environment variables, onboarding rules, node pools and quota."
   - - ""
-    - "[Blueprints](/user-guide/administration/blueprints)"
-    - "The blueprints workspaces are created from."
-  - - ""
-    - "[Announcements](/user-guide/administration/platform/announcements)"
-    - "Messages shown to users in the Console and by email."
-  - - ""
     - "[Users](/user-guide/administration/users/)"
     - "Users, their roles and accounts."
   - - ""
     - "[Workspaces](/user-guide/administration/workspaces/)"
     - "Everybody's workspaces, not only your own."
   - - ""
+    - "[Blueprints](/user-guide/administration/blueprints)"
+    - "The blueprints workspaces are created from."
+  - - ""
+    - "[Announcements](/user-guide/administration/platform/announcements)"
+    - "Messages shown to users in the Console and by email."
+  - - "**Infrastructure**"
     - "[Clusters](/user-guide/administration/clusters)"
     - "Everybody's clusters, when clusters are turned on."
+  - - ""
+    - "[Plans](/user-guide/administration/plans)"
+    - "The plans clusters are created from, and who may use them."
   - - ""
     - "[Machines](/user-guide/administration/machines)"
     - "The machines organizations bring for their clusters."
@@ -118,6 +121,9 @@ rows:
   - - "**Clusters**"
     - "Everybody's; create clusters for any user."
     - "Those of their organization's users, except administrators'; create clusters for them."
+  - - "**Plans**"
+    - "All plans; add them for any organization, and set each organization's roles of the global plans."
+    - "Their organization's plans and the global ones; add, change and delete their own, and set their organization's roles of the global plans."
   - - "**Machines**"
     - "All machines; register them for any organization."
     - "The machines of their organization; register, change and delete them."
