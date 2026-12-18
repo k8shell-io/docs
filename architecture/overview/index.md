@@ -11,6 +11,8 @@ K8shell provides developer access to Kubernetes-based workspaces via SSH, a brow
 
 The platform is composed of independent microservices communicating over gRPC, REST, and NATS — each with a well-defined responsibility.
 
+The objects these services manage, such as organizations, users, blueprints, workspaces and clusters, and how they relate are described in [Object Model](./object-model.md).
+
 The following figure shows the k8shell components.
 
 ![k8shell components](diagram:drawings/k8shell-architecture.diagram.yaml)
