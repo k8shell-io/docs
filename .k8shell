@@ -2,6 +2,44 @@ blueprint:
   template: development
   resources:
     cpu: 8
-    memory: 2Gi
+    # the dev server alone takes about 1.6 GB; a docs build next to it needs more
+    memory: 8Gi
   network:
     networkPolicyClass: system
+
+  initScripts:
+  # The site is rendered by docs-engine, which needs this repo as a real directory
+  # inside it (a symlinked docs directory crashes the client). On the first start:
+  # clone docs-engine, move the checkout into it, link ~/docs to it, install.
+  - name: docs-engine
+    script: |
+      set -e
+      if [ ! -d "$HOME/docs-engine" ]; then
+        git clone https://github.com/k8shell-io/docs-engine.git "$HOME/docs-engine"
+        if [ -d "$HOME/docs/.git" ] && [ ! -L "$HOME/docs" ]; then
+          mv "$HOME/docs" "$HOME/docs-engine/docs"
+          ln -s docs-engine/docs "$HOME/docs"
+        fi
+      fi
+      cd "$HOME/docs-engine"
+      npx -y pnpm@11.4.0 install
+
+  apps:
+    # The docs dev server on port 3000, started after the init scripts and kept running.
+    # Its generated files go to .docusaurus-dev, so a `docusaurus build` in the same
+    # checkout (which rewrites .docusaurus) doesn't break it.
+    docs:
+      name: Docs dev server
+      enabled: true
+      binary: /usr/bin/npx
+      start:
+        - /bin/sh
+        - -c
+        - >-
+          cd "${HOME:-$(getent passwd "$(id -u)" | cut -d: -f6)}/docs-engine" &&
+          DOCUSAURUS_GENERATED_FILES_DIR_NAME=.docusaurus-dev
+          exec npx -y pnpm@11.4.0 start --host 127.0.0.1 --port 3000 --no-open
+      listen: 3000
+      protocol: http
+      autoStart: true
+      restartPolicy: always
