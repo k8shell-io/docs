@@ -15,7 +15,7 @@ When the workspace starts, `k8shelld` creates the user in the image. For that an
 - **`/bin/sh`**. Users get `/bin/bash` as their login shell when the image has it, `/bin/sh` otherwise.
 - **`sudo`**, for users with sudo.
 - **`git`**, for the git credential helper; it is configured only when `git` is installed.
-- **A Docker or Podman client**, for workspaces with the [Podman sidecar](./configuring-podman).
+- **A Docker or Podman client**, for workspaces with the [Podman sidecar](/configuration/workspaces/configuring-podman).
 
 The workspace user's UID must not belong to another user of the image.
 

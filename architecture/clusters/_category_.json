@@ -1,0 +1,8 @@
+{
+  "label": "Clusters",
+  "position": 5.5,
+  "link": {
+    "type": "doc",
+    "id": "architecture/clusters/index"
+  }
+}

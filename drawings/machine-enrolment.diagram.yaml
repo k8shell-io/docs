@@ -1,5 +1,5 @@
 # Enrolment of a machine's host agent (steps match the list on the page
-# architecture/provisioner/clusters.md#enrolment). All boxes 8x3, columns at
+# architecture/clusters/machines.md#enrolment). All boxes 8x3, columns at
 # x 1.5 / 14 / 29.5, rows at y 2 / 9, as in clusters.diagram.yaml.
 title: Enrolment of a machine
 nodes:
@@ -22,7 +22,7 @@ nodes:
     category: core
     at: [29.5, 2]
     size: [8, 3]
-    link: /configuration/basic-configuration/machines#the-host-agent
+    link: /configuration/clusters/machines#the-host-agent
     ports: [{side: left, label: gRPC, kind: grpc}]
   - id: issuer
     label: cert-manager

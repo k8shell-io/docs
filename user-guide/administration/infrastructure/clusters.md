@@ -5,7 +5,7 @@ see_also:
   - label: Clusters (User Guide)
     href: /user-guide/clusters/
   - label: Configuring Clusters
-    href: /configuration/basic-configuration/clusters
+    href: /configuration/clusters/
 ---
 
 # Clusters
@@ -45,9 +45,9 @@ rows:
 The filter bar works as on the workspace lists; see [Filtering](/user-guide/workspaces/#filtering). Its fields are `name`, `id`, `username`, `organization`, `plan`, `kubernetes_version`, `status`, `addons`, `nodes_ready`, `host` and `created`. For example:
 
 - `status=degraded` shows the clusters that need attention.
-- `host=host-1` shows the clusters on one machine, for example before its [maintenance](/configuration/basic-configuration/machines#maintenance).
+- `host=host-1` shows the clusters on one machine, for example before its [maintenance](/configuration/clusters/machines#maintenance).
 
-Select a row to open the cluster's page, with the same tabs as the owner's; see [The cluster's page](/user-guide/clusters/#the-clusters-page). Its **Machine** opens the [machine's page](/user-guide/administration/infrastructure/machines#the-machines-page). Only the owner uses the cluster, from their workspaces with `kbox cluster use`, and opens its apps in the browser: the page offers you neither.
+Select a row to open the cluster's page, with the same tabs as the owner's; see [The cluster's page](/user-guide/clusters/#the-clusters-page). Its **Machine** opens the [machine's page](/user-guide/administration/infrastructure/machines#the-machines-page). Only the owner uses the cluster, from their workspaces with `kbox cluster use`, and opens its apps in the browser: the page offers you neither. On the **Workspaces** tab you see the workspaces in the cluster, and **Create** opens the [create form](/user-guide/administration/workspaces/#creating-a-workspace-for-a-user) with the owner and the cluster chosen: a workspace in the cluster is always the owner's.
 
 ## Creating a cluster for a user
 

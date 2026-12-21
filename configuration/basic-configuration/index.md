@@ -14,15 +14,11 @@ see_also:
 
 # Basic Configuration
 
-The first configuration steps after installing k8shell with the Helm chart. Each page shows the chart values for one task; all values are listed in the [service values](/configuration/helm-charts/service-values) and [platform values](/configuration/helm-charts/platform-values) references.
+The first configuration steps after installing k8shell with the Helm chart: reaching it, signing in, users, organizations and blueprints. What workspaces get is in [Workspaces](/configuration/workspaces/), users' own clusters in [Clusters](/configuration/clusters/). Each page shows the chart values for one task; all values are listed in the [service values](/configuration/helm-charts/service-values) and [platform values](/configuration/helm-charts/platform-values) references.
 
-- **[Exposing SSH Proxy](./exposing-ssh-proxy)**: make SSH reachable from outside the cluster.
-- **[Adding Users](./adding-users)**: define local users in the chart values.
-- **[Identity Providers](./identity-providers)**: let users sign in with GitHub or Google.
-- **[Organizations and Quotas](./organizations)**: separate tenants, their nodes and their resources.
-- **[Adding Blueprints](./adding-blueprints)**: add workspace blueprints from ConfigMaps.
-- **[Container Images](./container-images)**: choose workspace images and configure registries.
-- **[Configuring Storage](./configuring-storage)**: give workspaces persistent and shared volumes.
-- **[Configuring Podman](./configuring-podman)**: let users build and run containers in a workspace.
-- **[TLS and cert-manager](./tls)**: encrypt service traffic and the Console with certificates.
-- **[GPUs](./gpus)**: give workspaces whole GPUs or slices of them.
+- **[Exposing SSH Proxy](/configuration/basic-configuration/exposing-ssh-proxy)**: make SSH reachable from outside the cluster.
+- **[TLS and cert-manager](/configuration/basic-configuration/tls)**: encrypt service traffic and the Console with certificates.
+- **[Identity Providers](/configuration/basic-configuration/identity-providers)**: let users sign in with GitHub or Google.
+- **[Adding Users](/configuration/basic-configuration/adding-users)**: define local users in the chart values.
+- **[Organizations and Quotas](/configuration/basic-configuration/organizations)**: separate tenants, their nodes and their resources.
+- **[Adding Blueprints](/configuration/basic-configuration/adding-blueprints)**: add workspace blueprints from ConfigMaps.

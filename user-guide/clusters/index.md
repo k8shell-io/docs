@@ -5,7 +5,7 @@ see_also:
   - label: kbox cluster
     href: /cli/kbox-cli/clusters
   - label: Clusters (architecture)
-    href: /architecture/provisioner/clusters
+    href: /architecture/clusters/
 ---
 
 # Clusters
@@ -61,7 +61,7 @@ See [kbox cluster](/cli/kbox-cli/clusters).
 
 ## The cluster's page
 
-Select a cluster in the list to open its page. It has four tabs.
+Select a cluster in the list to open its page. It has these tabs.
 
 ![A cluster's page](./img/cluster-home.light.webp "A cluster's Home tab")
 
@@ -73,6 +73,8 @@ columns:
 rows:
   - - "**Home**"
     - "The [usage tiles](#usage), then the cluster's name, owner, plan, Kubernetes version and machine. **Connection details** has the API server's address and, on your own cluster, the \`kbox cluster use\` command that switches \`kubectl\` to it in your workspace."
+  - - "**Workspaces**"
+    - "The workspaces in the cluster, and **Create** for a new one there, when your installation runs workspaces in clusters. See [Workspaces in a Cluster](/user-guide/clusters/workspaces)."
   - - "**Nodes**"
     - "Each node with its state, whether Kubernetes reports it ready, its internal IP, pod CIDR, kubelet version and when it joined. A node that has problems lists them."
   - - "**Access**"

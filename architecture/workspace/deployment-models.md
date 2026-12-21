@@ -57,3 +57,79 @@ This means there is no single canonical workspace associated with an injection t
 ### Limitations
 
 Because the workspace lives in a pod it doesn't own, an injected workspace has no persistent home or other ReadWriteOnce storage, no Podman sidecar, no network policies or web proxy of its own, and no runtime class of its own. It can't be stopped, started or scheduled; it ends when it is ejected. See [Limitations](/architecture/provisioner/workload-injection#limitations) for the reasons.
+
+## In a user's cluster
+
+Both models also work in a user's own [cluster](/architecture/clusters/), where the owner is `cluster-admin`: a standalone workspace there goes without what the cluster can't give it, such as Podman, GPUs, shared storage and network policies, and an injected one works on the services the owner runs in the cluster, with only the volumes that live inside its pod. See [Workspaces in Clusters](/architecture/clusters/workspaces).
+
+## Blueprint settings by model
+
+The same blueprint serves all four kinds of workspace. The Provisioner leaves out what a kind can't have; for a workspace in a cluster, the provisioning log shows a warning for each setting left out.
+
+<StandardInlineTable data={`
+columns:
+  - header: Blueprint setting
+    width: 190px
+  - header: Standalone
+  - header: Injected
+  - header: Standalone in a cluster
+  - header: Injected in a cluster
+rows:
+  - - "\`image\`, \`env\`, \`splash\`, \`k8shelld\`, \`securityContext\`, \`extFiles\`, \`initScripts\`, \`apps\`"
+    - "Yes"
+    - "Yes"
+    - "Yes"
+    - "Yes"
+  - - "\`resources\`: CPU, memory, overcommit"
+    - "Yes"
+    - "Yes"
+    - "Yes"
+    - "Yes"
+  - - "\`resources.gpu\`"
+    - "Yes, when the Provisioner is set up for [GPUs](/configuration/workspaces/gpus)"
+    - "The GPU limit only: the pod keeps the workload's placement, so it must already run where a GPU is"
+    - "No"
+    - "No"
+  - - "\`runtimeClassName\`"
+    - "Yes"
+    - "No: the workload keeps its own"
+    - "No"
+    - "No: the workload keeps its own"
+  - - "\`podman\`"
+    - "Yes"
+    - "No"
+    - "No"
+    - "No"
+  - - "\`network\`: policies, egress, web proxy"
+    - "Yes"
+    - "No: the workload's own policies apply"
+    - "No: the cluster's network is the owner's"
+    - "No: the cluster's network is the owner's"
+  - - "\`storages\`, \`local\`"
+    - "Yes"
+    - "Only \`ReadWriteMany\` volumes not under \`/home/\`"
+    - "Yes, in the cluster's default storage class; not an \`existingClaim\`"
+    - "No"
+  - - "\`storages\`, \`shared\`"
+    - "Yes"
+    - "Yes, in the workload's namespace"
+    - "No"
+    - "No"
+  - - "\`storages\`, \`emptyDir\` and \`memory\`"
+    - "Yes"
+    - "Yes"
+    - "Yes"
+    - "Yes"
+  - - "\`hostname\`, \`subdomain\`"
+    - "Yes"
+    - "No: the pod keeps its own"
+    - "Yes"
+    - "No: the pod keeps its own"
+  - - "\`schedule\`; stop and start"
+    - "Yes"
+    - "No: the workspace ends when it is ejected"
+    - "Yes"
+    - "No: the workspace ends when it is ejected"
+`} />
+
+The reasons are in [Limitations](/architecture/provisioner/workload-injection#limitations) for injected workspaces, and in [Workspaces in Clusters](/architecture/clusters/workspaces) for the clusters.

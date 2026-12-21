@@ -60,13 +60,13 @@ Follow the [Quick Start](/installation/quickstart) to get a working installation
   <Link className="service-card" to="/installation/quickstart">Quick Start</Link>
 </div>
 
-**Configuration** — Helm Charts reference and guides for configuring k8shell. 
+**Configuration** — Guides for configuring k8shell, its workspaces and clusters, and the Helm chart reference.
 
 <div className="service-grid">
-  <Link className="service-card" to="/configuration/helm-charts">Helm Charts</Link>
   <Link className="service-card" to="/configuration/basic-configuration">Basic Configuration</Link>
-  <Link className="service-card" to="/configuration/basic-configuration/machines">Machines</Link>
-  <Link className="service-card" to="/configuration/basic-configuration/clusters">Clusters</Link>
+  <Link className="service-card" to="/configuration/workspaces">Workspaces</Link>
+  <Link className="service-card" to="/configuration/clusters/">Clusters</Link>
+  <Link className="service-card" to="/configuration/helm-charts">Helm Charts</Link>
 </div>
 
 **User Guide** — How to work with k8shell workspaces and clusters via the Console and SSH, and how to administer k8shell.

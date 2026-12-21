@@ -5,7 +5,7 @@ see_also:
   - label: Machines (Administration)
     href: /user-guide/administration/infrastructure/machines
   - label: Configuring Machines
-    href: /configuration/basic-configuration/machines
+    href: /configuration/clusters/machines
   - label: Node usage
     href: /user-guide/administration/monitoring/usage
 ---
@@ -55,7 +55,7 @@ rows:
 Below the tiles, every card shows one machine of the organization:
 
 - The machine's name, which opens its page, with **cordoned**, **unavailable** or **not enrolled** when it takes no new clusters or doesn't answer.
-- Its capacity and, on a machine that [shares](/configuration/basic-configuration/machines#sharing-cores-memory-and-disk), the ratio, for example *31 CPU · shared up to 3×*.
+- Its capacity and, on a machine that [shares](/configuration/clusters/machines#sharing-cores-memory-and-disk), the ratio, for example *31 CPU · shared up to 3×*.
 - The number of clusters and nodes, and the share used and allocated.
 - Two bars against the capacity, the dashed line. **used** splits into the clusters' nodes and the rest of the machine, **alloc.** is what the nodes are allocated. Right of the dashed line the machine shares; the dotted line is as far as it may share.
 - A column for each cluster on the machine. The light part is what its nodes there are allocated, the dark part what they use.

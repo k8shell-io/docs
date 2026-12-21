@@ -1,11 +1,11 @@
 ---
-sidebar_position: 2
+sidebar_position: 5
 title: Adding Users
 ---
 
 # Adding Users
 
-Local users are defined in the chart values under `identity.users`. They are meant for the first administrators and for installations without an identity provider. Other users usually sign in through an [identity provider](./identity-providers), or are created by an administrator in the Console. See [Kinds of users](/architecture/identity/user-management#kinds-of-users).
+Local users are defined in the chart values under `identity.users`. They are meant for the first administrators and for installations without an identity provider. Other users usually sign in through an [identity provider](/configuration/basic-configuration/identity-providers), or are created by an administrator in the Console. See [Kinds of users](/architecture/identity/user-management#kinds-of-users).
 
 ## Define users
 
@@ -35,7 +35,7 @@ identity:
 ```
 
 :::NumberedList
-* **Required fields.** Each user needs `username`, `uid`, `gid` and `organization`. The organization must be declared in `identity.organizations`; `default` is declared by default. See [Organizations and Quotas](./organizations).
+* **Required fields.** Each user needs `username`, `uid`, `gid` and `organization`. The organization must be declared in `identity.organizations`; `default` is declared by default. See [Organizations and Quotas](/configuration/basic-configuration/organizations).
 * **UID and GID.** They are the user's IDs in every workspace. Choose IDs that the workspace images don't already use, for example not 1000, which some images give to a built-in user.
 * **Sign-in.** Give an SSH public key, a password, or both. `publicKey` takes several keys, one per line. `password` is a bcrypt hash: `htpasswd -nbBC 10 "" '<password>' | tr -d ':\n'`.
 * **Roles and sudo.** `roles` and `sudo` decide what the user may do. See [Roles](#roles).

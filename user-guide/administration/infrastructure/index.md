@@ -5,9 +5,9 @@ see_also:
   - label: Clusters (User Guide)
     href: /user-guide/clusters/
   - label: Configuring Clusters
-    href: /configuration/basic-configuration/clusters
+    href: /configuration/clusters/
   - label: Configuring Machines
-    href: /configuration/basic-configuration/machines
+    href: /configuration/clusters/machines
 ---
 
 # Infrastructure

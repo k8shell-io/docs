@@ -27,7 +27,7 @@ BP_NAME        ::= <url-path-escaped string>      ; decoded with url.PathUnescap
 PARAM_LIST     ::= KV *( "+" KV )
 KV             ::= KEY "=" VALUE
 
-KEY            ::= "repo" | "ref" | "user" | "pod" | "ns" | "workload"
+KEY            ::= "repo" | "ref" | "user" | "pod" | "ns" | "workload" | "cluster"
 VALUE          ::= <url-path-escaped string>      ; decoded with url.PathUnescape
 
 USER           ::= 1*( ALPHA / DIGIT / "_" / "-" )
@@ -58,11 +58,11 @@ rows:
   - - "implicit"
     - "*Implicit blueprint*: \`alice\` — username only; workspace is resolved from user defaults."
   - - "explicit"
-    - "*Explicit blueprint*: \`alice~dev\` — blueprint name given literally after \`~\`. Optional \`workload\`, \`ns\`, and \`user\` params may follow."
+    - "*Explicit blueprint*: \`alice~dev\` — blueprint name given literally after \`~\`. Optional \`workload\`, \`ns\`, \`cluster\` and \`user\` params may follow."
   - - "named"
     - "*Named workspace*: \`alice~pod=ws1\` — targets a specific running workspace pod by name. Optional \`ns\` and \`user\` params allowed."
   - - "repo"
-    - "*Repo workspace*: \`alice~repo=org/proj\` — git-based blueprint computed from repo. Optional \`ref\`, \`workload\`, \`ns\`, and \`user\` params allowed."
+    - "*Repo workspace*: \`alice~repo=org/proj\` — git-based blueprint computed from repo. Optional \`ref\`, \`workload\`, \`ns\`, \`cluster\` and \`user\` params allowed."
 `} />
 
 ## Parameters
@@ -93,6 +93,9 @@ rows:
   - - "\`workload\`"
     - "explicit, repo"
     - "Kubernetes workload to inject into, in \`kind/name\` format (e.g. \`deployment/identity\`, \`statefulset/postgres\`, \`daemonset/agent\`). Must be paired with \`ns\`."
+  - - "\`cluster\`"
+    - "explicit, repo"
+    - "ID of the owner's [cluster](/architecture/clusters/workspaces) the workspace is in, for example \`tc-3f9a1c2b7e\`: with \`workload\` and \`ns\` the workload is the cluster's, without them the workspace is standalone in the cluster. A DNS label."
 `} />
 
 ## Parsing, decoding, and normalization rules
@@ -122,7 +125,7 @@ rows:
   - - "\`workload\` + \`ns\`"
     - "\`workload\` and \`ns\` must always appear together."
   - - "\`pod\` exclusivity"
-    - "\`pod\` cannot be combined with \`repo\` or \`workload\`."
+    - "\`pod\` cannot be combined with \`repo\`, \`workload\` or \`cluster\`. An injected workspace in a cluster is named after its pod and the cluster's ID, so \`pod\` alone finds it."
   - - "Maximum length"
     - "Total user string length ≤ 128 characters."
 `} />
@@ -147,8 +150,9 @@ Where `{hash}` is the first 7 hex characters of a SHA-256 hash computed over the
 - `bp` — blueprint name (if included)
 - `workload` — workload kind and name (if injecting into an existing workload)
 - `ns` — namespace (if specified)
+- `cluster` — the cluster's ID (if the workspace is in a user's cluster)
 
-The key format is `u={username}|r={owner}/{name}|ref={ref}|bp={blueprint}|workload={kind}/{name}|ns={namespace}`, with fields omitted if not present. This ensures that the same user string always resolves to the same canonical ID, while different user strings produce distinct IDs.
+The key format is `u={username}|r={owner}/{name}|ref={ref}|bp={blueprint}|workload={kind}/{name}|ns={namespace}|cluster={cluster}`, with fields omitted if not present. This ensures that the same user string always resolves to the same canonical ID, while different user strings produce distinct IDs.
 
 The canonical ID is used as the pod name in the standalone model, as the Helm release name, and as the prefix for all injected resources in the injection model. Workspaces are tracked by their canonical key internally; the hash is purely for naming.
 
@@ -212,6 +216,16 @@ alice~repo=org/proj+workload=Deployment%2Fidentity+ns=k8s-test
 - `username=alice`, `repoOwner=org`, `repoName=proj`
 - `workloadKind=deployment`, `workloadName=identity`, `namespace=k8s-test`
 - computed `blueprint=repo-org-proj`
+
+### Workspaces in a user's cluster
+
+```text
+alice~dev+cluster=tc-3f9a1c2b7e
+alice~dev+workload=Deployment%2Fshop+ns=default+cluster=tc-3f9a1c2b7e
+```
+
+- a standalone workspace from blueprint `dev` in alice's cluster `tc-3f9a1c2b7e`;
+- the same blueprint injected into the cluster's Deployment `shop` in namespace `default`. It is a different workspace from the same workload in the k8shell cluster.
 
 ### Named workspace (pod)
 

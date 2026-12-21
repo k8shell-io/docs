@@ -1,18 +1,18 @@
 ---
-sidebar_position: 12
+sidebar_position: 2
 title: Machines
 see_also:
   - label: Clusters
-    href: /configuration/basic-configuration/clusters
+    href: /configuration/clusters/
   - label: Machines (User Guide)
     href: /user-guide/administration/infrastructure/machines
   - label: Clusters (architecture)
-    href: /architecture/provisioner/clusters
+    href: /architecture/clusters/
 ---
 
 # Machines
 
-The worker nodes of [clusters](/configuration/basic-configuration/clusters) run on machines: hosts that an organization brings for its clusters, outside the k8shell cluster. Each runs the k8shell **host agent**, which creates, repairs and deletes the nodes for the Provisioner. A machine isn't a Kubernetes node itself, and k8shell neither creates nor changes it: you prepare it, register it in the Console, and its agent enrols with a one-time token.
+The worker nodes of [clusters](/configuration/clusters/) run on machines: hosts that an organization brings for its clusters, outside the k8shell cluster. Each runs the k8shell **host agent**, which creates, repairs and deletes the nodes for the Provisioner. A machine isn't a Kubernetes node itself, and k8shell neither creates nor changes it: you prepare it, register it in the Console, and its agent enrols with a one-time token.
 
 A machine runs nodes as [Sysbox](https://github.com/nestybox/sysbox) system containers on Docker: each node has its own systemd, containerd and kubelet, pinned to as many cores as its plan has, with a ZFS volume for its data. That suits many small clusters on one machine, with nodes that start in seconds. A machine can also [share](#sharing-cores-memory-and-disk) its cores, memory and disk between nodes, so that many lightly used clusters fit on a few machines.
 
@@ -35,7 +35,7 @@ rows:
   - - "Sysctls"
     - "\`net.bridge.bridge-nf-call-iptables=1\`, \`net.bridge.bridge-nf-call-ip6tables=1\`, \`net.ipv4.ip_forward=1\`. With more than about 15 clusters, a larger neighbour table too; see [Many clusters on a machine](#many-clusters-on-a-machine)."
   - - "Network"
-    - "A private address the Provisioner reaches the agent at, and a route to the k8shell cluster's \`controlPlane.address\`; see [Network](/configuration/basic-configuration/clusters#network). Docker's address pools must not overlap the k8shell cluster's networks."
+    - "A private address the Provisioner reaches the agent at, and a route to the k8shell cluster's \`controlPlane.address\`; see [Network](/configuration/clusters#network). Docker's address pools must not overlap the k8shell cluster's networks."
   - - "Node image"
     - "An image per Kubernetes version with systemd, containerd, kubeadm and kubelet, listed in \`provisioner.clusters.images\`."
 `} />
@@ -126,7 +126,7 @@ rows:
     - "A node's volume is sparse: it takes space only as the node writes to it. The volumes' sizes add up to at most the pool's size times \`disk\`. If the pool fills up, writes fail on every node of the machine, so watch the pool's use."
 `} />
 
-The agent reports its ratios. The Provisioner places clusters by what each machine can take with them (see [Placement](/configuration/basic-configuration/clusters#placement)), and the machine's page in the Console shows the cores, memory and disk allocated against the shared amounts. [Machine usage](/user-guide/administration/monitoring/machine-usage) shows all machines with what they allocate and use.
+The agent reports its ratios. The Provisioner places clusters by what each machine can take with them (see [Placement](/configuration/clusters#placement)), and the machine's page in the Console shows the cores, memory and disk allocated against the shared amounts. [Machine usage](/user-guide/administration/monitoring/machine-usage) shows all machines with what they allocate and use.
 
 To change the ratios, edit the configuration and restart the agent (`systemctl restart hostagent`); its nodes keep running. The new ratios count for the nodes created afterwards: running nodes keep their cores and reservations. A machine with more allocated than its new ratios allow takes no new nodes until enough clusters are deleted.
 
@@ -166,7 +166,7 @@ net.ipv4.neigh.default.gc_thresh2 = 8192
 net.ipv4.neigh.default.gc_thresh3 = 16384
 ```
 
-That is room for well over 100 clusters, and an entry takes under a kilobyte of memory. What many clusters need in the k8shell cluster is in [Many small clusters](/configuration/basic-configuration/clusters#many-small-clusters).
+That is room for well over 100 clusters, and an entry takes under a kilobyte of memory. What many clusters need in the k8shell cluster is in [Many small clusters](/configuration/clusters/many-small-clusters).
 
 ## Registering and enrolling
 
@@ -177,11 +177,11 @@ That is room for well over 100 clusters, and an entry takes under a kilobyte of 
 * **Enrolment.** The Provisioner connects within a minute. The agent and the Provisioner prove to each other that they know the token, and the agent gets its certificate, signed by the installation's agent issuer. It removes the token and from then on accepts only the Provisioner. The machine is **Ready** and shows its cores, memory and system.
 :::
 
-The token is valid for 24 hours and works once. If it expires or is lost, select **New enrolment token** on the machine's page; the old one stops working. How the enrolment is secured is in [Enrolment](/architecture/provisioner/clusters#enrolment).
+The token is valid for 24 hours and works once. If it expires or is lost, select **New enrolment token** on the machine's page; the old one stops working. How the enrolment is secured is in [Enrolment](/architecture/clusters/machines#enrolment).
 
 ## Certificates
 
-The agent's certificate names the machine's ID and is valid for `agentIssuer.duration`, 90 days by default; see [Certificates](/configuration/basic-configuration/clusters#certificates). When a third of it is left, the Provisioner renews it over the agent's mutual TLS: the agent makes a new key, the issuer signs its request, and the agent serves with the new certificate. Nothing needs to be done on the machine.
+The agent's certificate names the machine's ID and is valid for `agentIssuer.duration`, 90 days by default; see [Certificates](/configuration/clusters#certificates). When a third of it is left, the Provisioner renews it over the agent's mutual TLS: the agent makes a new key, the issuer signs its request, and the agent serves with the new certificate. Nothing needs to be done on the machine.
 
 If a renewal fails, the machine's page says so, with the date the certificate expires, and the Provisioner tries again on every check. Once the certificate has expired, the Provisioner can't reach the agent and the machine is **Unreachable**: delete the machine, remove the agent's `stateDir` on the machine, and register and enrol it again.
 
@@ -202,7 +202,7 @@ On every check, the agent:
 - before it starts a node, unmounts what an earlier Sysbox left for the container, and gives files on the node's volume that ended up owned in the machine's Sysbox ID range back the owners the node sees;
 - reapplies the firewall rules, the I/O limits and the volume mounts.
 
-What the agent can't repair, the Provisioner does: it restarts a node that stays stopped or not ready, and replaces it if that doesn't help. See [Self-healing](/configuration/basic-configuration/clusters#self-healing).
+What the agent can't repair, the Provisioner does: it restarts a node that stays stopped or not ready, and replaces it if that doesn't help. See [Self-healing](/configuration/clusters#self-healing).
 
 ## Maintenance
 

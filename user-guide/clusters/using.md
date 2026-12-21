@@ -10,7 +10,7 @@ see_also:
 
 # Using a Cluster
 
-You work with a cluster from your workspaces: `kubectl`, `helm` and other tools there reach its API server. Apps you run in the cluster open in your browser through k8shell, like a workspace's apps.
+You work with a cluster from your workspaces: `kubectl`, `helm` and other tools there reach its API server. Apps you run in the cluster open in your browser through k8shell, like a workspace's apps. A workspace can also run in the cluster itself; see [Workspaces in a Cluster](/user-guide/clusters/workspaces).
 
 ## kubectl
 

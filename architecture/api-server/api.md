@@ -70,7 +70,7 @@ rows:
     - "The blueprint catalog, validation, and organization blueprints."
   - - "clusters"
     - "\`/api/v1/clusters\`"
-    - "Clusters, their nodes, kubeconfig, Ingresses, add-ons and usage, and the plans users may create them from."
+    - "Clusters, their nodes, kubeconfig, Ingresses, add-ons and usage, the plans users may create them from, and the namespaces and workloads workspaces can be injected into in them."
   - - "machines"
     - "\`/api/v1/machines\`"
     - "Machines for the clusters, their enrolment and usage."

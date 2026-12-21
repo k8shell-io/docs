@@ -36,6 +36,8 @@ rows:
     - "The workspace's name, your username and a short code. The icon before it shows a standalone workspace or one injected into a workload."
   - - "**Origin**"
     - "The blueprint or the repository the workspace was created from."
+  - - "**Cluster**"
+    - "**local** for a workspace in this installation, or the name of the [cluster of yours](/user-guide/clusters/workspaces) it runs in; hover for the cluster's ID."
   - - "**Namespace**"
     - "The Kubernetes namespace the workspace runs in."
   - - "**CPU**, **Mem**"
@@ -94,7 +96,7 @@ rows:
   - - "**Node lost**"
     - "The node the workspace runs on doesn't respond. The workspace stops when the node is back."
   - - "**Unknown**"
-    - "k8shell can't tell the workspace's state."
+    - "k8shell can't tell the workspace's state, for example because the [cluster](/user-guide/clusters/workspaces#status) it runs in can't be reached."
 `} />
 
 The tooltip over a status that isn't **Running** shows k8shell's message, and the last error if there was one. For how k8shell derives each status, see [Stages](/architecture/provisioner/provisioning-flow#stages).
@@ -132,6 +134,8 @@ columns:
 rows:
   - - "\`name\`, \`blueprint\`, \`origin\`, \`namespace\`"
     - "The workspace's name, blueprint, origin and namespace."
+  - - "\`cluster\`"
+    - "The ID of the cluster the workspace runs in, for example \`cluster=tc-3f9a1c2b7e\`, or \`cluster=local\` for the workspaces in this installation."
   - - "\`status\`"
     - "The status as k8shell reports it: \`Starting\`, \`Warning\`, \`Pulling\`, \`Running\`, \`Failing\`, \`Stopping\`, \`Terminating\`, \`Stopped\`, \`NodeLost\`, \`Error\` or \`Unknown\`."
   - - "\`cpu\`, \`memory\`"
@@ -164,7 +168,7 @@ Saved filters are stored with your account, separately for each list.
 
 ## Sorting and paging
 
-Select the heading of **Workspace**, **Namespace**, **Created**, **Last used** or **Status** to sort by it; select it again to reverse the order. The list is sorted by name at first.
+Select the heading of **Workspace**, **Cluster**, **Namespace**, **Created**, **Last used** or **Status** to sort by it; select it again to reverse the order. The list is sorted by name at first.
 
 The controls at the right of the bar set the **Page size**, 10 to 50 rows, and move to the **First page**, **Previous page** and **Next page**. The [keyboard shortcuts](/user-guide/console-tour#keyboard-shortcuts) of lists work here.
 

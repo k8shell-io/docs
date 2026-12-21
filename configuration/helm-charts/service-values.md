@@ -592,12 +592,12 @@ columns:
   - header: Description
 rows:
   - - "\`host\`"
-    - "The registry of blueprint images given without a registry host. A plain string. See [Default registry](/configuration/basic-configuration/container-images#default-registry). Default: empty"
+    - "The registry of blueprint images given without a registry host. A plain string. See [Default registry](/configuration/workspaces/container-images#default-registry). Default: empty"
 `} />
 
 #### provisioner.privateRegistry
 
-Credentials for pulling workspace images from a private registry. The Provisioner creates the image pull secret in the workspace namespaces, see [Registry credentials](/architecture/provisioner/standalone-pod#registry-credentials) and [Private registry](/configuration/basic-configuration/container-images#private-registry).
+Credentials for pulling workspace images from a private registry. The Provisioner creates the image pull secret in the workspace namespaces, see [Registry credentials](/architecture/provisioner/standalone-pod#registry-credentials) and [Private registry](/configuration/workspaces/container-images#private-registry).
 
 <StandardInlineTable data={`
 columns:
@@ -614,7 +614,7 @@ rows:
   - - "\`password\`"
     - "Registry password; a secret field. Default: \`{}\`"
   - - "\`cert\`"
-    - "CA certificate of the registry (PEM), for a registry with a self-signed or internal certificate; a secret field. See [Registry with a private CA](/configuration/basic-configuration/container-images#registry-with-a-private-ca). Default: \`{}\`"
+    - "CA certificate of the registry (PEM), for a registry with a self-signed or internal certificate; a secret field. See [Registry with a private CA](/configuration/workspaces/container-images#registry-with-a-private-ca). Default: \`{}\`"
 `} />
 
 #### provisioner.shells
@@ -653,7 +653,7 @@ rows:
 
 #### provisioner.clusters
 
-Users' own Kubernetes clusters. See [Clusters](/configuration/basic-configuration/clusters) and [Machines](/configuration/basic-configuration/machines).
+Users' own Kubernetes clusters. See [Clusters](/configuration/clusters/) and [Machines](/configuration/clusters/machines).
 
 <StandardInlineTable data={`
 columns:
@@ -688,11 +688,21 @@ rows:
   - - "\`workerReplaceAfter\`"
     - "A restarted worker that still isn't healthy this long after is replaced by a new one, and its disk is lost. Default: \`5m\`"
   - - "\`plans\`"
-    - "Global plans users create clusters from, the same in every organization and read-only in the Console; each organization sets who may use them and can add plans of its own. See [Plans](/configuration/basic-configuration/clusters#plans). Default: \`[]\`"
+    - "Global plans users create clusters from, the same in every organization and read-only in the Console; each organization sets who may use them and can add plans of its own. See [Plans](/configuration/clusters/plans#plans). Default: \`[]\`"
   - - "\`ingress.enabled\`"
     - "Give the owner's workspaces and browser access to each cluster's ingress controller. Needs a worker block on the machine. Default: \`true\`"
   - - "\`ingress.nodePort\`"
     - "The NodePort at which the plans' add-ons expose the ingress controller's HTTP port. Default: \`30080\`"
+  - - "\`workspaces.enabled\`"
+    - "Let owners run workspaces in their clusters, standalone or injected. See [Workspaces in clusters](/configuration/clusters/workspaces). Default: \`false\`"
+  - - "\`workspaces.apiServerURL\`"
+    - "Where \`k8shelld\` in a cluster reaches the API Server, as the workers reach it: usually the Console's HTTPS URL. Empty: without the API Server."
+  - - "\`workspaces.apiServerCA\`"
+    - "PEM CA bundle trusted for \`apiServerURL\` besides the system's, for a certificate from a private CA."
+  - - "\`workspaces.apiServerAddress\`"
+    - "IPv4 address of \`apiServerURL\`'s host as the workers reach it, for an installation at a private address. Needs \`apiServerURL\`."
+  - - "\`workspaces.accessCallers\`"
+    - "Service accounts in the release namespace that may connect to workspaces in clusters. Default: \`[]\`, the SSH Proxy and the API Server"
 `} />
 
 ### frontend

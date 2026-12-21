@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 7
 title: Adding Blueprints
 ---
 
@@ -39,7 +39,7 @@ blueprints:
 
 - `template: base` inherits the chart's base template; a blueprint with `isTemplate: true` can serve as a template for others. See [Inheritance](/architecture/overview/blueprint#inheritance).
 - `!cel` values are evaluated when a workspace is provisioned. See [CEL evaluation](/architecture/provisioner/blueprint-manager#cel-evaluation).
-- All fields are listed in the [blueprint reference](/architecture/provisioner/blueprint). For images, storage and Podman see [Container Images](./container-images), [Configuring Storage](./configuring-storage) and [Configuring Podman](./configuring-podman).
+- All fields are listed in the [blueprint reference](/architecture/provisioner/blueprint). For images, storage and Podman see [Container Images](/configuration/workspaces/container-images), [Configuring Storage](/configuration/workspaces/configuring-storage) and [Configuring Podman](/configuration/workspaces/configuring-podman).
 
 ## Load the blueprints
 

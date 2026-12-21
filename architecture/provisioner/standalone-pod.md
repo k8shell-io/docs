@@ -7,7 +7,7 @@ see_also:
 
 # Standalone Pod
 
-In the standalone model the Provisioner creates the workspace as its own pod, by installing the embedded `workspace` Helm chart with the resolved blueprint. The release is installed in the organization's namespace, see [Organization namespaces](#organization-namespaces). The chart creates the following Kubernetes resources:
+In the standalone model the Provisioner creates the workspace as its own pod, by installing the embedded `workspace` Helm chart with the resolved blueprint. The release is installed in the organization's namespace, see [Organization namespaces](#organization-namespaces); in a user's cluster, in its namespace `k8shell-workspaces`, see [Workspaces in Clusters](/architecture/clusters/workspaces#standalone). The chart creates the following Kubernetes resources:
 
 <StandardInlineTable data={`
 columns:

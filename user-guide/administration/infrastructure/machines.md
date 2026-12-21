@@ -3,7 +3,7 @@ sidebar_position: 4
 title: Machines
 see_also:
   - label: Configuring Machines
-    href: /configuration/basic-configuration/machines
+    href: /configuration/clusters/machines
   - label: Clusters (Administration)
     href: /user-guide/administration/infrastructure/clusters
 ---
@@ -60,7 +60,7 @@ rows:
 
 ## Registering a machine
 
-Prepare the machine and install the host agent first; see [Machines](/configuration/basic-configuration/machines) in the configuration guide. Then select **Register** and fill in:
+Prepare the machine and install the host agent first; see [Machines](/configuration/clusters/machines) in the configuration guide. Then select **Register** and fill in:
 
 <StandardInlineTable data={`
 columns:
@@ -88,7 +88,7 @@ If the token is lost or has expired before the agent enrolled, select **New enro
 
 ## The machine's page
 
-Select a row to open the machine's page. It shows the machine's fields, the system its agent reports, and when the agent enrolled and when its certificate expires. While clusters run on it, it also shows how many workers and clusters it runs, and how much of its cores, memory and disk is allocated to them. On a machine that [shares](/configuration/basic-configuration/machines#sharing-cores-memory-and-disk) them, the gauges count against the shared amounts: the usable amount times the ratio. Hover over a gauge to see both. All machines side by side, with what their clusters use now, are on [Machine usage](/user-guide/administration/monitoring/machine-usage). k8shell renews the agent's certificate by itself, a while before it expires; if that fails, the page says so.
+Select a row to open the machine's page. It shows the machine's fields, the system its agent reports, and when the agent enrolled and when its certificate expires. While clusters run on it, it also shows how many workers and clusters it runs, and how much of its cores, memory and disk is allocated to them. On a machine that [shares](/configuration/clusters/machines#sharing-cores-memory-and-disk) them, the gauges count against the shared amounts: the usable amount times the ratio. Hover over a gauge to see both. All machines side by side, with what their clusters use now, are on [Machine usage](/user-guide/administration/monitoring/machine-usage). k8shell renews the agent's certificate by itself, a while before it expires; if that fails, the page says so.
 
 ![A machine's page](../img/machine-detail.light.webp "A ready machine")
 
