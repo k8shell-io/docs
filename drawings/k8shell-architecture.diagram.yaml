@@ -56,3 +56,9 @@ columns:
       - label: NATS
       - label: cert-manager
         optional: true
+      - label: Kamaji
+        optional: true
+        link: /architecture/provisioner/clusters
+      - label: Sveltos
+        optional: true
+        link: /architecture/provisioner/clusters

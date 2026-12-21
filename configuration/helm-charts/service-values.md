@@ -513,7 +513,7 @@ rows:
 
 #### provisioner.schedule
 
-How workspace run schedules are read. See [Schedules](/architecture/provisioner/provisioning-flow#schedules) and the blueprint's [schedule](/architecture/provisioner/blueprint#schedule).
+How workspace run schedules are read and enforced. See [Schedules](/architecture/provisioner/provisioning-flow#schedules) and the blueprint's [schedule](/architecture/provisioner/blueprint#schedule).
 
 <StandardInlineTable data={`
 columns:
@@ -521,6 +521,10 @@ columns:
     width: 260px
   - header: Description
 rows:
+  - - "\`enforcement\`"
+    - "\`enforce\`, \`dry-run\` or \`off\`: whether the Provisioner warns, stops and deletes workspaces whose schedule has ended, only logs it, or does nothing. See [Schedules](/architecture/provisioner/provisioning-flow#schedules). Default: \`enforce\`"
+  - - "\`interval\`"
+    - "How often schedules are checked, for example \`1m\`, at least \`1s\`. Empty: \`30s\`. Default: empty"
   - - "\`timezone\`"
     - "IANA time zone, for example \`Europe/Prague\`, for schedule times without an offset, unless the blueprint sets its own. Empty: the Provisioner's local zone, UTC in the container. Default: empty"
   - - "\`forceStartDuration\`"
@@ -529,7 +533,7 @@ rows:
 
 #### provisioner.nodeUsage
 
-The node usage view in the Console (Performance, Usage). Each flag adds the cluster-wide rules it needs to the Provisioner's ClusterRole. If a permission is missing anyway, the Provisioner logs a warning and leaves that part out.
+The node usage view in the Console (Performance, Node usage). Each flag adds the cluster-wide rules it needs to the Provisioner's ClusterRole. If a permission is missing anyway, the Provisioner logs a warning and leaves that part out.
 
 <StandardInlineTable data={`
 columns:
@@ -647,6 +651,50 @@ rows:
     - "Cache the tokens to save calls. Default: \`false\`"
 `} />
 
+#### provisioner.clusters
+
+Users' own Kubernetes clusters. See [Clusters](/configuration/basic-configuration/clusters) and [Machines](/configuration/basic-configuration/machines).
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 260px
+  - header: Description
+rows:
+  - - "\`enabled\`"
+    - "Turn on clusters. Needs Kamaji in the cluster; without it the Provisioner keeps them off and logs a warning. Default: \`false\`"
+  - - "\`maxPerUser\`"
+    - "Clusters a user may have at a time. Default: \`1\`"
+  - - "\`agentSecret\`"
+    - "Secret in the release namespace with the Provisioner's client certificate for the host agents: \`tls.crt\`, \`tls.key\`, and \`ca.crt\`, the agents' CA. Default: \`hostagent-client\`"
+  - - "\`agentIssuer.kind\`, \`agentIssuer.name\`"
+    - "The cert-manager issuer that signs the agents' certificates when they enrol and renew: a \`ClusterIssuer\` or an \`Issuer\` in the release namespace, of the CA in \`agentSecret\`'s \`ca.crt\`. Without a name, machines can't enrol. Default: \`ClusterIssuer\`, no name"
+  - - "\`agentIssuer.duration\`"
+    - "How long the agents' certificates are valid, at least \`1h\`; they are renewed when a third is left. Default: \`2160h\`"
+  - - "\`controlPlane.address\`"
+    - "IP of a k8shell cluster node at which the machines reach the control planes' NodePorts. Never a public address."
+  - - "\`controlPlane.nodePortRange\`"
+    - "NodePorts the control planes use, \`min-max\`. Each cluster takes two."
+  - - "\`controlPlane.dataStore\`"
+    - "Kamaji DataStore for the control planes. Empty: Kamaji's default."
+  - - "\`images\`"
+    - "Node image per Kubernetes version, for example \`v1.35.11: <registry>/cluster-node:v1.35.11\`."
+  - - "\`dnsServers\`"
+    - "DNS servers of the worker nodes. Empty: the machines' own."
+  - - "\`reconcileInterval\`"
+    - "How often clusters are reconciled. Default: \`30s\`"
+  - - "\`workerRestartAfter\`"
+    - "A worker that stays stopped, or whose node stays not ready, this long is restarted. Default: \`5m\`"
+  - - "\`workerReplaceAfter\`"
+    - "A restarted worker that still isn't healthy this long after is replaced by a new one, and its disk is lost. Default: \`5m\`"
+  - - "\`plans\`"
+    - "Global plans users create clusters from, the same in every organization and read-only in the Console; each organization sets who may use them and can add plans of its own. See [Plans](/configuration/basic-configuration/clusters#plans). Default: \`[]\`"
+  - - "\`ingress.enabled\`"
+    - "Give the owner's workspaces and browser access to each cluster's ingress controller. Needs a worker block on the machine. Default: \`true\`"
+  - - "\`ingress.nodePort\`"
+    - "The NodePort at which the plans' add-ons expose the ingress controller's HTTP port. Default: \`30080\`"
+`} />
+
 ### frontend
 
 The Console, the web UI of k8shell. See [Console](/user-guide/console-tour).
@@ -675,7 +723,7 @@ rows:
 
 #### frontend.sessionCookie
 
-The Console's session cookie, `k8shell-session`. The API Server sets it for the domain `.<frontend.host>`. See [Session lifetime](/architecture/api-server/authentication#session-lifetime).
+The Console's session cookie, by default `k8shell-session`. The API Server sets it for the domain `.<frontend.host>`. See [Session lifetime](/architecture/api-server/authentication#session-lifetime).
 
 <StandardInlineTable data={`
 columns:
@@ -683,6 +731,8 @@ columns:
     width: 260px
   - header: Description
 rows:
+  - - "\`name\`"
+    - "Cookie name. Change it when this k8shell runs where another k8shell's cookie also arrives, for example inside a cluster behind the other k8shell's browser route. Default: \`k8shell-session\`"
   - - "\`secure\`"
     - "Set the \`Secure\` flag, for \`https\`. Default: \`false\`"
   - - "\`httpOnly\`"

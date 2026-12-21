@@ -46,7 +46,7 @@ The filter bar works as on your own list; see [Filtering](/user-guide/workspaces
 
 - `organization=brightline-logistics` shows the workspaces of one organization.
 - `username in hbenes,hivanova` shows those of two users.
-- `blueprint_outdated=true` together with `blueprint=jupyter` shows the workspaces whose blueprint has changed since they were created; see [Changing a blueprint](/user-guide/administration/blueprints#changing-a-blueprint).
+- `blueprint_outdated=true` together with `blueprint=jupyter` shows the workspaces whose blueprint has changed since they were created; see [Changing a blueprint](/user-guide/administration/workspaces/blueprints#changing-a-blueprint).
 
 This list remembers its own filter, sort and page, apart from your own list. Select the heading of **Username** or **Org** to sort by it, as with the other columns.
 

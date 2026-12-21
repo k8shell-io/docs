@@ -119,7 +119,7 @@ rows:
     - "The utilization, memory, temperature and power of the workspace's GPUs."
   - - "An organization's **Nodes** tab"
     - "For each node pool, its GPU models and memory sizes, with the number of cards and of slices."
-  - - "**Performance → Usage** in the Console"
+  - - "**Performance → Node usage** in the Console"
     - "Per node, its GPUs and what workspaces were given of them; with GPU metrics, also their memory use and utilization. Also the workspaces waiting for resources."
 `} />
 

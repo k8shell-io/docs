@@ -2,7 +2,7 @@
 sidebar_label: Provisioner
 title: Provisioner Service
 see_also:
-  - label: "Usage (Administration)"
+  - label: "Node usage (Administration)"
     href: /user-guide/administration/monitoring/usage
 ---
 

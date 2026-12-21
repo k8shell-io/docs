@@ -24,7 +24,7 @@ A workspace is your own Linux environment in a Kubernetes cluster, created from 
 - **Connecting:** [SSH](/user-guide/workspaces/connecting/), forwarding, file transfer and [VS Code](/user-guide/workspaces/connecting/vscode).
 - **Working in a Workspace:** [storage](/user-guide/workspaces/working/storage), containers, git, environment, GPUs.
 - **Your Account:** [profile](/user-guide/account/profile), [access tokens](/user-guide/account/access-tokens), sign-ins, sessions.
-- **Administration:** for administrators and organization administrators: [organizations](/user-guide/administration/organizations), [users](/user-guide/administration/users/), [blueprints](/user-guide/administration/blueprints), [workspaces](/user-guide/administration/workspaces/), monitoring and the platform. Start with the [overview](/user-guide/administration/overview).
+- **Administration:** for administrators and organization administrators: [organizations](/user-guide/administration/organizations), [users](/user-guide/administration/users/), [blueprints](/user-guide/administration/workspaces/blueprints), [workspaces](/user-guide/administration/workspaces/), monitoring and the platform. Start with the [overview](/user-guide/administration/overview).
 
 Start with [Signing In](/user-guide/sign-in), then take [A Tour of the Console](/user-guide/console-tour) and create [Your First Workspace](/user-guide/first-workspace).
 
