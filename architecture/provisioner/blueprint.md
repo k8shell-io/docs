@@ -13,6 +13,8 @@ see_also:
 
 A blueprint is the configuration template from which workspaces are provisioned. It describes everything the Provisioner needs to create a workspace: the container image, compute resources, network policy, persistent volumes, environment variables, and optional services. Blueprints are organized into [inheritance hierarchies](blueprint-manager.md#inheritance-resolution) and can be composed layer by layer, allowing common configuration to be defined once and reused across many concrete blueprints.
 
+Not every setting applies to every kind of workspace: injected workspaces and workspaces in users' clusters go without some. See [Blueprint settings by model](/architecture/workspace/deployment-models#blueprint-settings-by-model).
+
 ## Platform blueprint fields
 
 Platform blueprints are created by platform administrators. A platform blueprint can be *concrete* — directly selectable by users — or a *template* (`isTemplate: true`), which exists only to be inherited from and cannot be provisioned directly. A platform blueprint defines the following fields.

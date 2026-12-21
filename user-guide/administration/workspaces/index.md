@@ -67,8 +67,9 @@ Select **Create** above the list.
 - **Username**: the user who will own the workspace. Pick one or type the username. When the list is filtered to one user, the form starts with that user.
 - **From blueprint**: the blueprints the user's roles grant, not yours.
 - **From repository**: only when the user signed in with a provider that has repositories, such as GitHub. Otherwise the tab is disabled and says *This user's identity provider does not support creating workspaces from a repository.*
+- **Cluster**: when the user has [clusters](/user-guide/administration/infrastructure/clusters) that workspaces may run in, **local** or one of them. A workspace in a user's cluster always belongs to the cluster's owner; see [Workspaces in a Cluster](/user-guide/clusters/workspaces).
 
-Select **Create**. The workspace belongs to the user, as if they had created it. The rest works as in [Creating a Workspace](/user-guide/workspaces/create), including [Into an existing workload](/user-guide/workspaces/create#into-an-existing-workload). Injecting needs the role `developer` for you and for the user.
+Select **Create**. The workspace belongs to the user, as if they had created it. The rest works as in [Creating a Workspace](/user-guide/workspaces/create), including [Into an existing workload](/user-guide/workspaces/create#into-an-existing-workload). Injecting needs the role `developer` for you and for the user. In a user's cluster the user needs the role `clusters` instead, injected or standalone.
 
 ## Another user's workspace page
 

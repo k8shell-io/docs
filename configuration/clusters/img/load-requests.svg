@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="k8c" viewBox="0 0 760 270" role="img" aria-labelledby="t d" style="width:100%;height:auto;max-width:760px">
+<title id="t">Requests a second, all 120 shops</title><desc id="d">Requests answered a second by the 120 shops together, per minute of the two-hour test: between 884 and 1,448, 1,182 in the median minute.</desc>
+<style>
+.k8c { --k8c-1:#257de0; --k8c-2:#f47230; --k8c-3:#00b894; --k8c-text:#191919; --k8c-text2:#666666; --k8c-grid:#e4e4e4; --k8c-axis:#b8b8b8; font-family: var(--ifm-font-family-base, sans-serif); }
+[data-theme='dark'] .k8c { --k8c-1:#338ced !important; --k8c-2:#e76624 !important; --k8c-3:#00a888 !important; --k8c-text:#efefef !important; --k8c-text2:#9c9c9c !important; --k8c-grid:#333333 !important; --k8c-axis:#555555 !important; }
+.k8c .hit { fill: transparent; }
+.k8c .hit:hover { fill: var(--k8c-text2); fill-opacity: .15; }
+</style>
+<line x1="56" x2="590" y1="230.0" y2="230.0" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="234.0" text-anchor="end" font-size="12" fill="var(--k8c-text2)">0</text>
+<line x1="56" x2="590" y1="176.0" y2="176.0" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="180.0" text-anchor="end" font-size="12" fill="var(--k8c-text2)">400</text>
+<line x1="56" x2="590" y1="122.0" y2="122.0" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="126.0" text-anchor="end" font-size="12" fill="var(--k8c-text2)">800</text>
+<line x1="56" x2="590" y1="68.0" y2="68.0" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="72.0" text-anchor="end" font-size="12" fill="var(--k8c-text2)">1,200</text>
+<line x1="56" x2="590" y1="14.0" y2="14.0" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="18.0" text-anchor="end" font-size="12" fill="var(--k8c-text2)">1,600</text>
+<line x1="56" x2="590" y1="230" y2="230" stroke="var(--k8c-axis)" stroke-width="1"/>
+<line x1="56.0" x2="56.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="56.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">0</text>
+<line x1="145.0" x2="145.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="145.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">20</text>
+<line x1="234.0" x2="234.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="234.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">40</text>
+<line x1="323.0" x2="323.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="323.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">60</text>
+<line x1="412.0" x2="412.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="412.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">80</text>
+<line x1="501.0" x2="501.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="501.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">100</text>
+<line x1="590.0" x2="590.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="590.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">120</text>
+<text x="323.0" y="266" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">minutes into the test</text>
+<polyline points="60.5,110.7 64.9,86.1 69.3,76.5 73.8,79.3 78.2,60.2 82.7,45.1 87.2,60.6 91.6,86.9 96.0,85.8 100.5,70.4 105.0,49.0 109.4,59.8 113.8,50.0 118.3,58.0 122.8,70.4 127.2,56.9 131.7,65.4 136.1,71.6 140.6,64.5 145.0,71.9 149.4,61.0 153.9,76.8 158.3,92.8 162.8,100.4 167.2,94.6 171.7,73.8 176.2,66.9 180.6,51.1 185.1,57.1 189.5,64.1 193.9,67.7 198.4,67.7 202.8,52.7 207.3,67.2 211.8,57.6 216.2,67.2 220.7,54.6 225.1,34.7 229.6,47.8 234.0,62.2 238.4,77.9 242.9,78.8 247.3,74.5 251.8,83.5 256.2,84.9 260.7,88.2 265.1,82.0 269.6,94.9 274.1,81.8 278.5,70.0 282.9,54.1 287.4,71.1 291.9,65.8 296.3,96.8 300.8,91.5 305.2,59.2 309.6,51.7 314.1,45.3 318.6,43.6 323.0,40.9 327.4,41.7 331.9,71.6 336.4,78.8 340.8,76.1 345.2,75.3 349.7,69.8 354.1,66.5 358.6,39.1 363.1,56.1 367.5,62.1 371.9,72.2 376.4,72.1 380.9,59.5 385.3,53.6 389.8,57.9 394.2,34.5 398.6,45.6 403.1,36.7 407.6,56.4 412.0,48.3 416.4,61.4 420.9,79.6 425.4,76.6 429.8,71.6 434.2,78.4 438.7,85.6 443.1,83.1 447.6,85.8 452.1,70.8 456.5,75.3 460.9,83.7 465.4,84.9 469.9,76.6 474.3,81.2 478.8,76.2 483.2,88.4 487.6,86.1 492.1,93.4 496.6,98.9 501.0,84.9 505.4,83.3 509.9,77.4 514.4,69.9 518.8,84.6 523.2,70.7 527.7,71.8 532.1,76.1 536.6,61.4 541.0,50.0 545.5,45.9 550.0,68.5 554.4,70.6 558.9,74.2 563.3,62.3 567.8,45.7 572.2,53.2 576.6,75.2 581.1,79.5 585.5,64.8 590.0,67.3" fill="none" stroke="var(--k8c-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="598" x2="610" y1="67.3" y2="67.3" stroke="var(--k8c-1)" stroke-width="2"/>
+<text x="615" y="71.3" font-size="12" fill="var(--k8c-text)">All shops</text>
+<rect class="hit" x="58.2" y="14" width="4.5" height="216"><title>minute 1: All shops: 884 requests/s</title></rect>
+<rect class="hit" x="62.7" y="14" width="4.5" height="216"><title>minute 2: All shops: 1,066 requests/s</title></rect>
+<rect class="hit" x="67.1" y="14" width="4.5" height="216"><title>minute 3: All shops: 1,137 requests/s</title></rect>
+<rect class="hit" x="71.6" y="14" width="4.5" height="216"><title>minute 4: All shops: 1,116 requests/s</title></rect>
+<rect class="hit" x="76.0" y="14" width="4.5" height="216"><title>minute 5: All shops: 1,258 requests/s</title></rect>
+<rect class="hit" x="80.5" y="14" width="4.5" height="216"><title>minute 6: All shops: 1,370 requests/s</title></rect>
+<rect class="hit" x="84.9" y="14" width="4.5" height="216"><title>minute 7: All shops: 1,255 requests/s</title></rect>
+<rect class="hit" x="89.4" y="14" width="4.5" height="216"><title>minute 8: All shops: 1,060 requests/s</title></rect>
+<rect class="hit" x="93.8" y="14" width="4.5" height="216"><title>minute 9: All shops: 1,068 requests/s</title></rect>
+<rect class="hit" x="98.3" y="14" width="4.5" height="216"><title>minute 10: All shops: 1,182 requests/s</title></rect>
+<rect class="hit" x="102.7" y="14" width="4.5" height="216"><title>minute 11: All shops: 1,341 requests/s</title></rect>
+<rect class="hit" x="107.2" y="14" width="4.5" height="216"><title>minute 12: All shops: 1,261 requests/s</title></rect>
+<rect class="hit" x="111.6" y="14" width="4.5" height="216"><title>minute 13: All shops: 1,333 requests/s</title></rect>
+<rect class="hit" x="116.1" y="14" width="4.5" height="216"><title>minute 14: All shops: 1,274 requests/s</title></rect>
+<rect class="hit" x="120.5" y="14" width="4.5" height="216"><title>minute 15: All shops: 1,182 requests/s</title></rect>
+<rect class="hit" x="125.0" y="14" width="4.5" height="216"><title>minute 16: All shops: 1,282 requests/s</title></rect>
+<rect class="hit" x="129.4" y="14" width="4.5" height="216"><title>minute 17: All shops: 1,219 requests/s</title></rect>
+<rect class="hit" x="133.9" y="14" width="4.5" height="216"><title>minute 18: All shops: 1,173 requests/s</title></rect>
+<rect class="hit" x="138.3" y="14" width="4.5" height="216"><title>minute 19: All shops: 1,226 requests/s</title></rect>
+<rect class="hit" x="142.8" y="14" width="4.5" height="216"><title>minute 20: All shops: 1,171 requests/s</title></rect>
+<rect class="hit" x="147.2" y="14" width="4.5" height="216"><title>minute 21: All shops: 1,252 requests/s</title></rect>
+<rect class="hit" x="151.7" y="14" width="4.5" height="216"><title>minute 22: All shops: 1,135 requests/s</title></rect>
+<rect class="hit" x="156.1" y="14" width="4.5" height="216"><title>minute 23: All shops: 1,016 requests/s</title></rect>
+<rect class="hit" x="160.6" y="14" width="4.5" height="216"><title>minute 24: All shops: 960 requests/s</title></rect>
+<rect class="hit" x="165.0" y="14" width="4.5" height="216"><title>minute 25: All shops: 1,003 requests/s</title></rect>
+<rect class="hit" x="169.5" y="14" width="4.5" height="216"><title>minute 26: All shops: 1,157 requests/s</title></rect>
+<rect class="hit" x="173.9" y="14" width="4.5" height="216"><title>minute 27: All shops: 1,208 requests/s</title></rect>
+<rect class="hit" x="178.4" y="14" width="4.5" height="216"><title>minute 28: All shops: 1,325 requests/s</title></rect>
+<rect class="hit" x="182.8" y="14" width="4.5" height="216"><title>minute 29: All shops: 1,281 requests/s</title></rect>
+<rect class="hit" x="187.3" y="14" width="4.5" height="216"><title>minute 30: All shops: 1,229 requests/s</title></rect>
+<rect class="hit" x="191.7" y="14" width="4.5" height="216"><title>minute 31: All shops: 1,202 requests/s</title></rect>
+<rect class="hit" x="196.2" y="14" width="4.5" height="216"><title>minute 32: All shops: 1,202 requests/s</title></rect>
+<rect class="hit" x="200.6" y="14" width="4.5" height="216"><title>minute 33: All shops: 1,313 requests/s</title></rect>
+<rect class="hit" x="205.1" y="14" width="4.5" height="216"><title>minute 34: All shops: 1,206 requests/s</title></rect>
+<rect class="hit" x="209.5" y="14" width="4.5" height="216"><title>minute 35: All shops: 1,277 requests/s</title></rect>
+<rect class="hit" x="214.0" y="14" width="4.5" height="216"><title>minute 36: All shops: 1,206 requests/s</title></rect>
+<rect class="hit" x="218.4" y="14" width="4.5" height="216"><title>minute 37: All shops: 1,299 requests/s</title></rect>
+<rect class="hit" x="222.9" y="14" width="4.5" height="216"><title>minute 38: All shops: 1,447 requests/s</title></rect>
+<rect class="hit" x="227.3" y="14" width="4.5" height="216"><title>minute 39: All shops: 1,350 requests/s</title></rect>
+<rect class="hit" x="231.8" y="14" width="4.5" height="216"><title>minute 40: All shops: 1,243 requests/s</title></rect>
+<rect class="hit" x="236.2" y="14" width="4.5" height="216"><title>minute 41: All shops: 1,127 requests/s</title></rect>
+<rect class="hit" x="240.7" y="14" width="4.5" height="216"><title>minute 42: All shops: 1,120 requests/s</title></rect>
+<rect class="hit" x="245.1" y="14" width="4.5" height="216"><title>minute 43: All shops: 1,152 requests/s</title></rect>
+<rect class="hit" x="249.6" y="14" width="4.5" height="216"><title>minute 44: All shops: 1,085 requests/s</title></rect>
+<rect class="hit" x="254.0" y="14" width="4.5" height="216"><title>minute 45: All shops: 1,075 requests/s</title></rect>
+<rect class="hit" x="258.5" y="14" width="4.5" height="216"><title>minute 46: All shops: 1,050 requests/s</title></rect>
+<rect class="hit" x="262.9" y="14" width="4.5" height="216"><title>minute 47: All shops: 1,096 requests/s</title></rect>
+<rect class="hit" x="267.4" y="14" width="4.5" height="216"><title>minute 48: All shops: 1,001 requests/s</title></rect>
+<rect class="hit" x="271.8" y="14" width="4.5" height="216"><title>minute 49: All shops: 1,098 requests/s</title></rect>
+<rect class="hit" x="276.3" y="14" width="4.5" height="216"><title>minute 50: All shops: 1,185 requests/s</title></rect>
+<rect class="hit" x="280.7" y="14" width="4.5" height="216"><title>minute 51: All shops: 1,303 requests/s</title></rect>
+<rect class="hit" x="285.2" y="14" width="4.5" height="216"><title>minute 52: All shops: 1,177 requests/s</title></rect>
+<rect class="hit" x="289.6" y="14" width="4.5" height="216"><title>minute 53: All shops: 1,216 requests/s</title></rect>
+<rect class="hit" x="294.1" y="14" width="4.5" height="216"><title>minute 54: All shops: 987 requests/s</title></rect>
+<rect class="hit" x="298.5" y="14" width="4.5" height="216"><title>minute 55: All shops: 1,026 requests/s</title></rect>
+<rect class="hit" x="303.0" y="14" width="4.5" height="216"><title>minute 56: All shops: 1,265 requests/s</title></rect>
+<rect class="hit" x="307.4" y="14" width="4.5" height="216"><title>minute 57: All shops: 1,321 requests/s</title></rect>
+<rect class="hit" x="311.9" y="14" width="4.5" height="216"><title>minute 58: All shops: 1,368 requests/s</title></rect>
+<rect class="hit" x="316.3" y="14" width="4.5" height="216"><title>minute 59: All shops: 1,381 requests/s</title></rect>
+<rect class="hit" x="320.8" y="14" width="4.5" height="216"><title>minute 60: All shops: 1,401 requests/s</title></rect>
+<rect class="hit" x="325.2" y="14" width="4.5" height="216"><title>minute 61: All shops: 1,395 requests/s</title></rect>
+<rect class="hit" x="329.7" y="14" width="4.5" height="216"><title>minute 62: All shops: 1,173 requests/s</title></rect>
+<rect class="hit" x="334.1" y="14" width="4.5" height="216"><title>minute 63: All shops: 1,120 requests/s</title></rect>
+<rect class="hit" x="338.6" y="14" width="4.5" height="216"><title>minute 64: All shops: 1,140 requests/s</title></rect>
+<rect class="hit" x="343.0" y="14" width="4.5" height="216"><title>minute 65: All shops: 1,146 requests/s</title></rect>
+<rect class="hit" x="347.5" y="14" width="4.5" height="216"><title>minute 66: All shops: 1,187 requests/s</title></rect>
+<rect class="hit" x="351.9" y="14" width="4.5" height="216"><title>minute 67: All shops: 1,211 requests/s</title></rect>
+<rect class="hit" x="356.4" y="14" width="4.5" height="216"><title>minute 68: All shops: 1,414 requests/s</title></rect>
+<rect class="hit" x="360.8" y="14" width="4.5" height="216"><title>minute 69: All shops: 1,288 requests/s</title></rect>
+<rect class="hit" x="365.3" y="14" width="4.5" height="216"><title>minute 70: All shops: 1,244 requests/s</title></rect>
+<rect class="hit" x="369.7" y="14" width="4.5" height="216"><title>minute 71: All shops: 1,169 requests/s</title></rect>
+<rect class="hit" x="374.2" y="14" width="4.5" height="216"><title>minute 72: All shops: 1,170 requests/s</title></rect>
+<rect class="hit" x="378.6" y="14" width="4.5" height="216"><title>minute 73: All shops: 1,263 requests/s</title></rect>
+<rect class="hit" x="383.1" y="14" width="4.5" height="216"><title>minute 74: All shops: 1,307 requests/s</title></rect>
+<rect class="hit" x="387.5" y="14" width="4.5" height="216"><title>minute 75: All shops: 1,275 requests/s</title></rect>
+<rect class="hit" x="392.0" y="14" width="4.5" height="216"><title>minute 76: All shops: 1,448 requests/s</title></rect>
+<rect class="hit" x="396.4" y="14" width="4.5" height="216"><title>minute 77: All shops: 1,366 requests/s</title></rect>
+<rect class="hit" x="400.9" y="14" width="4.5" height="216"><title>minute 78: All shops: 1,432 requests/s</title></rect>
+<rect class="hit" x="405.3" y="14" width="4.5" height="216"><title>minute 79: All shops: 1,286 requests/s</title></rect>
+<rect class="hit" x="409.8" y="14" width="4.5" height="216"><title>minute 80: All shops: 1,346 requests/s</title></rect>
+<rect class="hit" x="414.2" y="14" width="4.5" height="216"><title>minute 81: All shops: 1,249 requests/s</title></rect>
+<rect class="hit" x="418.7" y="14" width="4.5" height="216"><title>minute 82: All shops: 1,114 requests/s</title></rect>
+<rect class="hit" x="423.1" y="14" width="4.5" height="216"><title>minute 83: All shops: 1,136 requests/s</title></rect>
+<rect class="hit" x="427.6" y="14" width="4.5" height="216"><title>minute 84: All shops: 1,173 requests/s</title></rect>
+<rect class="hit" x="432.0" y="14" width="4.5" height="216"><title>minute 85: All shops: 1,123 requests/s</title></rect>
+<rect class="hit" x="436.5" y="14" width="4.5" height="216"><title>minute 86: All shops: 1,070 requests/s</title></rect>
+<rect class="hit" x="440.9" y="14" width="4.5" height="216"><title>minute 87: All shops: 1,088 requests/s</title></rect>
+<rect class="hit" x="445.4" y="14" width="4.5" height="216"><title>minute 88: All shops: 1,068 requests/s</title></rect>
+<rect class="hit" x="449.8" y="14" width="4.5" height="216"><title>minute 89: All shops: 1,179 requests/s</title></rect>
+<rect class="hit" x="454.3" y="14" width="4.5" height="216"><title>minute 90: All shops: 1,146 requests/s</title></rect>
+<rect class="hit" x="458.7" y="14" width="4.5" height="216"><title>minute 91: All shops: 1,084 requests/s</title></rect>
+<rect class="hit" x="463.2" y="14" width="4.5" height="216"><title>minute 92: All shops: 1,075 requests/s</title></rect>
+<rect class="hit" x="467.6" y="14" width="4.5" height="216"><title>minute 93: All shops: 1,136 requests/s</title></rect>
+<rect class="hit" x="472.1" y="14" width="4.5" height="216"><title>minute 94: All shops: 1,102 requests/s</title></rect>
+<rect class="hit" x="476.5" y="14" width="4.5" height="216"><title>minute 95: All shops: 1,139 requests/s</title></rect>
+<rect class="hit" x="481.0" y="14" width="4.5" height="216"><title>minute 96: All shops: 1,049 requests/s</title></rect>
+<rect class="hit" x="485.4" y="14" width="4.5" height="216"><title>minute 97: All shops: 1,066 requests/s</title></rect>
+<rect class="hit" x="489.9" y="14" width="4.5" height="216"><title>minute 98: All shops: 1,012 requests/s</title></rect>
+<rect class="hit" x="494.3" y="14" width="4.5" height="216"><title>minute 99: All shops: 971 requests/s</title></rect>
+<rect class="hit" x="498.8" y="14" width="4.5" height="216"><title>minute 100: All shops: 1,075 requests/s</title></rect>
+<rect class="hit" x="503.2" y="14" width="4.5" height="216"><title>minute 101: All shops: 1,087 requests/s</title></rect>
+<rect class="hit" x="507.7" y="14" width="4.5" height="216"><title>minute 102: All shops: 1,130 requests/s</title></rect>
+<rect class="hit" x="512.1" y="14" width="4.5" height="216"><title>minute 103: All shops: 1,186 requests/s</title></rect>
+<rect class="hit" x="516.6" y="14" width="4.5" height="216"><title>minute 104: All shops: 1,077 requests/s</title></rect>
+<rect class="hit" x="521.0" y="14" width="4.5" height="216"><title>minute 105: All shops: 1,180 requests/s</title></rect>
+<rect class="hit" x="525.5" y="14" width="4.5" height="216"><title>minute 106: All shops: 1,172 requests/s</title></rect>
+<rect class="hit" x="529.9" y="14" width="4.5" height="216"><title>minute 107: All shops: 1,140 requests/s</title></rect>
+<rect class="hit" x="534.4" y="14" width="4.5" height="216"><title>minute 108: All shops: 1,249 requests/s</title></rect>
+<rect class="hit" x="538.8" y="14" width="4.5" height="216"><title>minute 109: All shops: 1,333 requests/s</title></rect>
+<rect class="hit" x="543.3" y="14" width="4.5" height="216"><title>minute 110: All shops: 1,364 requests/s</title></rect>
+<rect class="hit" x="547.7" y="14" width="4.5" height="216"><title>minute 111: All shops: 1,196 requests/s</title></rect>
+<rect class="hit" x="552.2" y="14" width="4.5" height="216"><title>minute 112: All shops: 1,181 requests/s</title></rect>
+<rect class="hit" x="556.6" y="14" width="4.5" height="216"><title>minute 113: All shops: 1,154 requests/s</title></rect>
+<rect class="hit" x="561.1" y="14" width="4.5" height="216"><title>minute 114: All shops: 1,242 requests/s</title></rect>
+<rect class="hit" x="565.5" y="14" width="4.5" height="216"><title>minute 115: All shops: 1,365 requests/s</title></rect>
+<rect class="hit" x="570.0" y="14" width="4.5" height="216"><title>minute 116: All shops: 1,310 requests/s</title></rect>
+<rect class="hit" x="574.4" y="14" width="4.5" height="216"><title>minute 117: All shops: 1,147 requests/s</title></rect>
+<rect class="hit" x="578.9" y="14" width="4.5" height="216"><title>minute 118: All shops: 1,115 requests/s</title></rect>
+<rect class="hit" x="583.3" y="14" width="4.5" height="216"><title>minute 119: All shops: 1,224 requests/s</title></rect>
+<rect class="hit" x="587.8" y="14" width="4.5" height="216"><title>minute 120: All shops: 1,205 requests/s</title></rect>
+</svg>

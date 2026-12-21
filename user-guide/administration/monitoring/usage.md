@@ -81,7 +81,7 @@ A waiting workspace you may not see by name appears as **Other workspace**, with
 
 Some figures need extra permissions in the cluster. When the page can't read them, an info box lists what is missing, for example the nodes' own usage or the requests of the pods that aren't workspaces, and the tiles count what is known. Opened while node usage is off, the page says *Node usage is not enabled in this installation.*
 
-Node usage is off by default. It is turned on with the chart value `provisioner.nodeUsage.enabled`, and its parts with `nodeMetrics`, `otherPods` and `gpuMetrics`. See [provisioner.nodeUsage](/configuration/helm-charts/service-values#provisionernodeusage), the [permissions](/installation/permissions#features-that-need-cluster-wide-permissions) they need and, for GPUs, [Node usage and GPU metrics](/configuration/basic-configuration/gpus#node-usage-and-gpu-metrics).
+Node usage is off by default. It is turned on with the chart value `provisioner.nodeUsage.enabled`, and its parts with `nodeMetrics`, `otherPods` and `gpuMetrics`. See [provisioner.nodeUsage](/configuration/helm-charts/service-values#provisionernodeusage), the [permissions](/installation/permissions#features-that-need-cluster-wide-permissions) they need and, for GPUs, [Node usage and GPU metrics](/configuration/workspaces/gpus#node-usage-and-gpu-metrics).
 
 ## Organization administrators
 

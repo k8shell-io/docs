@@ -58,7 +58,7 @@ columns:
         optional: true
       - label: Kamaji
         optional: true
-        link: /architecture/provisioner/clusters
+        link: /architecture/clusters/
       - label: Sveltos
         optional: true
-        link: /architecture/provisioner/clusters
+        link: /architecture/clusters/

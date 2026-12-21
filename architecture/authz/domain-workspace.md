@@ -44,6 +44,8 @@ rows:
     - "\`catalog\` when the blueprint comes from the blueprint catalog, \`git\` when it comes from a k8shell file in a git repository. Set by the server, never by the client. Required."
   - - "\`context.workload_name\`, \`context.workload_namespace\`, \`context.workload_kind\`"
     - "The target workload. Required in \`inject\` mode."
+  - - "\`context.cluster\`"
+    - "The ID of the owner's [cluster](/architecture/clusters/workspaces) the workspace is created in, in either mode. Absent for the k8shell cluster."
   - - "Obligation \`patch:<json-pointer>\`"
     - "A value to write into the blueprint at that path, for example \`patch:/securityContext/privileged\` = \`false\`."
 `} />
@@ -66,6 +68,8 @@ rows:
     - "\`standalone\` or \`inject\`. Required."
   - - "\`context.source\`"
     - "\`catalog\` or \`git\`. Required."
+  - - "\`context.cluster\`"
+    - "The ID of the owner's cluster the workspace is created in. Absent for the k8shell cluster."
 `} />
 
 ### `workspace:list`
@@ -142,6 +146,7 @@ The web proxy to a workspace's published ports is not part of these contracts: i
 - **Updates** of CPU, memory, network and schedule: only admins, and org-admins in their own organization.
 - **Force start:** admins; org-admins and `<group>-admins` for the workspaces they manage and their own.
 - **Inject mode** needs the `developer` role (for `workspace:create`, the owner must have it).
+- **In a cluster** (`context.cluster`), injected or standalone, the owner needs the role `clusters` instead of `developer`; admins are exempt. The cluster itself is checked with [`cluster:workspace`](#clusterworkspace).
 - **Git as the blueprint source** needs the `git-workspace` role (for `workspace:create`, the owner must have it).
 - **Catalog blueprints** must be assigned to the owner, through their roles.
 - **Privileged containers:** for users who are not admins or org-admins, the Provisioner sets `securityContext.privileged` to `false`.
@@ -233,7 +238,7 @@ rows:
 
 ## Cluster
 
-The **Cluster** domain (Rego package `cluster`) covers [clusters](/architecture/provisioner/clusters). Every contract has `resource.type` `cluster`, the cluster id in `resource.id` (empty for `cluster:create` and `cluster:list`) and its owner in `resource.attributes.owner`.
+The **Cluster** domain (Rego package `cluster`) covers [clusters](/architecture/clusters/). Every contract has `resource.type` `cluster`, the cluster id in `resource.id` (empty for `cluster:create` and `cluster:list`) and its owner in `resource.attributes.owner`.
 
 ### `cluster:create`
 
@@ -274,6 +279,12 @@ rows:
   - - "\`cluster:delete\`"
     - "Deleting the cluster."
 `} />
+
+### `cluster:workspace`
+
+<CallerBadge services="API Server" />
+
+Decides who may create a [workspace in the cluster](/architecture/clusters/workspaces), injected or standalone, and list the cluster's namespaces and workloads for it. Same resource as the actions above, no context. The workspace always belongs to the cluster's owner: the API Server refuses any other owner, whatever the policy allows.
 
 ### `cluster:list`
 
@@ -319,14 +330,15 @@ Which plans a user may create clusters from isn't a policy decision: the API Ser
 
 - **Users with the role `clusters`** may create clusters for themselves, get their kubeconfig and open their Ingresses in the browser.
 - **Owners** may see and delete their clusters, also after the role was taken away.
-- **Org-admins** may create, see, delete and get the kubeconfig of the clusters of their organization's users, whether or not the user has the role; administrators' clusters are off limits to them.
+- **Org-admins** may create, see, delete, get the kubeconfig of and create workspaces in the clusters of their organization's users, whether or not the user has the role; administrators' clusters are off limits to them.
 - **Admins** may do everything except open other users' Ingresses: `cluster:proxy` is for the owner only.
+- **Workspaces in a cluster** (`cluster:workspace`): the owner with the role `clusters`; org-admins and admins create them on the owner's behalf, but `workspace:create` still needs the role for the owner.
 - **Listing:** users list their own clusters, org-admins those of their organization, admins all.
 - **Plans:** admins list and manage the plans of every organization, org-admins those of their own.
 
 ## Machine
 
-The **Machine** domain (Rego package `machine`) covers [machines](/architecture/provisioner/clusters#machines), the hosts an organization brings for its clusters. Every contract has `resource.type` `machine`, the machine id in `resource.id` (empty for `machine:list` and `machine:register`) and its organization in `resource.attributes.org`. No context.
+The **Machine** domain (Rego package `machine`) covers [machines](/architecture/clusters/machines), the hosts an organization brings for its clusters. Every contract has `resource.type` `machine`, the machine id in `resource.id` (empty for `machine:list` and `machine:register`) and its organization in `resource.attributes.org`. No context.
 
 ### `machine:register`, `machine:read`, `machine:update`, `machine:delete`, `machine:enrol`
 

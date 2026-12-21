@@ -67,7 +67,7 @@ On clusters with Cilium, workspaces also need CiliumNetworkPolicies, which Ciliu
 
 ## Clusters
 
-[Clusters](/configuration/basic-configuration/clusters) need no cluster-wide RBAC of k8shell's own, but they need [Kamaji](https://kamaji.clastix.io/) in the cluster, and [Sveltos](https://projectsveltos.github.io/sveltos/) for plans with add-ons. A cluster administrator installs those. In the workspace namespaces, the Provisioner then also gets these rights:
+[Clusters](/configuration/clusters/) need no cluster-wide RBAC of k8shell's own, but they need [Kamaji](https://kamaji.clastix.io/) in the cluster, and [Sveltos](https://projectsveltos.github.io/sveltos/) for plans with add-ons. A cluster administrator installs those. In the workspace namespaces, the Provisioner then also gets these rights:
 
 - Kamaji's `TenantControlPlanes`: the clusters' control planes.
 - `EndpointSlices`: the workers behind each cluster's ingress Service.

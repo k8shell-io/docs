@@ -45,7 +45,7 @@ nodes:
     category: infra
     at: [29.5, 10.5]
     size: [8.5, 3.5]
-    link: /architecture/provisioner/clusters#machines
+    link: /architecture/clusters/machines
   - id: workspace
     label: Workspace
     sub: pod, apps
@@ -66,7 +66,7 @@ nodes:
     category: workspace
     at: [29.5, 17.5]
     size: [8.5, 3.5]
-    link: /architecture/provisioner/clusters
+    link: /architecture/clusters/
   - id: blueprint
     label: Blueprint
     sub: global, org, custom
@@ -87,7 +87,7 @@ nodes:
     category: core
     at: [29.5, 24.5]
     size: [8.5, 3.5]
-    link: /architecture/provisioner/clusters#plans
+    link: /architecture/clusters#plans
 groups:
   - label: k8shell installation
     at: [0, 0]

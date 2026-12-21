@@ -10,7 +10,7 @@ The [Podman sidecar](/architecture/workspace/podman-sidecar) runs the Podman eng
 ## Add Podman to a blueprint
 
 :::NumberedList
-* **Workspace image.** Use an image with a Docker client or `podman-remote`: the sidecar runs the engine, the workspace container only the client. See [Container Images](./container-images).
+* **Workspace image.** Use an image with a Docker client or `podman-remote`: the sidecar runs the engine, the workspace container only the client. See [Container Images](/configuration/workspaces/container-images).
 * **Profile.** Enable the sidecar and choose a profile: `rootless`, `privileged` or `kata`. See [Choose a profile](#choose-a-profile).
 * **Graph storage.** Give Podman a volume named `graphdb` for its images and containers; otherwise they fill the sidecar's ephemeral storage.
 * **Access.** Grant the blueprint to the roles that may use it, in the Console. See [Roles](/architecture/identity/user-management#roles).
@@ -88,4 +88,4 @@ env:
 ## Registries
 
 - **Credentials.** Users add registry credentials in the Console. The workspace's `~/.docker/config.json` uses the k8shell credential store, so `docker pull` and `docker push` find them without `docker login`. See [Credential helpers](/architecture/identity/credential-helpers#workspace-setup).
-- **Private CA.** The CA certificate in `provisioner.privateRegistry.cert` is mounted into the sidecar. See [Registry with a private CA](./container-images#registry-with-a-private-ca).
+- **Private CA.** The CA certificate in `provisioner.privateRegistry.cert` is mounted into the sidecar. See [Registry with a private CA](/configuration/workspaces/container-images#registry-with-a-private-ca).

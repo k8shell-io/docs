@@ -10,6 +10,8 @@ see_also:
     href: /architecture/provisioner/workload-injection
   - label: Standalone Pod
     href: /architecture/provisioner/standalone-pod
+  - label: Workspaces in a Cluster
+    href: /user-guide/clusters/workspaces
 ---
 
 # Creating a Workspace
@@ -53,12 +55,18 @@ The tab is available only if you signed in with an identity provider that suppor
 
 **Git repositories** in the user menu lists the repositories you can reach. Its **Create a workspace from this repository** button opens this tab with the owner and name filled in.
 
+## In one of your clusters
+
+When you have a [cluster](/user-guide/clusters/) that workspaces may run in, the page starts with a **Cluster** field. **local**, chosen at first, is this installation. Choose one of your clusters to create the workspace there instead: standalone, or injected into one of its workloads below. The field's hint says what a standalone workspace goes without in a cluster. See [Workspaces in a Cluster](/user-guide/clusters/workspaces).
+
 ## Into an existing workload
 
 If your roles allow it, the page also shows **Inject into an existing workload**. Turn it on to add the workspace to a running Deployment, StatefulSet or DaemonSet instead of creating a pod of its own:
 
 - **Namespace:** the namespace of the workload.
 - **Workload:** the workload. A workload with an injected workspace already says *Already has an injected workspace*.
+
+With one of your clusters chosen in **Cluster**, the namespaces and workloads are those of that cluster, and the switch is there whenever you may use the cluster.
 
 A workload with several replicas gets one workspace per replica; the page warns about it. See [Deployment Models](/architecture/workspace/deployment-models#injection-into-an-existing-workload) and [Workload Injection](/architecture/provisioner/workload-injection).
 
@@ -87,6 +95,8 @@ rows:
     - "The message says by how much. Stop or terminate another workspace, or ask your administrator for a larger quota."
   - - "The installation has reached its limit of workspaces per organization"
     - "Terminate a workspace you no longer need, or ask your administrator."
+  - - "The cluster isn't ready, or can't be reached"
+    - "Wait until the cluster is **Ready** again; see [Statuses](/user-guide/clusters/#statuses)."
   - - "The blueprint's schedule doesn't allow the workspace now"
     - "Try again when the schedule allows it; see [Schedules](/architecture/provisioner/provisioning-flow#schedules)."
   - - "*Failed to submit workspace creation request.*"

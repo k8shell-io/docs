@@ -9,7 +9,7 @@ see_also:
 
 In the injection model the Provisioner patches a running workload, a Deployment, StatefulSet, or DaemonSet, instead of creating a new pod. The workspace container is added to the workload's pod template next to the workload's own containers, sharing their network and process namespaces. Users work on a service right next to it, and with [hot reload](#hot-reload-with-devrun) they can run a new build of the service without rebuilding its image.
 
-Workloads can be injected in the namespaces listed in `provisioner.injectNamespaces` of the Helm chart, or in any namespace with `["*"]`. Injecting needs the `developer` role in the default [authorization policy](/architecture/authz/domain-workspace#workspace). A workload hosts at most one injected workspace at a time; the Console shows who holds it.
+Workloads can be injected in the namespaces listed in `provisioner.injectNamespaces` of the Helm chart, or in any namespace with `["*"]`. Workloads in a user's own cluster are covered in [Workspaces in Clusters](/architecture/clusters/workspaces#injected). Injecting needs the `developer` role in the default [authorization policy](/architecture/authz/domain-workspace#workspace). A workload hosts at most one injected workspace at a time; the Console shows who holds it.
 
 The `workspace` Helm chart renders the workspace's resources, but it is not installed as a Helm release: the Provisioner renders it locally and merges the resources into the workload.
 

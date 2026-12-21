@@ -3,7 +3,7 @@ sidebar_position: 3
 title: Plans
 see_also:
   - label: Plans (configuration)
-    href: /configuration/basic-configuration/clusters#plans
+    href: /configuration/clusters/plans#plans
   - label: Clusters (Administration)
     href: /user-guide/administration/infrastructure/clusters
   - label: Clusters (User Guide)
@@ -27,7 +27,7 @@ columns:
   - header: Where it comes from
 rows:
   - - "Global"
-    - "The chart values (\`provisioner.clusters.plans\`), the same in every organization. Read-only in the Console, except for its roles, which each organization sets for itself. See [Plans](/configuration/basic-configuration/clusters#plans)."
+    - "The chart values (\`provisioner.clusters.plans\`), the same in every organization. Read-only in the Console, except for its roles, which each organization sets for itself. See [Plans](/configuration/clusters/plans#plans)."
   - - "Organization"
     - "Created in the Console or through the API, for one organization. Only its users can use it."
 `} />
@@ -116,12 +116,12 @@ rows:
   - - "**Size and limits**"
     - "**Kubernetes version** and, for each worker, **Cores**, **Memory** and **Disk**; next to them each worker's root disk, process limit and disk I/O limits. An empty limit keeps the default or leaves the worker unlimited."
   - - "**Control plane**"
-    - "The CPU and memory requests and the memory limit of the API server, controller manager and scheduler, as Kubernetes quantities such as \`250m\` or \`512Mi\`. Empty keeps the default; see [Control plane resources](/configuration/basic-configuration/clusters#control-plane-resources)."
+    - "The CPU and memory requests and the memory limit of the API server, controller manager and scheduler, as Kubernetes quantities such as \`250m\` or \`512Mi\`. Empty keeps the default; see [Control plane resources](/configuration/clusters/plans#control-plane-resources)."
 `} />
 
 ![The Size and limits tab](../img/plan-size.light.webp "The Size and limits tab: version and worker size on the left, the worker's limits on the right")
 
-The Kubernetes version needs a node image in the installation; ask the person who runs it which versions there are. The fields are described in [Plans](/configuration/basic-configuration/clusters#plans).
+The Kubernetes version needs a node image in the installation; ask the person who runs it which versions there are. The fields are described in [Plans](/configuration/clusters/plans#plans).
 
 ### Roles
 

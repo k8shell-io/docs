@@ -102,4 +102,4 @@ To pull from and push to a private registry, add a registry credential in the Co
 
 A server in a container, once it's on a port of the workspace, opens in the Console like any other port. See [Applications](/user-guide/workspaces/workspace-home/applications#connect-to-app).
 
-For the administrator's side, see [Configuring Podman](/configuration/basic-configuration/configuring-podman).
+For the administrator's side, see [Configuring Podman](/configuration/workspaces/configuring-podman).
