@@ -77,4 +77,4 @@ rows:
     - "See and delete their own clusters, but not use them."
 `} />
 
-These are the default [authorization policies](/architecture/authz/domain-workspace#cluster); your installation can change them. Give users the role `clusters` on their **Roles** tab, or through an onboarding rule; see [Roles](/user-guide/administration/users#roles).
+These are the default [authorization policies](/architecture/authz/domain-workspace#cluster); your installation can change them. Give users the role `clusters` on their **Roles** tab, or through an onboarding rule; see [Roles](/user-guide/administration/users#roles). Workspaces in a user's clusters need the role `cluster-standalone` or `cluster-inject` instead; see [Workspaces in a Cluster](/user-guide/clusters/workspaces).

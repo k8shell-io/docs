@@ -17,6 +17,10 @@ An installation made with the [Quick Start](quickstart.md) is upgraded by runnin
 
 Keep the SSH Proxy's host key, the JWT signing key and the database and NATS passwords the same across upgrades. Each release's notes, in [Releases](/releases), list what changes and what to do before upgrading.
 
+## From 26.11.3
+
+- **Roles for creating workspaces.** Creating a workspace needs a role for where and how it runs: `local-standalone` or `local-inject` in the k8shell cluster, `cluster-standalone` or `cluster-inject` in a user's cluster. The chart creates the roles, but existing users don't get them and there is no migration: give them to your users, and add them to your onboarding rules, so that users can go on creating workspaces. `developer` no longer allows anything, and `clusters` no longer allows workspaces in clusters; remove them where they're not needed. Administrators need none of the new roles. The administrator in the chart's default `identity.users` has only the role `admin`.
+
 ## From 26.11.2 to 26.11.3
 
 - **Workspaces move to organization namespaces.** Standalone workspaces now run in a namespace per organization, `<target namespace>-<organization>`. Workspaces created by an earlier version keep running in the old shared namespace, but are no longer listed or managed, and the Provisioner warns about them at startup; there is no migration. Before upgrading, let users save what they need from their workspaces, and recreate the workspaces after the upgrade.

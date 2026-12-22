@@ -122,7 +122,7 @@ The agents' certificates are valid for `agentIssuer.duration`, `2160h` (90 days)
 :::NumberedList
 * **Prepare the certificates.** Create the agents' issuer and the Provisioner's client certificate; see [Certificates](#certificates).
 * **Configure the chart.** Set `provisioner.clusters`, at least `agentIssuer`, `controlPlane` and `images`, and the global `plans`, as in the example below.
-* **Grant the role.** The chart creates the role `clusters`. Give it to the users who may create clusters; see [Roles](/user-guide/administration/users#roles).
+* **Grant the roles.** The chart creates the role `clusters`, for creating and using clusters, and the roles `cluster-standalone` and `cluster-inject`, for workspaces in them. Give them to the users who may have clusters; see [Roles](/user-guide/administration/users#roles).
 * **Upgrade the release.** **Clusters** appears in the Console for those users, and **Clusters**, **Plans** and **Machines** under **Infrastructure** for administrators.
 * **Make plans available.** In each organization, set the roles that may use the global plans, or add plans of its own, under **Infrastructure → Plans**. A plan without roles is offered to nobody. See [Who may use a plan](/configuration/clusters/plans#who-may-use-a-plan).
 * **Add machines.** Prepare each machine and its agent, register it and let it enrol; see [Machines](/configuration/clusters/machines).

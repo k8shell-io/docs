@@ -27,7 +27,7 @@ A port-forward costs more than a direct connection: in a test, opening a connect
 
 ## Injected
 
-Injection works as described in [Workload Injection](/architecture/provisioner/workload-injection), in the cluster's namespaces instead of `provisioner.injectNamespaces`: all of them except `kube-*` and `projectsveltos`, the add-on installer's. The owner administers the cluster, so the default policy needs the role `clusters` there instead of `developer`.
+Injection works as described in [Workload Injection](/architecture/provisioner/workload-injection), in the cluster's namespaces instead of `provisioner.injectNamespaces`: all of them except `kube-*` and `projectsveltos`, the add-on installer's. The default policy needs the owner's role `cluster-inject` for it, and `cluster-standalone` for a standalone workspace; `local-inject` and `local-standalone` count only in the k8shell cluster. See the [default policy](/architecture/authz/domain-workspace#default-policy).
 
 Only the volumes that live inside the pod, `emptyDir` and `memory`, are kept: local and shared storage are left out, as are GPUs, each with a warning. See [Blueprint settings by model](/architecture/workspace/deployment-models#blueprint-settings-by-model).
 

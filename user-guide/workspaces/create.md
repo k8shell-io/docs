@@ -18,6 +18,8 @@ see_also:
 
 Select **Create** above the workspace list, or the command **Create workspace** in [search](/user-guide/console-tour#search). The page has two tabs, **From blueprint** and **From repository**. **Create** submits the form; **Cancel** leaves without creating anything.
 
+Your roles decide where and how you may create workspaces: in this installation or in [your clusters](#in-one-of-your-clusters), standalone or [injected into a workload](#into-an-existing-workload). Your administrator gives you the roles; see the [default policy](/architecture/authz/domain-workspace#default-policy).
+
 ## From blueprint
 
 **Blueprint** lists the blueprints you may use, each with its description; the first one is chosen already. Type part of a name to narrow the list. See [Blueprint](/architecture/overview/blueprint) for the concept.
@@ -27,7 +29,7 @@ Your administrator gives you blueprints through your roles, so the list shows th
 Instead of the list, the tab can show:
 
 - *No blueprints available for this user.*: none of your roles gives you a blueprint. Ask your administrator.
-- *You are not allowed to create a workspace for this user.*: your installation's policy doesn't let you create workspaces from blueprints.
+- *You are not allowed to create a workspace for this user.*: your roles don't let you create this kind of workspace from blueprints, here or in the chosen cluster.
 
 [Your First Workspace](/user-guide/first-workspace#from-blueprint) shows the list.
 
@@ -66,7 +68,7 @@ If your roles allow it, the page also shows **Inject into an existing workload**
 - **Namespace:** the namespace of the workload.
 - **Workload:** the workload. A workload with an injected workspace already says *Already has an injected workspace*.
 
-With one of your clusters chosen in **Cluster**, the namespaces and workloads are those of that cluster, and the switch is there whenever you may use the cluster.
+With one of your clusters chosen in **Cluster**, the namespaces and workloads are those of that cluster, and the switch is there if your roles allow injecting in your clusters.
 
 A workload with several replicas gets one workspace per replica; the page warns about it. See [Deployment Models](/architecture/workspace/deployment-models#injection-into-an-existing-workload) and [Workload Injection](/architecture/provisioner/workload-injection).
 

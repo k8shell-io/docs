@@ -267,7 +267,7 @@ rows:
 
 #### identity.roles
 
-Global roles that Identity creates at startup if missing, besides the built-in `admin` and `org-admin`. Existing roles are left untouched. The defaults are `developer`, which the default policies allow to inject workspaces into existing workloads, and `git-workspace`, which they allow the repositories and git workspaces of the identity providers. See [Roles](/architecture/identity/user-management#roles).
+Global roles that Identity creates at startup if missing, besides the built-in `admin` and `org-admin`. Existing roles are left untouched. The defaults are `local-standalone` and `local-inject`, which the default policies allow to create workspaces in the k8shell cluster, standalone or injected into existing workloads, and `git-workspace`, which they allow the repositories and git workspaces of the identity providers. With `provisioner.clusters.enabled`, the chart adds `clusters`, `cluster-standalone` and `cluster-inject`, unless they are declared here. See [Roles](/architecture/identity/user-management#roles).
 
 <StandardInlineTable data={`
 columns:
@@ -330,7 +330,7 @@ rows:
   - - "\`shell\`"
     - "Login shell. Not applied yet: every local user gets \`/bin/bash\` ([k8shell#36](https://github.com/k8shell-io/k8shell/issues/36)). Default: \`/bin/bash\`"
   - - "\`roles\`"
-    - "Roles, for example \`admin\` or \`developer\`. Default: none"
+    - "Roles, for example \`admin\` or \`local-standalone\`. Default: none"
   - - "\`organization\`"
     - "Required. One of the organizations of \`identity.organizations\`."
   - - "\`password\`"

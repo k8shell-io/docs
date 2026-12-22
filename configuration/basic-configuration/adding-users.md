@@ -16,7 +16,7 @@ identity:
       uid: 1001
       gid: 1001
       organization: default
-      roles: [admin, developer]
+      roles: [admin]
       sudo: true
       fullname: Administrator
       email: admin@example.com
@@ -27,7 +27,7 @@ identity:
       uid: 1002
       gid: 1002
       organization: default
-      roles: [developer]
+      roles: [local-standalone, local-inject]
       email: alice@example.com
       publicKey: |
         ssh-ed25519 AAAA... alice@laptop
@@ -54,10 +54,57 @@ helm upgrade --install k8shell oci://ghcr.io/k8shell-io/charts/k8shell \
 
 ## Roles
 
-- **`admin`**: administrator of the whole platform.
-- **`org-admin`**: administrator of the user's organization.
-- **`developer`**: may also inject workspaces into existing workloads. Created by the chart (`identity.roles`).
-- **`git-workspace`**: may use the repositories of a git identity provider. Created by the chart.
+The roles a new installation knows, and what the [default policies](/architecture/authz/policy-domains) allow them:
+
+<StandardInlineTable data={`
+columns:
+  - header: Role
+    width: 230px
+  - header: Created by
+    width: 190px
+  - header: Allows by default
+rows:
+  - - "\`admin\`"
+    - "Identity, built in"
+    - "Administrator of the whole platform, with every blueprint."
+  - - "\`org-admin\`"
+    - "Identity, built in"
+    - "Administrator of the user's organization, with every blueprint of it."
+  - - "\`local-standalone\`"
+    - "The chart (\`identity.roles\`)"
+    - "Create workspaces in the k8shell cluster."
+  - - "\`local-inject\`"
+    - "The chart (\`identity.roles\`)"
+    - "Inject workspaces into existing workloads of the k8shell cluster."
+  - - "\`git-workspace\`"
+    - "The chart (\`identity.roles\`)"
+    - "Use the repositories of a git identity provider and create workspaces from them."
+  - - "\`clusters\`"
+    - "The chart, with [clusters](/configuration/clusters/) enabled"
+    - "Create clusters of their own and use them."
+  - - "\`cluster-standalone\`"
+    - "The chart, with clusters enabled"
+    - "Create workspaces in their own clusters."
+  - - "\`cluster-inject\`"
+    - "The chart, with clusters enabled"
+    - "Inject workspaces into workloads of their own clusters."
+  - - "\`<group>-admin\`, \`<group>-user\`"
+    - "You, in an organization"
+    - "A \`<group>-admin\` administers the users of the organization who hold \`<group>-user\`."
+  - - "\`record-shell\`, \`record-exec\`, \`record-tcpip\`, \`record-sftp\`"
+    - "You, in an organization"
+    - "The user's sessions of that type are recorded."
+  - - "\`session-recorder\`"
+    - "You, in an organization"
+    - "Read their own recordings and override the recording of their own workspaces."
+  - - "\`detect-<category>\`, \`detect-all\`"
+    - "You, in an organization"
+    - "Worktrace watches the user's workspaces for that category of threat, or for all."
+`} />
+
+The roles of Identity and the chart are global: they exist in every organization. Roles you create belong to one organization; the default policies recognize the ones above by their names.
+
+A user without one of the workspace roles can't create workspaces. Administrators need none of them, except `git-workspace` for repositories.
 
 Roles that don't exist are dropped from the user. Users can use the blueprints granted to their roles: `admin` and `org-admin` have all of them; grant blueprints to other roles in the Console. See [Roles](/architecture/identity/user-management#roles).
 

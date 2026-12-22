@@ -122,7 +122,7 @@ On the **Profile** tab you change **Full name**, **Email**, **Shell**, **Sudo ac
 
 Roles decide what the user may do and which blueprints they may use; see [Roles](/architecture/identity/user-management#roles). Pick a role in **Available roles** to add it, or select **Remove role** in its row, then select **Save**. Until you save, the **Blueprints** table on the right still shows what the saved roles grant.
 
-**Available roles** offers the roles of the user's organization. Administrators also get the global roles, such as `admin`, `org-admin` and `developer`. To make someone an administrator, see [Administration](/user-guide/administration/overview#giving-someone-a-role).
+**Available roles** offers the roles of the user's organization. Administrators also get the global roles, such as `admin`, `org-admin` and `local-standalone`. To make someone an administrator, see [Administration](/user-guide/administration/overview#giving-someone-a-role).
 
 ### Passwords and lockouts
 

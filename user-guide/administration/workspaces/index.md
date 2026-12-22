@@ -69,7 +69,7 @@ Select **Create** above the list.
 - **From repository**: only when the user signed in with a provider that has repositories, such as GitHub. Otherwise the tab is disabled and says *This user's identity provider does not support creating workspaces from a repository.*
 - **Cluster**: when the user has [clusters](/user-guide/administration/infrastructure/clusters) that workspaces may run in, **local** or one of them. A workspace in a user's cluster always belongs to the cluster's owner; see [Workspaces in a Cluster](/user-guide/clusters/workspaces).
 
-Select **Create**. The workspace belongs to the user, as if they had created it. The rest works as in [Creating a Workspace](/user-guide/workspaces/create), including [Into an existing workload](/user-guide/workspaces/create#into-an-existing-workload). Injecting needs the role `developer` for you and for the user. In a user's cluster the user needs the role `clusters` instead, injected or standalone.
+Select **Create**. The workspace belongs to the user, as if they had created it. The rest works as in [Creating a Workspace](/user-guide/workspaces/create), including [Into an existing workload](/user-guide/workspaces/create#into-an-existing-workload). The user needs the role for where and how the workspace runs: `local-standalone` or `local-inject` in this installation, `cluster-standalone` or `cluster-inject` in their cluster. Your own roles don't count, and workspaces of administrators need none of them.
 
 ## Another user's workspace page
 
