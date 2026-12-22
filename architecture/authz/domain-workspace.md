@@ -145,9 +145,8 @@ The web proxy to a workspace's published ports is not part of these contracts: i
 - **`<group>-admins`** may do the same on the workspaces of the users they manage; **admins** may do everything.
 - **Updates** of CPU, memory, network and schedule: only admins, and org-admins in their own organization.
 - **Force start:** admins; org-admins and `<group>-admins` for the workspaces they manage and their own.
-- **Inject mode** needs the `developer` role (for `workspace:create`, the owner must have it).
-- **In a cluster** (`context.cluster`), injected or standalone, the owner needs the role `clusters` instead of `developer`; admins are exempt. The cluster itself is checked with [`cluster:workspace`](#clusterworkspace).
-- **Git as the blueprint source** needs the `git-workspace` role (for `workspace:create`, the owner must have it).
+- **Where and how:** the owner needs the role for the workspace's location and mode: `local-standalone` or `local-inject` in the k8shell cluster, `cluster-standalone` or `cluster-inject` in one of their clusters (`context.cluster`). For `workspace:create` the owner's roles count, whoever creates the workspace. Admins are exempt; org-admins and `<group>-admins` are not. In a cluster, the cluster itself is checked with [`cluster:workspace`](#clusterworkspace).
+- **Git as the blueprint source** needs the `git-workspace` role, also for admins (for `workspace:create`, the owner must have it).
 - **Catalog blueprints** must be assigned to the owner, through their roles.
 - **Privileged containers:** for users who are not admins or org-admins, the Provisioner sets `securityContext.privileged` to `false`.
 - **Listing:** users list their own workspaces, `<group>-admins` the workspaces of their groups, org-admins those of their organization.
@@ -332,7 +331,7 @@ Which plans a user may create clusters from isn't a policy decision: the API Ser
 - **Owners** may see and delete their clusters, also after the role was taken away.
 - **Org-admins** may create, see, delete, get the kubeconfig of and create workspaces in the clusters of their organization's users, whether or not the user has the role; administrators' clusters are off limits to them.
 - **Admins** may do everything except open other users' Ingresses: `cluster:proxy` is for the owner only.
-- **Workspaces in a cluster** (`cluster:workspace`): the owner with the role `clusters`; org-admins and admins create them on the owner's behalf, but `workspace:create` still needs the role for the owner.
+- **Workspaces in a cluster** (`cluster:workspace`): the owner with the role `cluster-standalone` or `cluster-inject`, without needing `clusters`; org-admins and admins create them on the owner's behalf, but `workspace:create` still needs the role for the owner.
 - **Listing:** users list their own clusters, org-admins those of their organization, admins all.
 - **Plans:** admins list and manage the plans of every organization, org-admins those of their own.
 
@@ -388,7 +387,7 @@ rows:
 
 ## Example
 
-The inject-mode and privileged-container rules of the default `workspace` policy:
+The workspace-role and privileged-container rules of the default `workspace` policy:
 
 ```rego
 package workspace
@@ -396,11 +395,12 @@ package workspace
 import rego.v1
 import data.common
 
-# attaching a workspace to an existing workload needs the developer role
+# the owner needs the role for the workspace's location and mode,
+# for example local-inject to inject into a workload of the k8shell cluster
 deny if {
     input.action == "workspace:provision"
-    input.context.mode == "inject"
-    not common.inject_role in input.subject.roles
+    not common.holds_workspace_role(input.context, input.subject.roles)
+    not common.is_admin(input.subject)
 }
 
 # no privileged containers, except for admins and org-admins

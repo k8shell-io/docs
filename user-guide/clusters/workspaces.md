@@ -19,7 +19,7 @@ A workspace can run in one of your clusters instead of in k8shell itself. There 
 
 You work in it as in any other workspace: the terminal, SSH, VS Code, files and apps all work. It belongs to you, the cluster's owner, and appears in your workspace list with the cluster's name in the **Cluster** column.
 
-Workspaces in clusters are an option of your installation: without it, the Create page has no **Cluster** field and clusters have no **Workspaces** tab. When it's on, you can create them in your clusters that are **Ready** or **Degraded**, if you may use the cluster (the role `clusters` by default; see [Who can have one](/user-guide/clusters/#who-can-have-one)).
+Workspaces in clusters are an option of your installation: without it, the Create page has no **Cluster** field and clusters have no **Workspaces** tab. When it's on, you can create them in your clusters that are **Ready** or **Degraded**, if your roles allow it: by default `cluster-standalone` for standalone workspaces and `cluster-inject` for injected ones. The role `clusters` isn't needed for them.
 
 ## Creating one
 

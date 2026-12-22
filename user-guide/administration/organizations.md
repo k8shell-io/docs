@@ -81,7 +81,7 @@ Administrators also see the **Danger zone**, where they delete the organization;
 
 ### Roles
 
-A role of an organization grants blueprints: every user with the role may create workspaces from them. **Roles** lists the organization's roles with their **Blueprints** and the number of **Users** who hold them. Administrators also see the global roles, such as `developer`, `org-admin` and `admin`; `admin` and `org-admin` come last, on a grey background.
+A role of an organization grants blueprints: every user with the role may create workspaces from them, if their roles allow creating workspaces at all; see [Roles](/configuration/basic-configuration/adding-users#roles). **Roles** lists the organization's roles with their **Blueprints** and the number of **Users** who hold them. Administrators also see the global roles, such as `local-standalone`, `org-admin` and `admin`; `admin` and `org-admin` come last, on a grey background.
 
 ![An organization's Roles tab](./img/organization-roles.light.webp "The Roles tab of brightline-logistics with the role tester and the global roles")
 

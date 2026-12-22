@@ -53,7 +53,7 @@ identity:
       usernamePattern: alice
       org: default
       action: allow
-      roles: [admin, developer, git-workspace]
+      roles: [admin, git-workspace]
       sudo: true
     # every other GitHub user waits for an administrator's approval
     - idp: idp.k8shell.io/github
@@ -63,7 +63,7 @@ identity:
       priority: 1000
 ```
 
-`usernamePattern` is one username, a comma-separated list, or `*`. A rule for one username wins over a list, and a list wins over `*`. `org` must be an organization of `identity.organizations`, see [Organizations and Quotas](/configuration/basic-configuration/organizations). The `git-workspace` role gives a user the repositories and git workspaces of the provider in the default policies.
+`usernamePattern` is one username, a comma-separated list, or `*`. A rule for one username wins over a list, and a list wins over `*`. `org` must be an organization of `identity.organizations`, see [Organizations and Quotas](/configuration/basic-configuration/organizations). The `git-workspace` role gives a user the repositories and git workspaces of the provider in the default policies. Give users who are not administrators the roles that let them create workspaces, such as `local-standalone`; see [Roles](/configuration/basic-configuration/adding-users#roles).
 
 Identity adds the rules of the chart that are missing when it starts, and never changes a rule that already exists. Change existing rules in the Console (organization, **Onboard rules** tab) or through the API.
 

@@ -109,11 +109,15 @@ k8shell uses **attribute-based access control (ABAC)**. The engine has no built-
 - **`admin`**: full access to the whole platform.
 - **`org-admin`**: administers every user and workspace in their own organization.
 - **`<group>-admin`**: administers the users who hold the matching `<group>-user` role in their organization.
-- **`developer`**: may inject workspaces into existing workloads.
+- **`local-standalone`**, **`local-inject`**: may create standalone workspaces, or inject workspaces into existing workloads, in the k8shell cluster.
+- **`cluster-standalone`**, **`cluster-inject`**: the same in their own clusters.
+- **`clusters`**: may create clusters of their own and use them.
 - **`git-workspace`**: may browse the repositories of their identity provider and create workspaces from git.
 - **`record-<type>`** (`record-shell`, `record-exec`, `record-tcpip`, `record-sftp`): the user's sessions of that type are recorded.
 - **`session-recorder`**: may read their own recordings and override the recording of their own workspaces.
 - **`detect-<category>`** (`detect-all` for every category): Worktrace watches the user's workspaces for that category of threat.
+
+Which of these roles exist from the start, and which you create, is in [Roles](/configuration/basic-configuration/adding-users#roles).
 :::
 
 ## Subject claims
