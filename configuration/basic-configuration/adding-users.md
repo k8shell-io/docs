@@ -106,7 +106,7 @@ The roles of Identity and the chart are global: they exist in every organization
 
 A user without one of the workspace roles can't create workspaces. Administrators need none of them, except `git-workspace` for repositories.
 
-Roles that don't exist are dropped from the user. Users can use the blueprints granted to their roles: `admin` and `org-admin` have all of them; grant blueprints to other roles in the Console. See [Roles](/architecture/identity/user-management#roles).
+Roles that don't exist are dropped from the user. Users can use the blueprints that name one of their roles: `admin` and `org-admin` may use all of them; set a blueprint's roles in the Console. See [Roles](/architecture/identity/user-management#roles).
 
 ## How changes apply
 

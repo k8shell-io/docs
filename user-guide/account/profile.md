@@ -24,7 +24,7 @@ rows:
     - "Your name, email address and shell"
     - "[The Profile tab](/user-guide/account/profile#the-profile-tab)"
   - - "**Roles**"
-    - "Your roles and the blueprints they grant"
+    - "Your roles, and the blueprints, plans and announcements they give you"
     - "[The Roles tab](/user-guide/account/profile#the-roles-tab)"
   - - "**Env**"
     - "Your environment variables"
@@ -74,9 +74,9 @@ If you signed in with GitHub or Google, your name and email address came from th
 
 ## The Roles tab
 
-Roles decide what you may do in k8shell and which blueprints you may use. Your administrator gives them to you, so **Available roles** and **Save** are disabled for your own account.
+Roles decide what you may do in k8shell, and which blueprints, plans and announcements are yours. Your administrator gives them to you, so **Available roles** and **Save** are disabled for your own account.
 
-The table on the right lists the blueprints your roles grant. **All** means every blueprint. See [Roles](/architecture/identity/user-management#roles).
+The column on the right shows what your roles give you: the **Blueprints they may use**, the **Plans they may create clusters from** and the **Announcements they see**. Each blueprint, plan and announcement names the roles it is for. See [Roles](/architecture/identity/user-management#roles).
 
 ## The Security tab
 

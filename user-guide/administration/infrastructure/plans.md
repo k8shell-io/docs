@@ -53,7 +53,7 @@ rows:
   - - "**Add-ons**"
     - "The add-on sets installed into its clusters."
   - - "**Roles**"
-    - "The roles whose users may use it: *All users*, or *Nobody (no roles)*. For a global plan, administrators see each organization's roles, for example *training: clusters*."
+    - "The roles whose users may use it, *All users*, or *Nobody (no roles)*. For a global plan, the roles of your organization; administrators see *Varies by organization* when several organizations gave it different roles."
   - - "**Clusters**"
     - "How many clusters created from it exist."
 `} />
@@ -79,7 +79,7 @@ Select **Create**. The new plan starts small, with one worker of one core, 2 GiB
 The top of the page shows:
 
 - **Organization**: the organization, or *global*.
-- **Access**: **Read-write**, or **Roles only** with a lock for a global plan.
+- **Access mode**: **Read/write**, or **Read only** with a lock for a global plan. A global plan's page says that only its roles can be changed.
 - **Revision**: a short code of the plan and its roles. It changes whenever either changes.
 - **Clusters**: how many clusters created from the plan exist.
 
@@ -112,7 +112,9 @@ columns:
   - header: Sets
 rows:
   - - "**General**"
-    - "**Name** (fixed), **Description**, **Roles that may use it** and **Add-on sets**. For a global plan, administrators choose here the **Organization** whose roles they set."
+    - "**Name** (fixed), **Description** and **Add-on sets**."
+  - - "**Roles**"
+    - "Who may create clusters from it. See [Roles](#roles)."
   - - "**Size and limits**"
     - "**Kubernetes version** and, for each worker, **Cores**, **Memory** and **Disk**; next to them each worker's root disk, process limit and disk I/O limits. An empty limit keeps the default or leaves the worker unlimited."
   - - "**Control plane**"
@@ -125,15 +127,17 @@ The Kubernetes version needs a node image in the installation; ask the person wh
 
 ### Roles
 
-**Roles that may use it** lists the organization's roles whose users may create clusters from the plan. **All users** lets every user of the organization use it. With no role, nobody can. A role the organization doesn't have is marked *not found* and lets nobody use the plan.
+The **Roles** tab sets who may use the plan. **Roles that may use it** lists the organization's roles whose users may create clusters from the plan. **All users** lets every user of the organization use it. With no role, nobody can, administrators included; this differs from blueprints, which administrators and organization administrators may always use. A role the organization doesn't have is marked *not found* and lets nobody use the plan.
 
 Users also need the role `clusters` to create clusters at all; the plan's roles only decide which plans they see. When you create a cluster for a user, the plans offered are those the user's roles allow. See [Creating a cluster for a user](/user-guide/administration/infrastructure/clusters#creating-a-cluster-for-a-user).
 
-A global plan's roles belong to each organization: they start empty, so nobody in an organization can use a global plan until that organization's roles are set. Administrators choose the organization on the **General** tab first.
+A global plan's roles belong to each organization: they start empty, so nobody in an organization can use a global plan until that organization's roles are set. Its **Roles** tab lists the organizations, each with its roles; organization administrators see only their own. **Remove all roles** in a row clears them, and **Save** saves every row you changed.
+
+![A global plan's roles](../img/plan-roles-global.light.webp "The Roles tab of the global plan small with the roles each organization gives it")
 
 ### The YAML editor
 
-**Edit YAML** opens the whole plan as YAML, in the shape of the chart's `provisioner.clusters.plans`. The chips above the editor jump to each tab's part. Edit it and select **Save**, or **Form editor** to go back to the tabs; YAML that can't be read, or with a field the plan doesn't know, stays in the editor with the reason. A global plan's YAML is read-only: set its roles in the form.
+**Edit YAML** opens the whole plan as YAML, in the shape of the chart's `provisioner.clusters.plans`. The chips above the editor jump to each tab's part. Edit it and select **Save**, or **Form editor** to go back to the tabs; YAML that can't be read, or with a field the plan doesn't know, stays in the editor with the reason. A global plan's YAML is read-only: set its roles on the **Roles** tab.
 
 ![The YAML editor](../img/plan-yaml.light.webp "The YAML editor with a plan's fields")
 

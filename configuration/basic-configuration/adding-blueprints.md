@@ -46,7 +46,7 @@ blueprints:
 :::NumberedList
 * **Create the ConfigMap.** Create it from the directory in the release namespace. The keys become file names and must end in `.yaml` or `.yml`.
 * **Reference it.** Add the ConfigMap to `provisioner.blueprintFilesConfigMaps` and upgrade the release. The ConfigMap must exist first: the Provisioner doesn't start without it.
-* **Grant access.** Users can provision the blueprints granted to their roles. `admin` and `org-admin` have all of them; grant the new blueprints to other roles in the Console. See [Roles](/architecture/identity/user-management#roles).
+* **Give access.** Users can provision the blueprints that name one of their roles. `admin` and `org-admin` may use all of them. A global blueprint from the chart names no roles: each organization gives it its roles on the blueprint's **Roles** tab in the Console; see [Roles](/user-guide/administration/workspaces/blueprints#roles). See [Roles](/architecture/identity/user-management#roles).
 :::
 
 ```bash

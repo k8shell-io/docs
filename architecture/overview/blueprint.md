@@ -29,6 +29,8 @@ When a user creates a workspace — over SSH, the Console, or the API — the Pr
 
 A blueprint marked `isTemplate: true` is a **template**: it isn't offered to users directly and exists only to be built on. Templates factor out common configuration, so other blueprints stay focused on their specific differences.
 
+An organization blueprint names the **roles** whose users may create workspaces from it. A global blueprint names none: each organization gives it its own roles. Administrators and organization administrators may use every blueprint they see. See [Roles](/user-guide/administration/workspaces/blueprints#roles).
+
 ## Inheritance
 
 A blueprint builds on another one by naming it in its `template` field, so blueprints form chains: common configuration is defined once, and each blueprint adds only its differences. To provision a workspace, the Provisioner merges the chain, and the repository's custom blueprint on top, into one configuration. Each merged blueprint has a revision, so the Console can show when a workspace's blueprint has changed since it was created.

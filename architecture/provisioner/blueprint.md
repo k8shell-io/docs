@@ -36,6 +36,9 @@ rows:
   - - "\`isTemplate\`"
     - bool
     - "Marks as a base template; cannot be provisioned directly. Default: \`false\`."
+  - - "\`roles\`"
+    - list
+    - "Organization blueprints only: the roles whose users may create workspaces from the blueprint; \`*\` for every user of the organization. Empty: only admins and org-admins. Not inherited, and not part of the revision. A global blueprint from the chart values may not set it: each organization gives it roles in the Console. See [Roles](/user-guide/administration/workspaces/blueprints#roles)."
   - - "\`template\`"
     - string
     - "Parent blueprint name to inherit from."

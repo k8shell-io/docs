@@ -50,32 +50,30 @@ Select **Add** above the list.
 - **Name**: a label for administrators, for example *Maintenance window December*. Users never see it.
 - **Starts at**, **Ends at**: optional, the first and last day to show it. Leave either empty for no limit. The end can't be before the start.
 
-Select **Create**. The Console says *Announcement created successfully.* and opens the editor. The new announcement is **Active** off, so nobody sees it yet. Its text is the name, in the language you use the Console in; replace it in the editor.
+Select **Create**. The Console says *Announcement created successfully.* and opens the editor. The new announcement is **Active** off, so nobody sees it yet. Its text is the name, in the language you use the Console in; replace it in the editor, and add other languages and the roles there.
 
 ## The editor
 
-The editor sets who sees the announcement, when, and what it says.
+The editor sets who sees the announcement, when, and what it says. The top of the page shows:
+
+- **Organizations**: the organizations it goes to, or **All organizations**.
+- **Access mode**: **Read/write**, or **Read only** with a lock when you may see the announcement but not change it.
+- **Created by**, **Reads** and **Updated**: who created it, how many users have read it, and when it was last saved.
 
 ![The announcement editor](../img/announcement-editor.light.webp "The editor of the maintenance window, for brightline-logistics, with the English text")
 
 <StandardInlineTable data={`
 columns:
-  - header: Field
-    width: 180px
+  - header: Tab
+    width: 140px
   - header: Sets
 rows:
-  - - "**Organizations**"
-    - "The organizations that see it. **All organizations** sends it to everyone."
+  - - "**General**"
+    - "**Name**; **Active**, which shows the announcement to its users, or hides it without deleting it; **Send by email**, see [By email](/user-guide/administration/platform/announcements#by-email); and **Starts at** and **Ends at**, the first and last day to show it. A note says when it starts, or warns that the end date has passed. An inactive announcement isn't shown, whatever its dates."
   - - "**Roles**"
-    - "Optional: only the users with one of these roles in the chosen organizations see it. Empty means every role. Choose organizations first; the list offers their roles."
-  - - "**Starts at**, **Ends at**"
-    - "The first and last day to show it. A note says when it starts, or warns that the end date has passed."
-  - - "**Active**"
-    - "Shows the announcement to its users. Switch it off to hide it without deleting it."
-  - - "**Send by email**"
-    - "Also sends it by email. See [By email](/user-guide/administration/platform/announcements#by-email)."
-  - - "**English (US)**, **Čeština (CZ)**"
-    - "The text in each language, in Markdown. Select a language to edit its text."
+    - "**Organizations**: the organizations that see it; **All organizations** sends it to everyone. **Roles**: only the users with one of these roles in the chosen organizations see it; empty means every role. Choose organizations first; the list offers their roles."
+  - - "**Content**"
+    - "The text in each language, **English (US)** and **Čeština (CZ)**, in Markdown. Select a language to edit its text."
 `} />
 
 The dates are whole days in UTC: an announcement starts at midnight UTC of its first day and ends at midnight UTC after its last day.
@@ -94,7 +92,7 @@ rows:
     - "Saves the announcement: *Announcement updated successfully.* Also Ctrl+S (⌘S on a Mac)."
   - - "**Preview**"
     - "Shows the text as users will see it. The arrows switch between the languages. Also Ctrl+Alt+P (⌘⌥P on a Mac)."
-  - - "**Back**"
+  - - "**Cancel**"
     - "Goes back to the list. Unsaved changes are lost."
   - - "**Delete**"
     - "Deletes the announcement. See [Deleting an announcement](/user-guide/administration/platform/announcements#deleting-an-announcement)."

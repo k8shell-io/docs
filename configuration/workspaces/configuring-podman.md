@@ -13,7 +13,7 @@ The [Podman sidecar](/architecture/workspace/podman-sidecar) runs the Podman eng
 * **Workspace image.** Use an image with a Docker client or `podman-remote`: the sidecar runs the engine, the workspace container only the client. See [Container Images](/configuration/workspaces/container-images).
 * **Profile.** Enable the sidecar and choose a profile: `rootless`, `privileged` or `kata`. See [Choose a profile](#choose-a-profile).
 * **Graph storage.** Give Podman a volume named `graphdb` for its images and containers; otherwise they fill the sidecar's ephemeral storage.
-* **Access.** Grant the blueprint to the roles that may use it, in the Console. See [Roles](/architecture/identity/user-management#roles).
+* **Access.** Give the blueprint the roles that may use it, on its **Roles** tab in the Console. See [Roles](/user-guide/administration/workspaces/blueprints#roles).
 :::
 
 ```yaml
@@ -65,7 +65,7 @@ podman:
 ```
 
 :::warning
-A privileged sidecar without Kata can be used to gain root access to the node. The default authorization policy makes the workspace container non-privileged for users who aren't administrators, but not the Podman sidecar: grant blueprints with a `privileged` sidecar to trusted roles only. A repository's `.k8shell` file can't enable or change the sidecar.
+A privileged sidecar without Kata can be used to gain root access to the node. The default authorization policy makes the workspace container non-privileged for users who aren't administrators, but not the Podman sidecar: give blueprints with a `privileged` sidecar only the roles of trusted users. A repository's `.k8shell` file can't enable or change the sidecar.
 :::
 
 ## Use Docker tools

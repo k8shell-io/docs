@@ -30,6 +30,6 @@ The following list outlines the main responsibilities of the Identity service.
 * **Tokens.** Identity [issues](./tokens.md) short-lived JWTs for signed-in users and manages personal access tokens limited by scopes.
 * **Identity Providers.** [Identity providers](./providers.md) are plugins with a gRPC interface. They authenticate users with GitHub, Google, or your own provider, and give access to the provider's repositories and credentials.
 * **Credential Helper Backend.** Identity is the backend of the [credential helpers](./credential-helpers.md) for git, container registries, and Kubernetes in workspaces. For Kubernetes, it requests tokens for a service account from the Kubernetes API.
-* **Organizations and Roles.** Each user belongs to an organization. Administrators set an organization's quota, node pools, and environment variables, and define roles that grant access to blueprints.
+* **Organizations and Roles.** Each user belongs to an organization. Administrators set an organization's quota, node pools, and environment variables, and define roles, which blueprints and cluster plans name to choose who may use them.
 * **Local Users, License, and Announcements.** Local users sign in with a password, are locked out after repeated failures, and can reset a forgotten password by email. Identity also stores the [license](/licensing) and enforces its limits, and sends announcements to users, by email too when a mail server is configured.
 :::
