@@ -65,7 +65,7 @@ Select **Create** above the list.
 ![Creating a workspace for a user](../img/admin-workspace-create.light.webp "The create form with the Username hbenes and the From blueprint tab")
 
 - **Username**: the user who will own the workspace. Pick one or type the username. When the list is filtered to one user, the form starts with that user.
-- **From blueprint**: the blueprints the user's roles grant, not yours.
+- **From blueprint**: the blueprints the user may use, not yours.
 - **From repository**: only when the user signed in with a provider that has repositories, such as GitHub. Otherwise the tab is disabled and says *This user's identity provider does not support creating workspaces from a repository.*
 - **Cluster**: when the user has [clusters](/user-guide/administration/infrastructure/clusters) that workspaces may run in, **local** or one of them. A workspace in a user's cluster always belongs to the cluster's owner; see [Workspaces in a Cluster](/user-guide/clusters/workspaces).
 

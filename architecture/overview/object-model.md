@@ -14,7 +14,7 @@ k8shell manages a small set of objects: who may sign in and what they may do, th
 
 ![k8shell object model](diagram:drawings/object-model.diagram.yaml)
 
-Each box is an object and links to its page. An arrow reads as a sentence, for example "a user owns a workspace" or "a role grants a blueprint". The outer frame holds what exists once per installation, the inner frame what belongs to one organization. Blueprints, roles and cluster plans can also be global: defined once for the installation and available in every organization.
+Each box is an object and links to its page. An arrow reads as a sentence, for example "a user owns a workspace" or "a role may use a blueprint". The outer frame holds what exists once per installation, the inner frame what belongs to one organization. Blueprints, roles and cluster plans can also be global: defined once for the installation and available in every organization.
 
 ## Objects
 
@@ -46,7 +46,7 @@ rows:
     - "A person who works in k8shell over SSH, in the Console or through the API. A user holds roles, owns workspaces and clusters, and keeps their own SSH keys, personal access tokens, git credentials and environment variables."
   - - "**[Role](/architecture/identity/user-management#roles)**"
     - "Installation or organization"
-    - "Grants permissions in the authorization policies, and the use of blueprints and cluster plans. \`admin\` and \`org-admin\` are built in; a \`<group>-admin\` role administers the users who hold \`<group>-user\`."
+    - "Grants permissions in the authorization policies. Blueprints and cluster plans name the roles whose users may use them. \`admin\` and \`org-admin\` are built in; a \`<group>-admin\` role administers the users who hold \`<group>-user\`."
   - - "**[Blueprint](/architecture/overview/blueprint)**"
     - "Installation, organization or repository"
     - "The template a workspace is built from: image, resources, network, storage, apps and more. Global blueprints come from the chart, organization blueprints from the Console, custom ones from a repository's \`.k8shell\` file; a blueprint can build on another one."

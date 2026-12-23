@@ -34,8 +34,6 @@ rows:
     - "Where the account comes from: \`local\`, or the identity provider, for example \`idp.k8shell.io/github\`."
   - - "**Sudo**"
     - "Whether the user has sudo rights in their workspaces."
-  - - "**Blueprints**"
-    - "The blueprints the user's roles grant; *All* means every blueprint. Select the cell to open the user's **Roles** tab."
   - - "**Roles**"
     - "The user's roles."
   - - "**Status**"
@@ -44,9 +42,9 @@ rows:
 
 Select the heading of **Username**, **Email**, **Organization** or **Source** to sort by it. The list is sorted by username at first.
 
-The filter bar works as on the workspace list; see [Filtering](/user-guide/workspaces/#filtering) and [Saved filters](/user-guide/workspaces/#saved-filters). Its fields are `username`, `email`, `organization`, `roles`, `blueprints`, `sudo`, `source`, `locked`, `isValid` and `expiresAt`. For example, `roles=org-admin` shows the organization administrators, `source=local` the local users and `locked=true` the accounts an administrator locked.
+The filter bar works as on the workspace list; see [Filtering](/user-guide/workspaces/#filtering) and [Saved filters](/user-guide/workspaces/#saved-filters). Its fields are `username`, `email`, `organization`, `roles`, `sudo`, `source`, `locked`, `isValid` and `expiresAt`. For example, `roles=org-admin` shows the organization administrators, `source=local` the local users and `locked=true` the accounts an administrator locked.
 
-**Users** on an organization's page opens this list filtered to that organization.
+**Users** under **Lists** on an organization's page opens this list filtered to that organization.
 
 ## Acting on several users
 
@@ -82,9 +80,9 @@ The user signs in to the Console with this username and password when your insta
 
 ## A user's page
 
-A user's page has the tabs of [Your Profile](/user-guide/account/profile), with what you may change for this user. You see the tabs your roles allow. Next to the tabs, **Sessions**, **Workspaces** and **Decisions** open those lists filtered to this user.
+A user's page has the tabs of [Your Profile](/user-guide/account/profile), with what you may change for this user. You see the tabs your roles allow. On the **Profile** tab, **Lists** on the right opens **Sessions**, **Workspaces**, **Clusters** and **Decisions** filtered to this user.
 
-![A user's Roles tab](../img/user-roles.light.webp "The Roles tab of Hana Benes, with Available roles and the blueprints her roles grant")
+![A user's Roles tab](../img/user-roles.light.webp "The Roles tab of Hana Benes, with Available roles and what her roles give her")
 
 <StandardInlineTable data={`
 columns:
@@ -120,7 +118,9 @@ On the **Profile** tab you change **Full name**, **Email**, **Shell**, **Sudo ac
 
 ### Roles
 
-Roles decide what the user may do and which blueprints they may use; see [Roles](/architecture/identity/user-management#roles). Pick a role in **Available roles** to add it, or select **Remove role** in its row, then select **Save**. Until you save, the **Blueprints** table on the right still shows what the saved roles grant.
+Roles decide what the user may do, and which blueprints, plans and announcements are theirs; see [Roles](/architecture/identity/user-management#roles). Pick a role in **Available roles** to add it, or select **Remove role** in its row, then select **Save**.
+
+The column on the right shows what the user gets through their saved roles: the **Blueprints they may use**, the **Plans they may create clusters from** and the **Announcements they see**. Until you save, it is dimmed and still shows the saved roles. Administrators and organization administrators may use every blueprint.
 
 **Available roles** offers the roles of the user's organization. Administrators also get the global roles, such as `admin`, `org-admin` and `local-standalone`. To make someone an administrator, see [Administration](/user-guide/administration/overview#giving-someone-a-role).
 

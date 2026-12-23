@@ -46,6 +46,8 @@ rows:
     - "The target workload. Required in \`inject\` mode."
   - - "\`context.cluster\`"
     - "The ID of the owner's [cluster](/architecture/clusters/workspaces) the workspace is created in, in either mode. Absent for the k8shell cluster."
+  - - "\`context.blueprint_roles\`"
+    - "The roles whose users of the owner's organization may use the blueprint, as a JSON array: the blueprint's own roles and, for a global blueprint, those the organization gave it. \`*\` means every user. Set by the Provisioner when \`context.source\` is \`catalog\`."
   - - "Obligation \`patch:<json-pointer>\`"
     - "A value to write into the blueprint at that path, for example \`patch:/securityContext/privileged\` = \`false\`."
 `} />
@@ -147,7 +149,7 @@ The web proxy to a workspace's published ports is not part of these contracts: i
 - **Force start:** admins; org-admins and `<group>-admins` for the workspaces they manage and their own.
 - **Where and how:** the owner needs the role for the workspace's location and mode: `local-standalone` or `local-inject` in the k8shell cluster, `cluster-standalone` or `cluster-inject` in one of their clusters (`context.cluster`). For `workspace:create` the owner's roles count, whoever creates the workspace. Admins are exempt; org-admins and `<group>-admins` are not. In a cluster, the cluster itself is checked with [`cluster:workspace`](#clusterworkspace).
 - **Git as the blueprint source** needs the `git-workspace` role, also for admins (for `workspace:create`, the owner must have it).
-- **Catalog blueprints** must be assigned to the owner, through their roles.
+- **Catalog blueprints** in `standalone` mode: the owner needs one of the roles in `context.blueprint_roles`, or the blueprint names `*`. Admins and org-admins may use every blueprint. Without `context.blueprint_roles` the request is denied.
 - **Privileged containers:** for users who are not admins or org-admins, the Provisioner sets `securityContext.privileged` to `false`.
 - **Listing:** users list their own workspaces, `<group>-admins` the workspaces of their groups, org-admins those of their organization.
 
@@ -157,7 +159,7 @@ The web proxy to a workspace's published ports is not part of these contracts: i
 
 <CallerBadge services="API Server" />
 
-Decide who may read the blueprint catalog and create, change or delete blueprints of an organization. The resource type is `blueprint`, with no id and no context.
+Decide who may read the blueprint catalog and create, change or delete blueprints of an organization, including the roles an organization gives a global blueprint. The resource type is `blueprint`, with no id and no context.
 
 <StandardInlineTable data={`
 columns:

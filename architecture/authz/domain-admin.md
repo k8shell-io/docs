@@ -60,7 +60,7 @@ rows:
     - "Listing roles. Obligation \`org\` limits the list to one organization; obligation \`global_roles\` (\`true\` or \`false\`) adds the global roles."
     - "Admins see all, including global roles; org-admins and \`<group>-admins\` the roles of their organization."
   - - "\`role:create\`, \`role:update\`, \`role:delete\`"
-    - "Creating, changing and deleting roles of an organization. \`role:update\` also covers granting and revoking blueprints of a role."
+    - "Creating, changing and deleting roles of an organization."
     - "Admins; org-admins in their own organization."
 `} />
 

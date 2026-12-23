@@ -117,14 +117,14 @@ Local users can sign in with a password:
 
 ## Roles
 
-Roles grant permissions in the authorization policies and access to blueprints. There are two built-in roles:
+Roles grant permissions in the authorization policies. Blueprints, cluster plans and announcements name the roles whose users may use or see them. There are two built-in roles:
 
 - **`admin`**: administrator of the whole platform.
 - **`org-admin`**: administrator of the user's organization.
 
 The chart creates more global roles, and the default policies recognize some role names; all of them are listed in [Roles](/configuration/basic-configuration/adding-users#roles).
 
-Administrators add roles scoped to one organization and grant each role access to blueprints. Global roles, which exist in every organization, come from the chart values and can't be changed in the Console or the API. Users get roles from the onboarding rule that admitted them, and administrators can add or remove roles later.
+Administrators add roles scoped to one organization. An organization role may have the name of a global role; since blueprints, plans and announcements match roles by name, both count as the same role. Global roles, which exist in every organization, come from the chart values and can't be changed in the Console or the API. Users get roles from the onboarding rule that admitted them, and administrators can add or remove roles later.
 
 ## User resolution and refresh
 

@@ -24,7 +24,7 @@ Your roles decide where and how you may create workspaces: in this installation 
 
 **Blueprint** lists the blueprints you may use, each with its description; the first one is chosen already. Type part of a name to narrow the list. See [Blueprint](/architecture/overview/blueprint) for the concept.
 
-Your administrator gives you blueprints through your roles, so the list shows the blueprints of all your roles; see [Roles](/architecture/identity/user-management#roles). Templates, blueprints that exist only for other blueprints to build on, are never listed.
+Each blueprint names the roles whose users may use it, so the list shows the blueprints that name one of your roles, or all users; see [Roles](/architecture/identity/user-management#roles). Templates, blueprints that exist only for other blueprints to build on, are never listed.
 
 Instead of the list, the tab can show:
 

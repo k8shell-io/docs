@@ -61,7 +61,7 @@ A new organization has no users, roles or node pools. Before its users can work,
 
 :::NumberedList
 * **Nodes**: choose the node pools its workspaces may use. Without them, its users can't create workspaces.
-* **Roles**: add a role and give it the blueprints the users need.
+* **Roles**: add a role, and name it in the blueprints and plans its users need.
 * **Users**: add [local users](/user-guide/administration/users#adding-a-user), or add [onboarding rules](/user-guide/administration/users/onboarding) that let users of an identity provider in, with that role.
 :::
 
@@ -69,32 +69,31 @@ Organizations can also come from the chart values. When an installation has orga
 
 ## An organization's page
 
-The page has the tabs **Details**, **Roles**, **Env**, **Onboard rules**, **Nodes** and **Quota**. **Users** next to the tabs opens the [Users](/user-guide/administration/users) list filtered to this organization.
+The page has the tabs **General**, **Roles**, **Env**, **Onboard rules**, **Nodes** and **Quota**.
 
-### Details
+### General
 
-**Details** shows when the organization was **Created** and how many **Users** it has. Change the **Description** and select **Save changes**. The **Name** can't be changed.
+Change the **Description** and select **Save changes**. The **Name** can't be changed.
 
-![An organization's Details tab](./img/organization-details.light.webp "The Details tab of brightline-logistics with its description and the Danger zone")
+The column on the right shows when the organization was **Created**, and under **Lists** opens the lists filtered to this organization: **Users**, **Workspaces**, **Plans**, **Clusters** and **Machines**, those you may open.
+
+![An organization's General tab](./img/organization-details.light.webp "The General tab of brightline-logistics with its description, the Danger zone and the lists")
 
 Administrators also see the **Danger zone**, where they delete the organization; see [Deleting an organization](/user-guide/administration/organizations#deleting-an-organization).
 
 ### Roles
 
-A role of an organization grants blueprints: every user with the role may create workspaces from them, if their roles allow creating workspaces at all; see [Roles](/configuration/basic-configuration/adding-users#roles). **Roles** lists the organization's roles with their **Blueprints** and the number of **Users** who hold them. Administrators also see the global roles, such as `local-standalone`, `org-admin` and `admin`; `admin` and `org-admin` come last, on a grey background.
+A role of an organization is given to its users. Blueprints, plans and announcements name the roles whose users may use or see them; see [Roles](/user-guide/administration/workspaces/blueprints#roles) of a blueprint. Users also need roles that allow creating workspaces at all; see [Roles](/configuration/basic-configuration/adding-users#roles). **Roles** lists the organization's roles with the **Blueprints** that name them and the number of **Users** who hold them. Administrators also see the global roles, such as `local-standalone`, `org-admin` and `admin`; `admin` and `org-admin` come last, on a grey background.
 
 ![An organization's Roles tab](./img/organization-roles.light.webp "The Roles tab of brightline-logistics with the role tester and the global roles")
 
-To add a role, select **Add**, enter a **Name** and a **Description**, and select **Save**. The role's page opens.
+To add a role, select **Add**, enter a **Name** and a **Description**, and select **Save**. The role's page opens. The name of an organization role may be that of a global role, such as `clusters`: blueprints, plans and announcements match roles by name, so both count as the same role.
 
-Select a role to open it:
+Select a role to open it. Change its **Description** and select **Save changes**; the **Name** can't be changed. **Roles** above the form goes back to the list. Global roles can't be changed here.
 
-- Change its **Description** and select **Save changes**. The **Name** can't be changed.
-- Under **Blueprints**, pick blueprints in **Available blueprints**: the organization's own blueprints and the global ones. **Add all blueprints** grants every blueprint, shown as *All*. Select **Remove blueprint** in a row to take one away. Select **Save changes** to save the list, or **Cancel** to go back to the saved one.
+The column on the right shows when the role was **Created**, how many **Users** hold it, and what its users get: the **Blueprints they may use**, the **Plans they may create clusters from** and the **Announcements they see**, each named by this role or by all users. Select one to open it. To change what a role gives, change the roles of the blueprint, plan or announcement.
 
-![A role's blueprints](./img/organization-role.light.webp "The role tester of brightline-logistics with the blueprints it grants")
-
-A change of the blueprints applies to every user with the role at once. Global roles can't be changed here.
+![A role's page](./img/organization-role.light.webp "The role tester of brightline-logistics with the blueprints, plans and announcements its users get")
 
 To delete roles, select their checkboxes and then **Delete roles**. A role that a user still holds can't be deleted; remove it from the users first. Global roles have no checkbox.
 
@@ -179,7 +178,7 @@ Only administrators change the quota; organization administrators see it and its
 
 ## Deleting an organization
 
-Only administrators delete organizations. On the **Details** tab, select **Delete organization** in the **Danger zone**.
+Only administrators delete organizations. On the **General** tab, select **Delete organization** in the **Danger zone**.
 
 ![Deleting an organization](./img/organization-delete.light.webp "The Delete organization dialog with Preserve workspaces and the choice to delete or move the users")
 

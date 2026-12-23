@@ -105,5 +105,5 @@ edges:
   - {from: user.bottom, to: role.top, label: holds}
   - {from: workspace.bottom, to: blueprint.top, label: built from}
   - {from: cluster.bottom, to: plan.top, label: built from}
-  - {from: role.left, to: blueprint.right, label: grants}
+  - {from: role.left, to: blueprint.right, label: may use}
   - {from: role.right, to: plan.left, label: may use}

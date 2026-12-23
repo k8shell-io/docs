@@ -80,7 +80,7 @@ columns:
 rows:
   - - "\`user\`"
     - object
-    - "The user: \`username\`, \`organization\`, \`uid\`, \`gid\`, \`fullname\`, \`email\`, \`roles\`, \`blueprints\`, \`source\`, \`shell\`, \`sudo\`, and, when set, \`gitAddress\` and \`manageRepos\`."
+    - "The user: \`username\`, \`organization\`, \`uid\`, \`gid\`, \`fullname\`, \`email\`, \`roles\`, \`source\`, \`shell\`, \`sudo\`, and, when set, \`gitAddress\` and \`manageRepos\`."
   - - "\`workspaceName\`"
     - string
     - "The workspace [canonical ID](/architecture/overview/user-string#canonical-id)."
