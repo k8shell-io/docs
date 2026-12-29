@@ -235,6 +235,12 @@ rows:
   - - "\`allowEgressToPods\`"
     - list
     - "Pod label selectors to permit outbound traffic to."
+  - - "\`internet\`"
+    - string
+    - "Internet access: \`allow\`, \`deny\`, or \`allowlist\`. Default: \`allow\`. See [Internet access](/architecture/workspace/access#internet-access)."
+  - - "\`allowEgressToDomains\`"
+    - list
+    - "Domains the workspace may reach with \`internet: allowlist\`, such as \`example.com\` or \`*.example.com\`. An empty list drops the ones inherited from a template."
   - - "\`webProxy.port\`"
     - int
     - "A TCP port inside the workspace to publish through the web proxy, at \`<port>--<workspace>.<domain>\`."
@@ -246,7 +252,7 @@ rows:
     - "Optional friendly name for the route, unique in the organization. Supports CEL expressions. If another workspace holds it, the workspace starts without the alias."
 `} />
 
-What each network policy class allows, and how the egress rules and the web proxy work, is described in [Access](/architecture/workspace/access#network-policy).
+What each network policy class allows, and how internet access, the egress rules and the web proxy work, is described in [Access](/architecture/workspace/access#network-policy).
 
 ## Storage
 
