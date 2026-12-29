@@ -58,7 +58,7 @@ Stopping a workspace deletes its pod and keeps everything else: the Helm release
 
 A workspace that was stopped because its schedule ended can only be started with **force** (see the `workspace:start:force` [policy](/architecture/authz/domain-workspace#workspacestartforce)). It then gets a new expiry, by default one hour later (`provisioner.schedule.forceStartDuration`).
 
-Administrators can also change a running workspace: its CPU and memory, its network policy and egress rules, and its schedule. With `provisioner.liveResize` (default) the Provisioner resizes the running pod; otherwise the new resources take effect the next time the workspace is provisioned. Provisioning the workspace again applies its current blueprint and discards these changes.
+Administrators can also change a running workspace: its CPU and memory, its network policy, internet access and egress rules, and its schedule. With `provisioner.liveResize` (default) the Provisioner resizes the running pod; otherwise the new resources take effect the next time the workspace is provisioned. Provisioning the workspace again applies its current blueprint and discards these changes.
 
 ## Schedules
 

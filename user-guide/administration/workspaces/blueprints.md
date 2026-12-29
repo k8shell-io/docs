@@ -133,7 +133,7 @@ rows:
   - - "**Resources**"
     - "CPU and memory limits, overcommit ratios and GPUs. See [Resources](/architecture/provisioner/blueprint#resources)."
   - - "**Network**"
-    - "The network policy class, allowed egress and the web proxy. See [Network](/architecture/provisioner/blueprint#network)."
+    - "The network policy class, internet access, allowed egress and the web proxy. See [Network](/architecture/provisioner/blueprint#network)."
   - - "**Storages**"
     - "The volumes mounted into the workspace. **Add storage** adds one. See [Storage](/architecture/provisioner/blueprint#storage)."
   - - "**Env**"

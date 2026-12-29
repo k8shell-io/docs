@@ -67,7 +67,7 @@ For more details, see [Agent Forwarding](/architecture/ssh-proxy/communication-f
 
 ## Tenant isolation — organizations
 
-Each organization's workspaces run in their own namespace. Administrators can give an organization a quota for CPU, memory, GPUs, and the number of running workspaces, and limit its workspaces to selected node pools. Network policies, selected per blueprint, control which workspaces and services each workspace can reach.
+Each organization's workspaces run in their own namespace. Administrators can give an organization a quota for CPU, memory, GPUs, and the number of running workspaces, and limit its workspaces to selected node pools. Network policies, selected per blueprint, control which workspaces and services each workspace can reach, and whether it reaches the internet: freely, not at all, or [only the listed domains](/architecture/workspace/access#internet-access).
 
 ## Least-privileged workspace containers
 

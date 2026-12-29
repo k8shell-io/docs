@@ -46,7 +46,7 @@ ssh -N -D 1080 hbenes~jupyter@k8shell.example.com
 curl --socks5-hostname localhost:1080 http://my-service.team-a:8080/
 ```
 
-What the workspace can reach beyond itself is set by its network policy; see [Network policy and egress](/user-guide/workspaces/workspace-home/settings#network-policy-and-egress).
+What the workspace can reach beyond itself is set by its network policy; see [Network policy](/user-guide/workspaces/workspace-home/settings#network-policy).
 
 ## Unix socket forwarding
 

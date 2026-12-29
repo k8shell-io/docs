@@ -31,9 +31,9 @@ If your installation has live resize turned off, the tab says so: new limits the
 
 ## The Network tab
 
-![The Network tab](../img/settings-network.light.webp "The Network tab with the network policy, the egress rules and the web proxy")
+![The Network tab](../img/settings-network.light.webp "The Network tab with the network policy, the egress rules, internet access and the web proxy")
 
-### Network policy and egress
+### Network policy
 
 **Network policy class** decides which other workspaces this one can reach, and be reached from. The text below the field explains the chosen class:
 
@@ -52,15 +52,27 @@ rows:
   - - "**Isolated**"
     - "No other workspace."
   - - "**System**"
-    - "Everything, without restrictions."
+    - "Every other workspace and private address."
 `} />
 
-Every class except **System** keeps the workspace off private networks. To allow more, turn on **Replace egress rules** and fill in:
+### Egress rules
+
+Every class except **System** keeps the workspace off private networks. To allow more, fill in:
 
 - **Allow egress to CIDRs:** address ranges, separated by commas, for example `192.168.1.0/24`.
 - **Allow egress to pods:** label selectors, one per line, for example `app=foo, tier=backend`.
 
-The rules you enter replace all custom egress rules of the workspace; leave both fields empty to remove them. See [Network policy](/architecture/workspace/access#network-policy).
+The fields show the rules in force. Clear a field to remove its rules. See [Network policy](/architecture/workspace/access#network-policy).
+
+### Internet access
+
+**Internet access** decides what the workspace can reach on the internet:
+
+- **Open:** any address. The default.
+- **Blocked:** nothing.
+- **Listed domains only:** the **Allowed domains** you enter, one per line, for example `pypi.org`. `*.example.com` covers every name below `example.com`, but not `example.com` itself. With the other two, the field is disabled.
+
+A change takes effect at once, and cuts open connections that are no longer allowed. If an authorization policy set the internet access, it can't be changed here. See [Internet access](/architecture/workspace/access#internet-access).
 
 ### Web proxy
 
@@ -83,6 +95,8 @@ rows:
 An alias uses lowercase letters and digits, joined by single hyphens, and isn't only digits. The alias, `--` and the organization's name together fit in 63 characters. If another workspace of the organization already uses the alias, the field says *This alias is already used in this organization.*, and a workspace whose blueprint asks for a taken alias starts without it and says *Alias from blueprint not applied*.
 
 When the workspace publishes a port, the tab shows its address, with **Open app** and **Copy URL**: the alias address if there is one, otherwise the port address.
+
+### Applying changes
 
 **Apply changes** and **Restore values** work as on the **Resources** tab.
 

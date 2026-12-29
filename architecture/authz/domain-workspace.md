@@ -106,7 +106,7 @@ Decide who may see a workspace's details and delete it. No context and no obliga
 
 <CallerBadge services="API Server" />
 
-Decides who may change a running workspace. `context.data_type` names what changes: `cpu`, `memory`, `network` (network policy and egress rules), or `schedule` (expiry and grace periods). A request that changes several is checked once for each.
+Decides who may change a running workspace. `context.data_type` names what changes: `cpu`, `memory`, `network` (network policy, internet access and egress rules), or `schedule` (expiry and grace periods). A request that changes several is checked once for each.
 
 ### `workspace:start:force`
 
@@ -412,3 +412,16 @@ obligations["patch:/securityContext/privileged"] := false if {
     not common.is_org_admin(input.subject)
 }
 ```
+
+### Limit internet access
+
+An obligation on `patch:/network/internet` sets the [internet access](/architecture/workspace/access#internet-access) of new workspaces, whatever their blueprint says. This rule blocks it for everyone who uses the blueprint `agent`:
+
+```rego
+obligations["patch:/network/internet"] := "deny" if {
+    input.action == "workspace:provision"
+    input.resource.attributes.blueprint == "agent"
+}
+```
+
+The internet access can't be changed on a running workspace that got it this way. A workspace that already exists gets the rule when it is deleted and created again, not when it is stopped and started.
