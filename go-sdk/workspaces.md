@@ -25,6 +25,10 @@ rows:
     - "\`POST /api/v1/workspaces/{name}/start\`. Starts a stopped workspace. Like creation, it returns at once with a job ID and monitor URL. Needs \`workspace:delete\`, the action that also covers stopping; with \`workspace:start:force\` the server also starts a workspace whose schedule has expired."
   - - "\`DeleteWorkspace(ctx, name string, deleteData bool) error\`"
     - "\`DELETE /api/v1/workspaces/{name}\`. Stops the workspace and keeps its data. With \`deleteData\` (\`?delete=true\`), the workspace's storage is deleted permanently. Needs \`workspace:delete\`."
+  - - "\`Exec(ctx, workspace string, req models.ExecRequest) (*models.ExecResult, error)\`"
+    - "\`POST /api/v1/workspaces/{name}/exec\`. [Runs a command](/user-guide/workspaces/connecting/api-exec) in the caller's own workspace and returns its output and exit code; a non-zero exit code is not an error. Cancelling the context stops the command. Needs \`workspace:exec\`."
+  - - "\`ExecStream(ctx, workspace string, req models.ExecRequest, stdout, stderr io.Writer) (*models.ExecStatus, error)\`"
+    - "The same, but writes the output to \`stdout\` and \`stderr\` as it arrives, without a size limit."
   - - "\`MonitorWorkspace(ctx, monitorURL string) (io.ReadCloser, error)\`"
     - "\`GET /api/v1/jobs/{jobId}\`. Opens the server-sent event stream of a provisioning job, see [Following provisioning](#following-provisioning). Needs \`workspace:read\` on the job's workspace."
 `} />

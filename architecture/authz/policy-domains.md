@@ -24,7 +24,7 @@ rows:
     - "Sign-in methods (\`user:auth\`), user accounts (\`user:create\`, \`user:delete\`, \`user:exists\`, \`user:list\`, \`user:read\`, \`user:write\`), and personal access tokens (\`token:create\`, \`token:read\`, \`token:write\`, \`token:delete\`)."
     - "API Server, Identity, SSH Proxy"
   - - "[Workspace](/architecture/authz/domain-workspace#workspace)"
-    - "Workspace lifecycle (\`workspace:provision\`, \`create\`, \`list\`, \`read\`, \`update\`, \`delete\`, \`start:force\`), connections (\`workspace:connect\`), files (\`workspace:files\`), and apps (\`workspace:app\`)."
+    - "Workspace lifecycle (\`workspace:provision\`, \`create\`, \`list\`, \`read\`, \`update\`, \`delete\`, \`start:force\`), connections (\`workspace:connect\`), files (\`workspace:files\`), commands run through the API (\`workspace:exec\`), and apps (\`workspace:app\`)."
     - "API Server, Provisioner"
   - - "[Session](/architecture/authz/domain-ssh#sessions)"
     - "Which sessions are recorded (\`session:record\`), listing sessions (\`session:list\`), and reading or overriding recordings (\`session:recording:read\`, \`session:recording:override\`)."

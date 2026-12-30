@@ -58,7 +58,7 @@ rows:
     - "Organizations, their environment variables, node selectors, quotas, roles, blueprints, cluster plans and onboarding rules."
   - - "workspaces"
     - "\`/api/v1/workspaces\`"
-    - "Workspace lifecycle, details, resources, network, schedule, blueprint and its changes, usage, logs, apps, and recording and detection overrides."
+    - "Workspace lifecycle, details, resources, network, schedule, blueprint and its changes, usage, logs, apps, [running commands](/user-guide/workspaces/connecting/api-exec), and recording and detection overrides."
   - - "interactive"
     - "\`/api/v1/workspaces/{name}/interactive\`, \`/files\`"
     - "WebSocket terminal and file manager sessions, and file transfer."

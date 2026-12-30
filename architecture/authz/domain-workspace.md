@@ -114,6 +114,12 @@ Decides who may change a running workspace. `context.data_type` names what chang
 
 Evaluated on every start. When allowed, a workspace stopped because its schedule expired can be started again, with a new expiry; the start itself is decided by the start request's own check.
 
+### `workspace:exec`
+
+<CallerBadge services="API Server" />
+
+Decides who may [run commands through the API](/user-guide/workspaces/connecting/api-exec) in a workspace. No context and no obligations. The API Server runs commands for the workspace's owner only, whatever the policy says. Whether a command is recorded is decided by [`session:record`](/architecture/authz/domain-ssh#sessionrecord).
+
 ### `workspace:connect`, `workspace:files`, `workspace:app`
 
 <CallerBadge services="API Server" />

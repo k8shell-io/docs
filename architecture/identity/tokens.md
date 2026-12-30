@@ -127,7 +127,7 @@ columns:
     width: 200px
 rows:
   - - "\`workspace\`"
-    - "Create, inspect, and connect to workspaces: \`workspace:list\`, \`workspace:create\`, \`workspace:read\`, \`workspace:update:cpu\`, \`workspace:update:memory\`, \`workspace:update:network\`, \`workspace:update:schedule\`, \`workspace:delete\`, \`workspace:start:force\`, \`workspace:files\`, \`workspace:connect:webshell\`, \`workspace:connect:webfiles\`, \`workspace:connect:proxy\`, \`workspace:app:read\`, \`workspace:app:install\`, \`workspace:app:start\`, \`workspace:app:stop\`"
+    - "Create, inspect, and connect to workspaces: \`workspace:list\`, \`workspace:create\`, \`workspace:read\`, \`workspace:update:cpu\`, \`workspace:update:memory\`, \`workspace:update:network\`, \`workspace:update:schedule\`, \`workspace:delete\`, \`workspace:start:force\`, \`workspace:files\`, \`workspace:exec\`, \`workspace:connect:webshell\`, \`workspace:connect:webfiles\`, \`workspace:connect:proxy\`, \`workspace:app:read\`, \`workspace:app:install\`, \`workspace:app:start\`, \`workspace:app:stop\`"
     - "\`workspace:*\`, \`workspace:update:*\`, \`workspace:connect:*\`, \`workspace:app:*\`"
   - - "\`session\`"
     - "Shell sessions run inside workspaces: \`session:list\`, \`session:recording:read\`, \`session:recording:override\`"
