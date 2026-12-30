@@ -55,9 +55,9 @@ A Console session ends after a period of inactivity, and after at most 7 days in
 
 No credentials are written to the workspace filesystem. Instead, k8shell provides credential helpers for the tools that need them — git, Docker, and kubectl retrieve credentials on-demand by calling the API Server, which checks the workspace's token and returns the appropriate credential. Credentials are not cached on disk.
 
-Git can also go through the API Server's git proxy: the workspace then never sees the git credential at all, only its own token.
+For workspaces that run code you don't fully trust, such as AI agents, the credentials can stay out of the workspace altogether: git, registry and Kubernetes requests go through the API Server, which adds the credential on the way. Programs in the workspace can use the credentials, but not read them or take them away. The blueprint turns it on, and a policy can enforce it. See [Credential proxies](/architecture/identity/credential-helpers#credential-proxies).
 
-The workspace's own token is a personal access token that k8shell creates when the workspace starts and deletes when it stops. It is in the workspace's environment, and its scopes cover what the workspace needs: the user's profile, sessions and credentials, and git.
+The workspace's own token is a personal access token that k8shell creates when the workspace starts and deletes when it stops. It is in the workspace's environment, and its scopes cover what the workspace needs: the user's profile and sessions, and either the user's credentials or only the use of the proxies.
 
 For more details, see [Credential Helpers](/architecture/workspace/access#credential-helpers).
 

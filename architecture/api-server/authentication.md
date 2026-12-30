@@ -9,7 +9,7 @@ see_also:
 
 # Authentication
 
-The API Server authenticates every inbound HTTP request before routing it to a backend service. Browsers use a session cookie; the CLI, other API clients and workspaces use a personal access token as a bearer token; the git proxy uses Basic authentication. In every case the request ends up with the user's JWT, which the API Server uses for [authorization](/architecture/authz/).
+The API Server authenticates every inbound HTTP request before routing it to a backend service. Browsers use a session cookie; the CLI, other API clients and workspaces use a personal access token as a bearer token; the git proxy uses Basic authentication with such a token. In every case the request ends up with the user's JWT, which the API Server uses for [authorization](/architecture/authz/).
 
 ## Browser sign-in
 
@@ -42,6 +42,10 @@ API clients, such as scripts, integrations and the k8shell CLI, send a [personal
 
 The k8shell CLI signs users in through the browser: it opens the provider's sign-in page and polls the API Server (`GET /api/v1/auth/token`) until the sign-in completes. The API Server then returns a personal access token for the CLI, which by default expires after 24 hours.
 
-## Git proxy
+## Credential proxies
 
-The [git proxy](/architecture/identity/credential-helpers#git-proxy) accepts HTTP Basic authentication, the only method git can use with a credential helper: a personal access token with the `git:fetch` or `git:push` scope as the password, with any username.
+The [credential proxies](/architecture/identity/credential-helpers#credential-proxies) accept only personal access tokens, sent from one of the token owner's running workspaces:
+
+- **Scopes**: `git:fetch`, `git:push`, `registry:pull`, `registry:push` and `kubernetes:proxy`.
+- **Basic authentication**: the token is the password, with any username; git supports nothing else with a credential helper.
+- **Bearer authentication**: the token in the `Authorization: Bearer` header, as Kubernetes clients send it.

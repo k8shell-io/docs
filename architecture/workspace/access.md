@@ -20,6 +20,8 @@ Tools in the workspace authenticate through credential helpers that `k8shelld` c
 - **Container registries**: Docker and Podman get registry credentials on demand.
 - **Git**: git gets a token for the user's repositories. Users onboarded through GitHub get one automatically.
 
+When the blueprint sets `credentials: proxy`, these tools send their requests through the API Server, which adds the credentials, so that programs in the workspace can use but not read them. See [Credential proxies](/architecture/identity/credential-helpers#credential-proxies).
+
 How credentials are stored and resolved is described in [Credential Helpers](/architecture/identity/credential-helpers).
 
 ## SSH Keys

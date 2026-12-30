@@ -94,7 +94,7 @@ Expired tokens disappear from the list about 6 hours after they expire.
 
 ## Tokens you didn't create
 
-- **Your workspaces' tokens** are named after the workspace, for example `hbenes-1ebebb2`, and never expire. k8shell creates one when the workspace starts and deletes it when the workspace stops. The workspace uses it for your credentials, the git proxy and `passwd`. If you revoke or change it, these stop working in that workspace until it starts again.
+- **Your workspaces' tokens** are named after the workspace, for example `hbenes-1ebebb2`, and never expire. k8shell creates one when the workspace starts and deletes it when the workspace stops. The workspace uses it for your credentials, the credential proxies and `passwd`. If you revoke or change it, these stop working in that workspace until it starts again.
 - **Tokens named `OAuth-`** followed by random characters come from signing in from a command-line client. They expire after 24 hours by default.
 
 Your organization's administrators can see and revoke your tokens, but nobody can create a token for you. See [token:read, token:write, token:delete](/architecture/authz/domain-user#tokenread-tokenwrite-tokendelete).
