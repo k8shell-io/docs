@@ -72,6 +72,8 @@ The command runs through your login shell, so shell syntax works. It has no term
 ssh -t hbenes~jupyter@k8shell.example.com top
 ```
 
+To run commands from scripts or agents without an SSH client, see [Commands through the API](/user-guide/workspaces/connecting/api-exec).
+
 ## Environment variables
 
 `ssh` can pass environment variables to the shell or command. `SetEnv` sets a value; `SendEnv` sends the value of a local variable:
