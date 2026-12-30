@@ -91,6 +91,9 @@ rows:
   - - "\`extFiles\`"
     - map
     - "External files to mount into the workspace container."
+  - - "\`credentials\`"
+    - string
+    - "How tools in the workspace use the user's stored git, registry and Kubernetes credentials: \`helpers\` gives them the credentials, \`proxy\` keeps the credentials out of the workspace. Not available in custom blueprints. Default: \`provisioner.credentials\` of the installation. See [Credential proxies](/architecture/identity/credential-helpers#credential-proxies)."
   - - "\`enableApps\`"
     - bool
     - "Enable in-workspace app management. Default: \`false\`."

@@ -91,7 +91,7 @@ PATs are opaque tokens, starting with `k8sh_`, for scripts, the CLI, and git. Us
 
 Identity stores only a SHA-256 hash of the token, so the token is shown once, when it is created. It also records when the token was last used. Expired tokens are deleted after a retention period.
 
-The API Server accepts a PAT as a bearer token, and its git proxy accepts it as the password of HTTP Basic authentication. See [Authentication](/architecture/api-server/authentication#api-clients).
+The API Server accepts a PAT as a bearer token, and its credential proxies also accept it as the password of HTTP Basic authentication. See [Authentication](/architecture/api-server/authentication#api-clients).
 
 ### Scopes
 
@@ -165,6 +165,12 @@ rows:
   - - "\`git\`"
     - "Use git through the API server's git proxy, with the user's stored git credentials. The token itself is never returned: \`git:fetch\`, \`git:push\`"
     - "\`git:*\`"
+  - - "\`registry\`"
+    - "Pull and push images through the API server's registry proxy, with the user's stored registry credentials. They are never returned: \`registry:pull\`, \`registry:push\`"
+    - "\`registry:*\`"
+  - - "\`kubernetes\`"
+    - "Use the Kubernetes API through the API server's Kubernetes proxy, with the user's stored Kubernetes credentials: \`kubernetes:proxy\`"
+    - "—"
 `} />
 
 ### Authorization of PAT requests

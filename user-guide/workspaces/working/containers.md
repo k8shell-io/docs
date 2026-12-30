@@ -96,6 +96,8 @@ docker system prune
 
 To pull from and push to a private registry, add a registry credential in the Console; `docker` then gets the password from k8shell when it needs it. See [Container registries](/user-guide/workspaces/working/git-and-credentials#container-registries).
 
+This also works in [workspaces without your credentials](/user-guide/workspaces/working/git-and-credentials#workspaces-without-your-credentials).
+
 `docker login` in the workspace reports success, but k8shell doesn't keep what you entered. Use a registry credential instead.
 
 ## Reaching containers from your browser

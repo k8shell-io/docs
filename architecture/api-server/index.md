@@ -32,5 +32,5 @@ The following list outlines the main interactions of the API Server.
 * **Sessions.** It lists and searches sessions and their recordings in the Session service, and records the sessions of the Console's web terminal.
 * **Workspace access.** It connects to a workspace's `k8shelld` for the Console's terminal and file manager and for file transfers, and acts as a reverse proxy for apps and ports published through the web proxy. See [Access](access.md).
 * **Calls from workspaces.** Tools in a workspace call the API Server for the user's credentials and last sessions.
-* **Git proxy.** git in a workspace can reach its remote through the API Server's git proxy, which adds the user's git credential on the way to the git host, so the workspace holds only a personal access token limited to git.
+* **Credential proxies.** git, Podman and Kubernetes clients in a workspace can reach their services through the API Server, which adds the user's credential on the way, so the workspace holds only a personal access token that can use the credentials but not read them.
 :::

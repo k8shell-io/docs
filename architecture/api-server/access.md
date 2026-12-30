@@ -78,8 +78,14 @@ rows:
     - "Delivers server-sent events and chunked output to the browser as soon as the upstream writes them."
 `} />
 
-## Git proxy
+## Credential proxies
 
-The API Server also proxies git's smart HTTP protocol under `/git/<host>/<repository>`, so git in a workspace can push and pull with a [personal access token](/architecture/api-server/authentication#git-proxy) scoped to `git:fetch` or `git:push`, while the user's git credential stays in Identity. See [Credential Helpers](/architecture/identity/credential-helpers#git-proxy).
+The API Server forwards git, registry and Kubernetes requests of workspaces with the user's stored credentials, which stay in Identity:
 
-The proxy only accepts requests from the pod address of one of the token owner's running workspaces, so workspaces reach it through the API Server's Service inside the cluster, not through the Ingress. It refuses to connect to private, loopback and link-local addresses. The API Server can allow internal networks for self-hosted git servers (`gitProxy.allowedCIDRs`), but the Helm chart doesn't expose that setting yet.
+- **Git**: git's smart HTTP protocol under `/git/<host>/<repository>`.
+- **Registry**: the container registry API under `/registry/<host>/v2/<repository>/...`.
+- **Kubernetes**: the API of the cluster k8shell runs in, under `/kubernetes/<namespace>/...`.
+
+They accept requests only from the pod address of one of the token owner's running workspaces, so workspaces reach them through the API Server's Service inside the cluster, not through the Ingress. The git and registry proxies refuse to connect to private, loopback and link-local addresses, except to the networks in [`apiServer.gitProxy.allowedCIDRs`](/configuration/helm-charts/service-values#apiservergitproxy) and [`apiServer.registryProxy.allowedCIDRs`](/configuration/helm-charts/service-values#apiserverregistryproxy).
+
+How workspaces are set up to use them is in [Credential proxies](/architecture/identity/credential-helpers#credential-proxies).

@@ -461,6 +461,8 @@ rows:
     - "ConfigMaps with additional blueprint files, mounted next to the defaults. With \`idpGithub.enabled\`, the ConfigMap \`git-blueprints\` is added. File names and blueprint names must be unique across all of them. Default: \`[]\`"
   - - "\`defaultCustomBlueprint\`"
     - "The blueprint used when a git repository defines no custom blueprint. Empty: \`git-dev\` with \`idpGithub.enabled\`, otherwise \`base\`. Default: empty"
+  - - "\`credentials\`"
+    - "How workspaces use their user's stored credentials when the blueprint doesn't say: \`helpers\` gives tools in the workspace the credentials, \`proxy\` keeps them out of the workspace. Applies to new workspaces. See [Credential proxies](/architecture/identity/credential-helpers#credential-proxies). Default: \`helpers\`"
   - - "\`injectNamespaces\`"
     - "Namespaces where workspaces may be injected into existing workloads. Each listed namespace gets a Role; \`*\` allows every namespace, with a ClusterRole. Empty: injection is off. See [Workload Injection](/architecture/provisioner/workload-injection). Default: not set"
   - - "\`injectDevrun.enabled\`"
@@ -797,6 +799,34 @@ rows:
     - "The domain of the workspaces' SSH and VS Code Remote connection strings: the host users reach the SSH Proxy at. See [Host and port](/user-guide/workspaces/connecting/#host-and-port). Default: \`app.k8shell.dev\`"
   - - "\`frontendHost\`"
     - "The Console's origin, scheme and host, for example \`https://k8shell.example.com\`. A failed request to a workspace app redirects there, and its host name is the domain workspace apps are served under. Default: \`https://app.k8shell.dev\`"
+`} />
+
+#### apiServer.gitProxy
+
+The [git proxy](/architecture/identity/credential-helpers#git-proxy) connects only to public addresses unless you allow others.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 260px
+  - header: Description
+rows:
+  - - "\`allowedCIDRs\`"
+    - "Internal networks of git servers it may connect to, for example \`[10.20.0.0/24]\`. Default: \`[]\`"
+`} />
+
+#### apiServer.registryProxy
+
+The [registry proxy](/architecture/identity/credential-helpers#registry-proxy) connects only to public addresses unless you allow others.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 260px
+  - header: Description
+rows:
+  - - "\`allowedCIDRs\`"
+    - "Internal networks of registries it may connect to, for example \`[10.20.0.0/24]\`. Default: \`[]\`"
 `} />
 
 ### session

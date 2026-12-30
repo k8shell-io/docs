@@ -12,7 +12,7 @@ see_also:
 
 # Workspaces
 
-This page covers the domains around workspaces: the **Workspace** domain (Rego package `workspace`) for the workspace lifecycle and access, the **Blueprint** domain (`blueprint`) for the blueprint catalog, the **Git** domain (`git`) for the git proxy, the **Threat** domain (`threat`) for threat detection by [Worktrace](/architecture/worktrace/), the **Cluster** domain (`cluster`) for users' own Kubernetes clusters, and the **Machine** domain (`machine`) for the machines they run on. Every contract also receives the subject, see [Subject claims](./policy-domains.md#subject-claims).
+This page covers the domains around workspaces: the **Workspace** domain (Rego package `workspace`) for the workspace lifecycle and access, the **Blueprint** domain (`blueprint`) for the blueprint catalog, the **Git**, **Registry** and **Kubernetes** domains (`git`, `registry`, `kubernetes`) for the [credential proxies](/architecture/identity/credential-helpers#credential-proxies), the **Threat** domain (`threat`) for threat detection by [Worktrace](/architecture/worktrace/), the **Cluster** domain (`cluster`) for users' own Kubernetes clusters, and the **Machine** domain (`machine`) for the machines they run on. Every contract also receives the subject, see [Subject claims](./policy-domains.md#subject-claims).
 
 ## Workspace
 
@@ -206,6 +206,64 @@ rows:
 The proxy only ever reaches repositories the user has a git credential for, whatever the policy answers; the policy can only narrow that further, for example deny push to some hosts.
 
 **Default policy:** allowed only from a workspace the user owns.
+
+## Registry
+
+### `registry:pull`, `registry:push`
+
+<CallerBadge services="API Server" />
+
+Decide access to image repositories through the registry proxy: `registry:pull` for reading images and tags, `registry:push` for everything that changes the repository, including deletes.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 230px
+  - header: Description
+rows:
+  - - "\`resource.id\`"
+    - "The repository, for example \`ghcr.io/acme/app\` (lowercase, no tag or digest; \`docker.io\` for Docker Hub). The resource type is \`image-repository\`."
+  - - "\`resource.attributes.host\`"
+    - "The registry host, for example \`ghcr.io\`."
+  - - "\`context.workspace\`"
+    - "The workspace the request comes from. Optional."
+  - - "\`context.workspace_owner\`"
+    - "The owner of that workspace. Set whenever \`context.workspace\` is."
+`} />
+
+As with git, only registries the user has a credential for can be reached, whatever the policy answers.
+
+**Default policy:** allowed only from a workspace the user owns.
+
+## Kubernetes
+
+### `kubernetes:proxy`
+
+<CallerBadge services="API Server" />
+
+Decides access to the Kubernetes API through the Kubernetes proxy.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 230px
+  - header: Description
+rows:
+  - - "\`resource.id\`"
+    - "The namespace of the Kubernetes credential the request uses. The resource type is \`namespace\`."
+  - - "\`context.workspace\`"
+    - "The workspace the request comes from. Optional."
+  - - "\`context.workspace_owner\`"
+    - "The owner of that workspace. Set whenever \`context.workspace\` is."
+`} />
+
+What the request may do in the cluster is decided by the RBAC of the credential's service account, not by the policy.
+
+**Default policy:** allowed only from a workspace the user owns.
+
+:::note
+An installation with its own policy set (`authz.policiesConfigMap`) must add the packages `registry` and `kubernetes`; without them, both proxies refuse every request.
+:::
 
 ## Threat
 
@@ -431,3 +489,16 @@ obligations["patch:/network/internet"] := "deny" if {
 ```
 
 The internet access can't be changed on a running workspace that got it this way. A workspace that already exists gets the rule when it is deleted and created again, not when it is stopped and started.
+
+### Keep credentials out of workspaces
+
+An obligation on `patch:/credentials` sets how new workspaces use the user's [stored credentials](/architecture/identity/credential-helpers#credential-proxies), whatever their blueprint says. This rule keeps them out of every workspace created from a blueprint in a git repository:
+
+```rego
+obligations["patch:/credentials"] := "proxy" if {
+    input.action == "workspace:provision"
+    input.context.source == "git"
+}
+```
+
+As with the internet access, a workspace that already exists gets the rule when it is deleted and created again.

@@ -10,7 +10,7 @@ see_also:
 
 # Git and Credentials
 
-`git`, `docker` and `kubectl` in a workspace get their passwords and tokens from k8shell when they need them. You add the credentials once, in the Console, and every workspace you start uses them. No secret is written into the workspace's files. See [Credential Helpers](/architecture/identity/credential-helpers) for how it works.
+`git`, `docker` and `kubectl` in a workspace get their passwords and tokens from k8shell when they need them. You add the credentials once, in the Console, and every workspace you start uses them. No secret is written into the workspace's files. In some workspaces the tools don't even see the credentials; see [Workspaces without your credentials](#workspaces-without-your-credentials). See [Credential Helpers](/architecture/identity/credential-helpers) for how it works.
 
 ## Credentials in the Console
 
@@ -92,19 +92,6 @@ git clone https://github.com/brightline/routing.git
 
 If git asks for a user name and password, there's no active credential for that exact URL. For `git` over SSH, forward your SSH agent instead; see [Agent forwarding](/user-guide/workspaces/connecting/forwarding#agent-forwarding).
 
-### The git proxy
-
-Instead of handing the git token to `git`, git traffic can go through k8shell's git proxy, which adds your stored git credential itself. The proxy is not set up for you. Point git at it, with the namespace k8shell runs in, which your administrator knows:
-
-```bash
-# send all GitHub traffic through the git proxy (namespace k8shell here)
-git config --global \
-  url."http://api-server.k8shell:9101/git/github.com/".insteadOf \
-  "https://github.com/"
-```
-
-When git asks, enter any user name and, as the password, an access token with the scope `git:fetch`, and `git:push` to push. The proxy accepts requests only from your own running workspaces. See [Git proxy](/architecture/identity/credential-helpers#git-proxy).
-
 ## Container registries
 
 With a registry credential, `docker pull` and `docker push` against that registry need no `docker login`:
@@ -133,3 +120,45 @@ To use your own kubeconfig for another cluster, keep it under another name and s
 # use a kubeconfig of your own
 export KUBECONFIG=~/.kube/other-cluster.yaml
 ```
+
+## Workspaces without your credentials
+
+Your administrator can keep credentials out of some workspaces, for example those for AI agents. `git`, `docker` and `kubectl` work there as described above, but their requests go through k8shell, which adds your credential on the way. No program in the workspace can read it.
+
+To see whether yours is such a workspace, ask git for the proxy's address:
+
+```bash
+# prints a line for each of your git credentials; nothing in other workspaces
+git config --get-regexp insteadof
+```
+
+What is different:
+
+- **git**: use `https://` addresses; `git remote -v` shows the address of the git proxy instead of the host's.
+- **docker**: nothing changes for `pull`, `push` and `build`.
+- **kubectl**: there is a context for each of your Kubernetes credentials, named after its namespace; `default` is the workspace's own namespace.
+- **New credentials**: one you add or remove in the Console takes effect within a minute, without a restart.
+- **Other tools**: those that need a token of their own, such as `gh`, get none; `kbox passwd` is refused.
+
+```bash
+# the namespaces you have credentials for
+kubectl config get-contexts
+
+# work in another one
+kubectl config use-context team-a
+```
+
+The details are in [Credential proxies](/architecture/identity/credential-helpers#credential-proxies).
+
+### The git proxy
+
+In other workspaces, you can send git through the proxy yourself, so that `git` doesn't get the token. Use the namespace k8shell runs in, which your administrator knows:
+
+```bash
+# send all GitHub traffic through the git proxy (namespace k8shell here)
+git config --global \
+  url."http://api-server.k8shell:9101/git/github.com/".insteadOf \
+  "https://github.com/"
+```
+
+When git asks, enter any user name and, as the password, an access token with the scope `git:fetch`, and `git:push` to push. The proxy accepts requests only from your own running workspaces. See [Git proxy](/architecture/identity/credential-helpers#git-proxy).

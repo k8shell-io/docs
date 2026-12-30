@@ -129,7 +129,7 @@ rows:
   - - "**k8shelld**"
     - "The image and settings of the agent in the workspace. See [k8shelld](/architecture/provisioner/blueprint#k8shelld)."
   - - "**Security**"
-    - "The workspace container's security context, as YAML. The tab lists the rules it must follow."
+    - "The workspace container's security context, as YAML; the tab lists the rules it must follow. **Credentials**: whether tools in the workspace get the user's stored credentials (**Helpers**) or not (**Proxy**); see [Credential proxies](/architecture/identity/credential-helpers#credential-proxies)."
   - - "**Resources**"
     - "CPU and memory limits, overcommit ratios and GPUs. See [Resources](/architecture/provisioner/blueprint#resources)."
   - - "**Network**"
