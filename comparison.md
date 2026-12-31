@@ -98,7 +98,7 @@ export const quadrantViews = [
     rows: 'Start time (under a second, warm pools or prebuilt workspaces) and Snapshots and pause (on GKE only counts as no); automation counts API, SDKs, CLI, Run a command through the API, and an MCP server at any stage.',
     yHead: 'Automation (of 5)',
     pts: [
-      { n: 'k8shell', x: 0, y: 4, xv: 'Seconds; no snapshots', yv: 'REST, Go SDK, CLI, command API' },
+      { n: 'k8shell', x: 0, y: 4, xv: 'Seconds; no snapshots', yv: 'REST, SDKs, CLI, command API' },
       { n: 'E2B', x: 1, y: 4, xv: 'From a snapshot; snapshots', yv: 'REST, SDKs, CLI, command API' },
       { n: 'Daytona', x: 2, y: 5, xv: 'Under 90 ms; snapshots', yv: 'REST, SDKs, CLI, command API, MCP' },
       { n: 'Modal', x: 2, y: 5, xv: 'Under 1 s; snapshots', yv: 'API and SDKs, CLI, command API, MCP alpha' },
@@ -485,7 +485,7 @@ rows:
     - "Kubernetes API"
     - "REST"
   - - "SDKs"
-    - "Go"
+    - "Go, Python, TypeScript"
     - "Python, TypeScript"
     - "5 languages ¹²"
     - "Go, Python, TypeScript"

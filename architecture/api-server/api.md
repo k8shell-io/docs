@@ -7,8 +7,8 @@ title: API
 
 The API Server exposes a REST API over HTTP, versioned under `/api/v1`. The Console and the k8shell CLI use it for everything they do, and it is available to automation and integrations.
 
-:::tip Go SDK
-[k8shell-go](https://github.com/k8shell-io/k8shell-go) is the official Go client for this API. If you are building automation or tooling in Go, use it instead of calling the REST endpoints directly.
+:::tip SDKs
+The [SDKs](/sdk/) for Python, TypeScript and Go wrap this API for programs and AI agents.
 :::
 
 ## OpenAPI description

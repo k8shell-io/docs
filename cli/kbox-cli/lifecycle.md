@@ -42,7 +42,7 @@ The ring buffer has a fixed line limit, so `kbox logs` only returns the most rec
 `kbox validate` checks a k8shell configuration file against the expected schema.
 
 ```
-kbox validate <file>
+kbox validate -f <file>
 ```
 
 The command posts the file contents to the Internal API (`POST /validate`), which runs the schema validator and returns any errors. Use this to catch configuration mistakes before applying them — for example, validating a blueprint or workspace config file before pushing a change.

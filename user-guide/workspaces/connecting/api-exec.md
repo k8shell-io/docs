@@ -4,8 +4,8 @@ title: Commands through the API
 see_also:
   - label: API
     href: /architecture/api-server/api
-  - label: Go SDK
-    href: /go-sdk/workspaces
+  - label: SDKs
+    href: /sdk/
   - label: Shells and Commands
     href: /user-guide/workspaces/connecting/ssh-exec
 ---
@@ -14,7 +14,7 @@ see_also:
 
 Scripts, automation and AI agents can run a command in a workspace with one HTTP request, without SSH. The response holds the output and the exit code.
 
-You can run commands in your own workspaces only. You need a [personal access token](/user-guide/account/access-tokens) with the scope `workspace:exec`; the examples expect it in `K8SHELL_TOKEN`. The workspace must be running.
+You can run commands in your own workspaces only. You need a [personal access token](/user-guide/account/access-tokens) with the scope `workspace:exec`; the examples expect it in `K8SHELL_TOKEN`. The workspace must be running. The [SDKs](/sdk/) for Python, TypeScript and Go do the same from a program.
 
 ## Running a command
 

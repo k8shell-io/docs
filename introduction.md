@@ -87,4 +87,13 @@ Follow the [Quick Start](/installation/quickstart) to get a working installation
   <Link className="service-card" to="/cli/k8shell-cli/">k8shell CLI</Link>
 </div>
 
+**SDKs** — client libraries for programs and AI agents: create workspaces, run commands and move files.
+
+<div className="service-grid">
+  <Link className="service-card" to="/sdk/">Overview</Link>
+  <Link className="service-card" to="/sdk/python">Python</Link>
+  <Link className="service-card" to="/sdk/typescript">TypeScript</Link>
+  <Link className="service-card" to="/sdk/go">Go</Link>
+</div>
+
 
