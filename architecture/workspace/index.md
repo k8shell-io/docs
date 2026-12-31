@@ -23,7 +23,7 @@ The following list outlines the main interactions of `k8shelld`.
 * **Web access.** In the Console, the API Server uses the same gRPC interface for the web terminal and file manager, and reaches in-workspace apps and the web proxy.
 * **User processes.** `k8shelld` starts shells and commands as the workspace user, keeps sessions that users detach from, and cleans up orphaned processes. See [Process Management](process-management.md).
 * **kbox CLI.** Tools inside the workspace, above all `kbox`, use `k8shelld`'s local REST API over a Unix socket that is reachable only from inside the pod. `kbox info` shows the workspace's resources and usage, GPUs included.
-* **Credentials.** `k8shelld` configures the git, Docker and Kubernetes credential helpers, which get the user's credentials through the API Server when needed, so no long-lived credentials are stored in the workspace. With `credentials: proxy`, the requests of these tools go through the API Server instead and the workspace never gets the credentials. See [Credential Helpers](/architecture/identity/credential-helpers).
+* **Credentials.** Requests to git servers, registries and the Kubernetes API go through the [Gateway](/architecture/gateway/workspaces), which adds the user's credentials, so the workspace never gets them. With `credentials: helpers`, `k8shelld` configures the git, Docker and Kubernetes [credential helpers](/architecture/identity/credential-helpers) instead, which get the credentials when needed.
 * **Apps.** Apps defined in the blueprint, such as VS Code Server, are installed, started and supervised by `k8shelld`'s app manager. See [Apps](apps.md).
 :::
 

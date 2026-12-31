@@ -1,0 +1,45 @@
+# Credential gateway: what a request of a workspace goes through (steps match the list on the page)
+# All boxes 9x3. The two boxes on top fan out from the center of the gateway.
+title: Gateway architecture
+nodes:
+  - id: provisioner
+    label: Provisioner
+    category: core
+    at: [6, 0]
+    size: [9, 3]
+    link: /architecture/provisioner/
+  - id: authz
+    label: Authz
+    category: core
+    at: [24, 0]
+    size: [9, 3]
+    link: /architecture/authz/
+  - id: workspace
+    label: Workspace
+    category: workspace
+    at: [0, 8]
+    size: [9, 3]
+    link: /architecture/workspace/
+  - id: gateway
+    label: Gateway
+    category: access
+    at: [15, 8]
+    size: [9, 3]
+  - id: services
+    label: Services
+    sub: git, registry, API
+    category: infra
+    at: [30, 8]
+    size: [9, 3]
+  - id: identity
+    label: Identity
+    category: core
+    at: [15, 15]
+    size: [9, 3]
+    link: /architecture/identity/
+edges:
+  - {from: workspace.right, to: gateway.left, label: "request", step: 1}
+  - {from: gateway.top@0.25, to: provisioner.bottom, label: "workspace", step: 2}
+  - {from: gateway.top@0.75, to: authz.bottom, label: "policy", step: 3}
+  - {from: gateway.bottom, to: identity.top, label: "credential", step: 4}
+  - {from: gateway.right, to: services.left, label: "request with\ncredential", step: 5}

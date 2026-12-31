@@ -81,11 +81,11 @@ export const quadrantViews = [
     rows: 'Internet egress can be turned off and Domain allowlist; Secrets kept out of the sandbox.',
     yHead: 'Secrets kept out',
     pts: [
-      { n: 'k8shell', x: 0, y: 1, xv: 'No; no domain allowlist', yv: 'Git credentials' },
+      { n: 'k8shell', x: 2, y: 2, xv: 'Yes; domain allowlist with Cilium', yv: 'Yes, by the gateway' },
       { n: 'E2B', x: 2, y: 2, xv: 'Yes; domain allowlist', yv: 'Yes, by proxy' },
       { n: 'Daytona', x: 2, y: 2, xv: 'Yes; domain allowlist', yv: 'Yes, HTTPS headers' },
       { n: 'Modal', x: 2, y: 2, xv: 'Yes; domain allowlist', yv: 'Yes, HTTPS headers' },
-      { n: 'Agent Sandbox', x: 1, y: 0, xv: 'Yes, by policy; no allowlist', yv: 'No' },
+      { n: 'Agent Sandbox', x: 1, y: 0, xv: 'Yes, by policy; domains with your own Cilium policy', yv: 'No' },
       { n: 'Coder', x: 2, y: 1, xv: 'Yes; domain allowlist', yv: 'LLM keys' },
     ],
   },
@@ -98,7 +98,7 @@ export const quadrantViews = [
     rows: 'Start time (under a second, warm pools or prebuilt workspaces) and Snapshots and pause (on GKE only counts as no); automation counts API, SDKs, CLI, Run a command through the API, and an MCP server at any stage.',
     yHead: 'Automation (of 5)',
     pts: [
-      { n: 'k8shell', x: 0, y: 3, xv: 'Seconds; no snapshots', yv: 'REST, Go SDK, CLI' },
+      { n: 'k8shell', x: 0, y: 4, xv: 'Seconds; no snapshots', yv: 'REST, Go SDK, CLI, command API' },
       { n: 'E2B', x: 1, y: 4, xv: 'From a snapshot; snapshots', yv: 'REST, SDKs, CLI, command API' },
       { n: 'Daytona', x: 2, y: 5, xv: 'Under 90 ms; snapshots', yv: 'REST, SDKs, CLI, command API, MCP' },
       { n: 'Modal', x: 2, y: 5, xv: 'Under 1 s; snapshots', yv: 'API and SDKs, CLI, command API, MCP alpha' },
@@ -224,7 +224,8 @@ whether a developer or an agent uses it, under the same policies, audit and netw
 - Rows where other products are ahead of k8shell stay in the tables.
 - A dash (–) means we found nothing about it in the product's documentation.
 
-Products in this space change every month. This page was last reviewed on **22 December 2026**.
+Products in this space change every month. This page was last reviewed on **22 December 2026**,
+its rows on egress and secrets on **31 December 2026**.
 If something is out of date, please tell us through [support](/support).
 
 <TabFromHash />
@@ -271,6 +272,7 @@ This tab compares k8shell with the platforms built for this job.
 
 In k8shell an agent's sandbox is a workspace, the same as a developer's: it runs in your own
 Kubernetes cluster, next to the services the agent works on, and follows the same rules.
+[Agent Sandbox](/architecture/overview/agent-sandbox) shows how the parts work together.
 
 What k8shell provides:
 
@@ -278,7 +280,9 @@ What k8shell provides:
 - **Policy:** an [OPA policy](/architecture/authz/) decides every action.
 - **Audit:** [sessions are recorded](/architecture/session/recording) and can be replayed.
 - **Threat detection:** [Worktrace](/architecture/worktrace/) watches workspaces in the kernel.
-- **Credentials:** [fetched on demand](/architecture/identity/credential-helpers), never written to disk.
+- **Network:** [internet access](/architecture/workspace/access#internet-access) can be on, off or limited to listed domains.
+- **Credentials:** a [gateway](/architecture/gateway/) adds them to requests outside the workspace.
+- **Automation:** the API [runs commands](/user-guide/workspaces/connecting/api-exec) and returns their output and exit code.
 - **Human in the loop:** plain SSH or the Console to watch the agent or take over.
 - **Placement:** in a running workload, or in a [cluster of its own](/architecture/clusters/).
 - **Start time:** workspaces start in seconds, without warm pools or snapshots.
@@ -374,18 +378,18 @@ rows:
     - "gVisor or Kata"
     - "Per template ³"
   - - "Internet egress can be turned off"
-    - "No"
+    - "Yes ¹³"
     - "Yes"
     - "Yes"
     - "Yes"
     - "Yes, by policy"
     - "Yes ⁴"
   - - "Domain allowlist"
-    - "No"
+    - "Yes, with Cilium ¹³"
     - "Yes"
     - "Yes"
     - "Yes"
-    - "No"
+    - "Your own Cilium policy ¹⁴"
     - "Yes ⁴"
   - - "Reaching private services"
     - "CIDR and pod rules"
@@ -417,7 +421,7 @@ columns:
   - header: Coder
 rows:
   - - "Secrets kept out of the sandbox"
-    - "Git credentials ⁵"
+    - "Yes, by gateway ⁵"
     - "Yes, by proxy"
     - "Yes, HTTPS headers"
     - "Yes, HTTPS headers"
@@ -495,7 +499,7 @@ rows:
     - "No"
     - "Yes"
   - - "Run a command through the API"
-    - "No, SSH"
+    - "Yes"
     - "Yes"
     - "Yes"
     - "Yes"
@@ -611,9 +615,9 @@ early access.
 
 ⁴ Coder's agent firewall, on the Premium and AI tiers, is being replaced by sandboxed agents.
 
-⁵ With the git proxy, the git credential never reaches the workspace. Docker and kubectl
-credentials are fetched on demand by credential helpers and never written to disk, but the
-workspace's processes see them.
+⁵ The gateway covers git, container registries and the Kubernetes API, and with Cilium any HTTPS API
+(bearer token, basic authentication or a custom header). Workspaces in users' own clusters have no
+gateway and use credential helpers, whose credentials the workspace's processes can see.
 
 ⁶ Coder's AI Gateway keeps the LLM keys and records prompts and tool calls, not terminal sessions.
 
@@ -629,6 +633,12 @@ workspace's processes see them.
 
 ¹² Daytona has SDKs for Go, Java, Python, Ruby and TypeScript.
 
+¹³ For workspaces with a pod of their own; an injected workspace uses the network of its workload.
+Without Cilium, internet access can be turned off, but DNS queries still leave the cluster.
+
+¹⁴ Agent Sandbox applies Kubernetes network policies, which can't match domains; its documentation
+shows an example with a separate Cilium policy.
+
 – Not found in the product's documentation.
 
 </div>
@@ -638,7 +648,7 @@ workspace's processes see them.
 - **E2B:** [documentation](https://docs.e2b.dev), [runtime](https://github.com/e2b-dev/runtime), [pricing](https://e2b.dev/pricing), [GPUs](https://docs.e2b.dev/faq/gpu-support)
 - **Daytona:** [documentation](https://www.daytona.io/docs), [repository](https://github.com/daytonaio/daytona), [pricing](https://www.daytona.io/pricing), [GPU sandboxes](https://www.daytona.io/docs/en/gpu-sandboxes)
 - **Modal:** [sandboxes](https://modal.com/docs/guide/sandbox), [security and isolation](https://modal.com/docs/guide/sandbox-security-and-isolation), [audit logs](https://modal.com/docs/guide/audit-logs), [GPUs](https://modal.com/docs/guide/gpu)
-- **Agent Sandbox:** [repository](https://github.com/kubernetes-sigs/agent-sandbox), [threat model](https://github.com/kubernetes-sigs/agent-sandbox/blob/main/docs/security/threat_model.md)
+- **Agent Sandbox:** [repository](https://github.com/kubernetes-sigs/agent-sandbox), [threat model](https://github.com/kubernetes-sigs/agent-sandbox/blob/main/docs/security/threat_model.md), [Cilium egress example](https://agent-sandbox.sigs.k8s.io/docs/use-cases/examples/demo-cilium-egress/)
 - **Coder:** [AI features](https://coder.com/docs/ai-coder), [pricing](https://coder.com/pricing)
 
 </TabItem>
@@ -661,7 +671,7 @@ What k8shell provides:
 - **Access:** plain SSH from any IDE or terminal, or the Console in a browser.
 - **Policy:** an [OPA policy](/architecture/authz/) decides every action.
 - **Audit:** sessions are [recorded and replayed](/architecture/session/recording).
-- **Credentials:** [brokered](/architecture/identity/credential-helpers), never stored in the workspace.
+- **Credentials:** added by a [gateway](/architecture/gateway/), kept out of the workspace.
 - **Clusters:** developers get Kubernetes [clusters of their own](/architecture/clusters/) on demand.
 
 Good to know:

@@ -462,7 +462,7 @@ rows:
   - - "\`defaultCustomBlueprint\`"
     - "The blueprint used when a git repository defines no custom blueprint. Empty: \`git-dev\` with \`idpGithub.enabled\`, otherwise \`base\`. Default: empty"
   - - "\`credentials\`"
-    - "How workspaces use their user's stored credentials when the blueprint doesn't say: \`helpers\` gives tools in the workspace the credentials, \`proxy\` keeps them out of the workspace. Applies to new workspaces. See [Credential proxies](/architecture/identity/credential-helpers#credential-proxies). Default: \`helpers\`"
+    - "How workspaces use their user's stored credentials when the blueprint doesn't say: \`proxy\` keeps them out of the workspace, \`helpers\` gives them to the tools in it. Empty: \`proxy\`, and \`helpers\` where the [Gateway](#gateway) can't be used. Applies to new workspaces. See [Workspaces and the Gateway](/architecture/gateway/workspaces). Default: empty"
   - - "\`injectNamespaces\`"
     - "Namespaces where workspaces may be injected into existing workloads. Each listed namespace gets a Role; \`*\` allows every namespace, with a ClusterRole. Empty: injection is off. See [Workload Injection](/architecture/provisioner/workload-injection). Default: not set"
   - - "\`injectDevrun.enabled\`"
@@ -803,7 +803,7 @@ rows:
 
 #### apiServer.gitProxy
 
-The [git proxy](/architecture/identity/credential-helpers#git-proxy) connects only to public addresses unless you allow others.
+The [git proxy](/architecture/api-server/access#git-proxy) connects only to public addresses unless you allow others.
 
 <StandardInlineTable data={`
 columns:
@@ -815,9 +815,9 @@ rows:
     - "Internal networks of git servers it may connect to, for example \`[10.20.0.0/24]\`. Default: \`[]\`"
 `} />
 
-#### apiServer.registryProxy
+### gateway
 
-The [registry proxy](/architecture/identity/credential-helpers#registry-proxy) connects only to public addresses unless you allow others.
+The [Gateway](/architecture/gateway/) adds the users' stored credentials to the requests of their workspaces. It requires the API Server and NATS. Without it, workspaces use the credential helpers unless `credentials` says `proxy`.
 
 <StandardInlineTable data={`
 columns:
@@ -825,8 +825,38 @@ columns:
     width: 260px
   - header: Description
 rows:
-  - - "\`allowedCIDRs\`"
-    - "Internal networks of registries it may connect to, for example \`[10.20.0.0/24]\`. Default: \`[]\`"
+  - - "\`enabled\`"
+    - "Install the Gateway. Default: \`true\`"
+  - - "\`replicas\`"
+    - "Number of pods. Default: \`1\`"
+  - - "\`image.repository\`"
+    - "Image repository. Default: \`ghcr.io/k8shell-io/gateway\`"
+  - - "\`image.tag\`"
+    - "Image tag. Default: the Gateway's version in this release"
+  - - "\`git.allowedCIDRs\`"
+    - "Internal networks of git servers it may connect to, for example \`[10.20.0.0/24]\`. Default: \`[]\`"
+  - - "\`registry.allowedCIDRs\`"
+    - "Internal networks of container registries it may connect to. Default: \`[]\`"
+  - - "\`httpProxy.allowedCIDRs\`"
+    - "Internal networks of the APIs of HTTP credentials it may connect to. Default: \`[]\`"
+`} />
+
+#### gateway.redirect
+
+The [redirect with Cilium](/architecture/gateway/workspaces#with-cilium), which every program in a workspace can use and HTTP credentials need. It needs Cilium as the cluster's network, with its Envoy configuration turned on (Cilium's Helm value `envoyConfig.enabled: true`; `envoy.enabled: true` is recommended), and cluster-wide objects; see [Permissions](/installation/permissions). Workspaces use it from the next time they are created.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 260px
+  - header: Description
+rows:
+  - - "\`enabled\`"
+    - "Redirect the workspaces' connections. Default: \`false\`"
+  - - "\`caSecretName\`"
+    - "An existing Secret with the certificate authority of the Gateway (\`tls.crt\`, \`tls.key\`), self-signed. Empty: the chart makes one and keeps it across upgrades. Set it when a tool only renders the chart, such as Argo CD, or each sync makes a new one. Default: empty"
+  - - "\`kubernetesPort\`"
+    - "The port of the Kubernetes API servers themselves, not of their Service. Default: \`6443\`"
 `} />
 
 ### session

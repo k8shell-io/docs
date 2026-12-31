@@ -12,17 +12,14 @@ see_also:
 
 Workspace access covers how tools in the workspace authenticate to other services, and which network traffic the workspace may send and receive.
 
-## Credential helpers
+## Credentials
 
-Tools in the workspace authenticate through credential helpers that `k8shelld` configures at startup, so users don't manage credentials and no long-lived secrets are stored in the workspace:
+Users store their credentials for git, container registries, Kubernetes and other HTTPS APIs once, and tools in all their workspaces use them. No long-lived secret is stored in a workspace. There are two ways, chosen by the `credentials` setting of the blueprint:
 
-- **Kubernetes**: `kubectl`, `helm` and other clients get a short-lived token for a service account when they need one. The service account is not mounted into the pod; an administrator creates it and its RBAC, and the user adds a Kubernetes credential that names it.
-- **Container registries**: Docker and Podman get registry credentials on demand.
-- **Git**: git gets a token for the user's repositories. Users onboarded through GitHub get one automatically.
+- **`proxy`**, the default: requests go through the [Gateway](/architecture/gateway/), which adds the credentials. Programs in the workspace can use but not read them. See [Workspaces and the Gateway](/architecture/gateway/workspaces).
+- **`helpers`**: `k8shelld` configures credential helpers at startup, which give git, Docker, Podman and Kubernetes clients the credentials on demand. See [Credential Helpers](/architecture/identity/credential-helpers).
 
-When the blueprint sets `credentials: proxy`, these tools send their requests through the API Server, which adds the credentials, so that programs in the workspace can use but not read them. See [Credential proxies](/architecture/identity/credential-helpers#credential-proxies).
-
-How credentials are stored and resolved is described in [Credential Helpers](/architecture/identity/credential-helpers).
+Users onboarded through GitHub get a git credential automatically. For Kubernetes, an administrator creates a service account and its RBAC, and the user adds a credential that names it; the service account is not mounted into the pod.
 
 ## SSH Keys
 

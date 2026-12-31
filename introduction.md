@@ -7,11 +7,11 @@ import Link from '@docusaurus/Link';
 
 # Introduction
 
-k8shell is a platform built around a simple idea: developer workspaces run in Kubernetes. Developers can have direct access to backends, databases, and internal services - the same resources available to apps in test or production. 
+k8shell is built around one idea: AI agents and developers do their work in Kubernetes, in workspaces next to the services they work on. A workspace is a Linux environment in a pod of its own or inside a running service. It is created on demand from a [blueprint](architecture/overview/blueprint.md) and opened over SSH, in the browser-based Console or through the API.
 
-For AI agents, k8shell workspaces provide a natural isolation boundary. Agents run with no credentials on disk, no access to the host filesystem, and workspace configuration restricted by OPA policy rules. With the planned [k8shell MCP server](/roadmap#ai-agent-support), AI agents will be able to spawn workspaces on demand and perform their tasks in a fully isolated, auditable environment — with access scoped to exactly what the workspace allows.
+For an agent, the workspace is a [sandbox](architecture/overview/agent-sandbox.md). Blueprints and policies set which hosts it can reach and what it may do there. A [gateway](architecture/gateway/index.md) outside the workspace adds the credentials to its requests, so the agent can use them but not read them. A person can open the same workspace at any time to check the work or take over. A [k8shell MCP server](/roadmap#ai-agent-support), which will let agents create workspaces themselves, is planned.
 
-A workspace is provisioned on demand and accessible over SSH, a browser-based Console, or API. 
+For a developer, the workspace has direct access to the databases, backends and internal services an app uses in test or production. It can run [inside a running service](architecture/provisioner/workload-injection.md) and reload the code on every change, or in a [cluster](architecture/clusters/index.md) of the developer's own.
 
 :::info Prefer learning by doing?
 Follow the [Quick Start](/installation/quickstart) to get a working installation up in minutes and explore k8shell hands-on.

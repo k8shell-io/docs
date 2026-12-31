@@ -3,6 +3,7 @@ slug: /
 sidebar_position: 1
 title: Welcome
 hide_title: true
+description: "Complete platform for AI agent development on Kubernetes, self-hosted in your own cluster: sandboxes for agents, workspaces for developers."
 ---
 
 <script type="application/ld+json">{JSON.stringify({
@@ -12,7 +13,7 @@ hide_title: true
       "@type": "SoftwareApplication",
       "name": "k8shell",
       "url": "https://k8shell.io",
-      "description": "Kubernetes-native platform for AI agent sandboxes and Kubernetes app development: workspaces over SSH, browser-based Console, or API. Supports blueprint-driven provisioning, pluggable identity providers, session auditing, and multi-tenancy.",
+      "description": "Complete platform for AI agent development on Kubernetes, self-hosted in your own cluster. Sandboxes for agents and workspaces for developers, over SSH, in the browser or through the API, with policies, credentials kept outside, and session recording.",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Linux",
       "softwareVersion": "26.11.3",
@@ -37,12 +38,14 @@ hide_title: true
 
 # Welcome
 
-k8shell is a Kubernetes-native platform for two jobs:
+k8shell is a complete platform for AI agent development on Kubernetes, self-hosted in your own cluster.
 
-* **Sandboxes for AI agents:** isolated, policy-governed and audited workspaces.
-* **Kubernetes app development:** workspaces next to your services, with hot reload.
+Agents and developers work side by side, each in a workspace of their own:
 
-Agents get a workspace with only the access they need, on your own infrastructure. Developers get one injected next to the microservices they change, or a cluster of their own. Both are reached over SSH, through a browser-based Console, or via API.
+* **Agents** get a [sandbox](architecture/overview/agent-sandbox.md): you decide what it can reach, and its credentials stay outside.
+* **Developers** work inside a running service with hot reload, or in a cluster of their own.
+
+Open any workspace over SSH, in the browser or through the API. Every action follows your policies, and sessions can be recorded and replayed. There is no hosted service behind it: workspaces, credentials and recordings stay in your cluster.
 
 See how k8shell compares with [agent sandbox platforms](comparison.md#agents) and with [developer environments](comparison.md#environments).
 
@@ -54,7 +57,7 @@ See how k8shell compares with [agent sandbox platforms](comparison.md#agents) an
 * **Access via SSH:** Plain SSH from any IDE, CLI or terminal; no custom protocols or plugins.
 * **Browser-based Console:** Web terminal, file transfer, workspace apps and administration.
 * **Blueprint-driven provisioning:** Images, resources, GPUs, volumes, networks, schedules.
-* **Integration with Kubernetes:** Credential helpers, affinity and resource isolation.
+* **Integration with Kubernetes:** Affinity, resource isolation, and a gateway for credentials.
 * **Persistence and storage:** Ephemeral or long-lived workspaces on PVCs or object storage.
 * **Any language or tool:** Go, Python, Java, Node.js, Rust… anything in a container.
 * **Observability:**  Logs, metrics, traces (OpenTelemetry).

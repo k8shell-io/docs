@@ -17,6 +17,8 @@ columns:
         link: /architecture/api-server/
       - label: Console
         link: /user-guide/console-tour
+      - label: Gateway
+        link: /architecture/gateway/
   - title: Core services
     category: core
     nodes:
@@ -56,6 +58,9 @@ columns:
       - label: NATS
       - label: cert-manager
         optional: true
+      - label: Cilium
+        optional: true
+        link: /architecture/overview/security#network-policy-enforcement--cilium
       - label: Kamaji
         optional: true
         link: /architecture/clusters/

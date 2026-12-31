@@ -87,5 +87,5 @@ env:
 
 ## Registries
 
-- **Credentials.** Users add registry credentials in the Console. The workspace's `~/.docker/config.json` uses the k8shell credential store, so `docker pull` and `docker push` find them without `docker login`. See [Credential helpers](/architecture/identity/credential-helpers#workspace-setup).
+- **Credentials.** Users add registry credentials in the Console, and `docker pull` and `docker push` use them without `docker login`. See [Credentials](/architecture/workspace/access#credentials).
 - **Private CA.** The CA certificate in `provisioner.privateRegistry.cert` is mounted into the sidecar. See [Registry with a private CA](/configuration/workspaces/container-images#registry-with-a-private-ca).

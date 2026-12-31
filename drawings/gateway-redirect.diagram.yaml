@@ -1,0 +1,48 @@
+# How Cilium brings a workspace's connections to the Gateway (steps match the list on the page)
+# All boxes 9x3 on a grid of three columns; Envoy is above the Gateway, Cilium above the services.
+title: Redirect with Cilium
+groups:
+  - {label: "node of the workspace", at: [0, 5], size: [41, 7]}
+nodes:
+  - id: provisioner
+    label: Provisioner
+    category: core
+    at: [16, 0]
+    size: [9, 3]
+    link: /architecture/provisioner/
+  - id: workspace
+    label: Workspace
+    category: workspace
+    at: [1, 8]
+    size: [9, 3]
+    link: /architecture/workspace/
+  - id: cilium
+    label: Cilium
+    sub: in the kernel
+    category: infra
+    at: [16, 8]
+    size: [9, 3]
+  - id: envoy
+    label: Envoy
+    category: infra
+    at: [31, 8]
+    size: [9, 3]
+  - id: services
+    label: Services
+    sub: git, registry, API
+    category: infra
+    at: [16, 16]
+    size: [9, 3]
+  - id: gateway
+    label: Gateway
+    category: access
+    at: [31, 16]
+    size: [9, 3]
+    link: /architecture/gateway/
+edges:
+  - {from: provisioner.bottom, to: cilium.top, label: "policy", step: 1, labelAt: start}
+  - {from: workspace.right, to: cilium.left, label: "connection", step: 2}
+  - {from: cilium.right, to: envoy.left, label: "hosts with a\ncredential", step: 3}
+  - {from: envoy.bottom, to: gateway.top, label: "tunnel", step: 4}
+  - {from: gateway.left, to: services.right, label: "request with\ncredential", step: 5}
+  - {from: cilium.bottom, to: services.top, label: "all other hosts"}

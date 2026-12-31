@@ -65,7 +65,7 @@ initScripts:
 
 With `showInitScriptStatus: true` in the blueprint, a new terminal session shows the progress of init scripts that are still running. `kbox init-status` shows the status of all init scripts at any time.
 
-Scripts have access to workspace tooling, including credential helpers that proxy requests to the API Server. This means an init script can authenticate with Git or a container registry without any credentials being stored in the workspace.
+Scripts can use the user's stored credentials like any program in the workspace, see [Credentials](access.md#credentials). This means an init script can authenticate with Git or a container registry without any credentials being stored in the workspace.
 
 ### Example: separate scripts with dependencies
 

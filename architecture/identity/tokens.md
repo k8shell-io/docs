@@ -91,7 +91,7 @@ PATs are opaque tokens, starting with `k8sh_`, for scripts, the CLI, and git. Us
 
 Identity stores only a SHA-256 hash of the token, so the token is shown once, when it is created. It also records when the token was last used. Expired tokens are deleted after a retention period.
 
-The API Server accepts a PAT as a bearer token, and its credential proxies also accept it as the password of HTTP Basic authentication. See [Authentication](/architecture/api-server/authentication#api-clients).
+The API Server accepts a PAT as a bearer token, and its git proxy also accepts it as the password of HTTP Basic authentication. See [Authentication](/architecture/api-server/authentication#api-clients).
 
 ### Scopes
 
@@ -136,7 +136,7 @@ rows:
     - "Threat detection by worktrace in workspaces: \`threat:list\`, \`threat:detection:override\`"
     - "—"
   - - "\`user\`"
-    - "Read and manage user accounts: \`user:list\`, \`user:read:profile\`, \`user:read:blueprints\`, \`user:read:roles\`, \`user:read:keys\`, \`user:read:repos\`, \`user:read:envvars\`, \`user:read:logins\`, \`user:read:credentials:kubernetes\`, \`user:read:credentials:git\`, \`user:read:credentials:registry\`, \`user:write:profile\`, \`user:write:roles\`, \`user:write:keys\`, \`user:write:password\`, \`user:write:sudo\`, \`user:write:locked\`, \`user:write:org\`, \`user:write:posix\`, \`user:write:envvars\`, \`user:write:logins\`, \`user:write:credentials:kubernetes\`, \`user:write:credentials:git\`, \`user:write:credentials:registry\`"
+    - "Read and manage user accounts: \`user:list\`, \`user:read:profile\`, \`user:read:blueprints\`, \`user:read:roles\`, \`user:read:keys\`, \`user:read:repos\`, \`user:read:envvars\`, \`user:read:logins\`, \`user:read:credentials:kubernetes\`, \`user:read:credentials:git\`, \`user:read:credentials:registry\`, \`user:read:credentials:http\`, \`user:write:profile\`, \`user:write:roles\`, \`user:write:keys\`, \`user:write:password\`, \`user:write:sudo\`, \`user:write:locked\`, \`user:write:org\`, \`user:write:posix\`, \`user:write:envvars\`, \`user:write:logins\`, \`user:write:credentials:kubernetes\`, \`user:write:credentials:git\`, \`user:write:credentials:registry\`, \`user:write:credentials:http\`"
     - "\`user:*\`, \`user:read:*\`, \`user:read:credentials:*\`, \`user:write:*\`, \`user:write:credentials:*\`"
   - - "\`token\`"
     - "Manage a user's personal access tokens: \`token:read\`, \`token:create\`, \`token:write\`, \`token:delete\`"
@@ -163,13 +163,16 @@ rows:
     - "Publish platform announcements: \`announcement:write\`"
     - "—"
   - - "\`git\`"
-    - "Use git through the API server's git proxy, with the user's stored git credentials. The token itself is never returned: \`git:fetch\`, \`git:push\`"
+    - "Use git with the user's stored git credentials, through the Gateway or the API Server's git proxy. The token itself is never returned: \`git:fetch\`, \`git:push\`"
     - "\`git:*\`"
   - - "\`registry\`"
-    - "Pull and push images through the API server's registry proxy, with the user's stored registry credentials. They are never returned: \`registry:pull\`, \`registry:push\`"
+    - "Pull and push images with the user's stored registry credentials, through the Gateway. They are never returned: \`registry:pull\`, \`registry:push\`"
     - "\`registry:*\`"
   - - "\`kubernetes\`"
-    - "Use the Kubernetes API through the API server's Kubernetes proxy, with the user's stored Kubernetes credentials: \`kubernetes:proxy\`"
+    - "Use the Kubernetes API with the user's stored Kubernetes credentials, through the Gateway: \`kubernetes:proxy\`"
+    - "—"
+  - - "\`http\`"
+    - "Send requests to HTTPS APIs with the user's stored HTTP credentials, through the Gateway: \`http:request\`"
     - "—"
 `} />
 

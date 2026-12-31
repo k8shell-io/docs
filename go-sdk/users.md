@@ -127,7 +127,7 @@ The default policy lets only the owner change their SSH keys. See [SSH public ke
 
 ### Credentials
 
-Credentials are what [credential helpers](/architecture/identity/credential-helpers) in workspaces use to reach git hosts, container registries and the Kubernetes API. Each type has its own permission: `user:read:credentials:<type>` and `user:write:credentials:<type>`, with the type `git`, `registry` or `kubernetes`.
+[Credentials](/architecture/identity/credential-helpers) are what workspaces use to reach git hosts, container registries, the Kubernetes API and other HTTPS APIs. Each type has its own permission: `user:read:credentials:<type>` and `user:write:credentials:<type>`, with the type `git`, `registry`, `kubernetes` or `http`.
 
 <StandardInlineTable data={`
 columns:
