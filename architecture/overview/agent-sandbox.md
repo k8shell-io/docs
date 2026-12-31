@@ -4,6 +4,8 @@ title: Agent Sandbox
 see_also:
   - label: "Comparison of Agent Sandboxes"
     href: /comparison?tab=agents
+  - label: "SDKs"
+    href: /sdk/
   - label: "Commands through the API"
     href: /user-guide/workspaces/connecting/api-exec
   - label: "Blueprints (Administration)"
@@ -18,7 +20,7 @@ An AI agent runs commands it wrote itself, often after reading text from the int
 
 :::NumberedList
 * **Limits.** The Provisioner creates the workspace from a [blueprint](./blueprint.md): its image, resources, network and lifetime. The [authorization policies](../authz/domain-workspace.md#workspaceprovision) can refuse it or tighten its settings. The workspace is a pod of its own, or a lightweight VM with [Kata Containers](../workspace/podman-sidecar.md#kata-containers).
-* **Automation.** A program that drives the agent creates the workspace and [runs commands](/user-guide/workspaces/connecting/api-exec) in it through the API, with a [personal access token](/user-guide/account/access-tokens) limited to what it needs.
+* **Automation.** A program that drives the agent creates the workspace and [runs commands](/user-guide/workspaces/connecting/api-exec) in it through the API or an [SDK](/sdk/), with a [personal access token](/user-guide/account/access-tokens) limited to what it needs.
 * **Person.** A person opens the same workspace to check the agent's work or take over: its owner over [SSH](/user-guide/workspaces/connecting/), from an IDE or in the Console, and administrators of the owner in the Console.
 * **Internet.** The [network policy](../workspace/access.md#internet-access) allows the whole internet, only the listed domains, or nothing.
 * **Credentials.** Requests to git servers, registries, the Kubernetes API and, with Cilium, other HTTPS APIs go through the [Gateway](../gateway/), which checks the policy and adds the user's credential. The agent can use the credential but not read it.

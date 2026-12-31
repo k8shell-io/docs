@@ -57,6 +57,8 @@ rows:
     - "\`workspace:*\` with **:self**"
   - - "Read your profile"
     - "\`user:read:profile\` with **:self**"
+  - - "Use workspaces from a program"
+    - "The scopes in [SDKs](/sdk/#before-you-start), with **:self**"
   - - "List your sessions"
     - "\`session:list\` with **:self**"
 `} />

@@ -64,7 +64,7 @@ See how k8shell compares with [agent sandbox platforms](comparison.md#agents) an
 * **Scaling & multi-tenancy:** Organizations with their own namespace, quotas and node pools.
 * **GPU workspaces:** Whole GPUs or slices, with GPU usage per workspace and per node.
 * **Runs anywhere:** amd64 and arm64; full, namespaced-only or namespace-admin installs.
-* **Extensible architecture:** REST API (OpenAPI) and personal access tokens for CI/CD.
+* **Extensible architecture:** REST API (OpenAPI), SDKs for Python, TypeScript and Go.
 
 All of this packaged as a Kubernetes-native platform.
 
