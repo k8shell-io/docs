@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 6
 title: Organizations and Quotas
 ---
 
@@ -118,7 +118,7 @@ rows:
   - - "\`requestsMemory\`, \`limitsMemory\`"
     - "The sum of the memory requests and limits, for example \`64Gi\`."
   - - "\`gpus\`"
-    - "The number of GPUs. A GPU slice counts as one GPU. Applied only when [GPU support](/configuration/basic-configuration/gpus) is on."
+    - "The number of GPUs. A GPU slice counts as one GPU. Applied only when [GPU support](/configuration/workspaces/gpus) is on."
   - - "\`workspaces\`"
     - "The number of running workspaces."
 `} />

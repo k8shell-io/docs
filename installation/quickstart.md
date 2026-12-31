@@ -182,5 +182,5 @@ On clusters running in local virtual machines, a LoadBalancer service gets no ad
 
 - [Expose the SSH Proxy](/configuration/basic-configuration/exposing-ssh-proxy) with a LoadBalancer or an ingress.
 - [Add users](/configuration/basic-configuration/adding-users) and connect an [identity provider](/architecture/identity/providers).
-- [Add blueprints](/configuration/basic-configuration/adding-blueprints), and configure [storage](/configuration/basic-configuration/configuring-storage) and [Podman](/configuration/basic-configuration/configuring-podman).
+- [Add blueprints](/configuration/basic-configuration/adding-blueprints), and configure [storage](/configuration/workspaces/configuring-storage) and [Podman](/configuration/workspaces/configuring-podman).
 - See the [values reference](/configuration/helm-charts) for every chart value.

@@ -36,7 +36,7 @@ kbox credentials
 ```
 
 :::note
-`kbox credentials` requires the API Server to be enabled in the deployment. When the API Server is not available, this command is not functional.
+`kbox credentials` requires the API Server to be enabled in the deployment. When the API Server is not available, this command is not functional. It is refused in workspaces that keep credentials out, which is the default; see [Workspaces and the Gateway](/architecture/gateway/workspaces).
 :::
 
 ## kbox last

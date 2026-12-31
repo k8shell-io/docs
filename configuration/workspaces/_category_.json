@@ -1,0 +1,8 @@
+{
+  "label": "Workspaces",
+  "position": 2,
+  "link": {
+    "type": "doc",
+    "id": "configuration/workspaces/index"
+  }
+}

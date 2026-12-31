@@ -74,7 +74,7 @@ identity:
       uid: 1001
       gid: 1001
       organization: default
-      roles: [admin, developer]
+      roles: [admin]
       sudo: true
       shell: /bin/bash
       publicKey: "ssh-ed25519 AAAA... admin@example.com"

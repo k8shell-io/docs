@@ -46,7 +46,7 @@ The filter bar works as on your own list; see [Filtering](/user-guide/workspaces
 
 - `organization=brightline-logistics` shows the workspaces of one organization.
 - `username in hbenes,hivanova` shows those of two users.
-- `blueprint_outdated=true` together with `blueprint=jupyter` shows the workspaces whose blueprint has changed since they were created; see [Changing a blueprint](/user-guide/administration/blueprints#changing-a-blueprint).
+- `blueprint_outdated=true` together with `blueprint=jupyter` shows the workspaces whose blueprint has changed since they were created; see [Changing a blueprint](/user-guide/administration/workspaces/blueprints#changing-a-blueprint).
 
 This list remembers its own filter, sort and page, apart from your own list. Select the heading of **Username** or **Org** to sort by it, as with the other columns.
 
@@ -65,10 +65,11 @@ Select **Create** above the list.
 ![Creating a workspace for a user](../img/admin-workspace-create.light.webp "The create form with the Username hbenes and the From blueprint tab")
 
 - **Username**: the user who will own the workspace. Pick one or type the username. When the list is filtered to one user, the form starts with that user.
-- **From blueprint**: the blueprints the user's roles grant, not yours.
+- **From blueprint**: the blueprints the user may use, not yours.
 - **From repository**: only when the user signed in with a provider that has repositories, such as GitHub. Otherwise the tab is disabled and says *This user's identity provider does not support creating workspaces from a repository.*
+- **Cluster**: when the user has [clusters](/user-guide/administration/infrastructure/clusters) that workspaces may run in, **local** or one of them. A workspace in a user's cluster always belongs to the cluster's owner; see [Workspaces in a Cluster](/user-guide/clusters/workspaces).
 
-Select **Create**. The workspace belongs to the user, as if they had created it. The rest works as in [Creating a Workspace](/user-guide/workspaces/create), including [Into an existing workload](/user-guide/workspaces/create#into-an-existing-workload). Injecting needs the role `developer` for you and for the user.
+Select **Create**. The workspace belongs to the user, as if they had created it. The rest works as in [Creating a Workspace](/user-guide/workspaces/create), including [Into an existing workload](/user-guide/workspaces/create#into-an-existing-workload). The user needs the role for where and how the workspace runs: `local-standalone` or `local-inject` in this installation, `cluster-standalone` or `cluster-inject` in their cluster. Your own roles don't count, and workspaces of administrators need none of them.
 
 ## Another user's workspace page
 

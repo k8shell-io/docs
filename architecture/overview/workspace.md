@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 5
 see_also:
   - label: "User Guide Overview"
     href: /user-guide/overview
@@ -37,7 +37,7 @@ For more details, see [Workspace](../workspace/index.md) and [Podman Sidecar](..
 
 ## Connectivity
 
-`k8shelld` is the in-workspace counterpart of the SSH Proxy and the API Server: shell sessions, commands, port forwarding, file transfer, the Console's terminal and in-workspace apps all go through its gRPC API. Inside the workspace, the `kbox` CLI uses its local API for workspace information and control, and credential helpers give git, container and Kubernetes tools the user's credentials on demand, so the workspace never holds long-lived credentials at rest.
+`k8shelld` is the in-workspace counterpart of the SSH Proxy and the API Server: shell sessions, commands, port forwarding, file transfer, the Console's terminal and in-workspace apps all go through its gRPC API. Inside the workspace, the `kbox` CLI uses its local API for workspace information and control, and the requests of git, container and Kubernetes tools get the user's credentials outside the workspace, in the [Gateway](../gateway/), so the workspace never holds them.
 
 For more details, see [Workspace](../workspace/index.md) and [Access](../workspace/access.md).
 

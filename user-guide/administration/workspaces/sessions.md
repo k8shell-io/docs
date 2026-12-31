@@ -29,7 +29,7 @@ rows:
   - - "**Workspace**"
     - "Select it to open the workspace's page under **Administration**; see [Workspaces](/user-guide/administration/workspaces)."
   - - "**Blueprint**"
-    - "Select it to open the blueprint; see [Blueprints](/user-guide/administration/blueprints)."
+    - "Select it to open the blueprint; see [Blueprints](/user-guide/administration/workspaces/blueprints)."
 `} />
 
 The links appear only when you may open those pages.

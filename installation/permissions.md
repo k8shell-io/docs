@@ -30,6 +30,9 @@ rows:
   - - "Injection into every namespace"
     - '\`provisioner.injectNamespaces: ["*"]\`'
     - "The injection rights in every namespace. Namespaces listed explicitly get a Role each instead."
+  - - "Redirect to the [Gateway](/architecture/gateway/workspaces#with-cilium)"
+    - "\`gateway.redirect.enabled\` (default \`false\`)"
+    - "Create a CiliumClusterwideEnvoyConfig; read CiliumNodes."
 `} />
 
 With organizations off there is a single organization, the only entry of `identity.organizations`; it can't be deleted, and no other can be added. Its workspaces run in `organizations.defaultNamespace.name` (default `<provisioner.targetNamespace>-<organization>`), which the chart sets up with a Role. The Console shows which features are turned off.
@@ -64,6 +67,16 @@ provisioner:
 ```
 
 On clusters with Cilium, workspaces also need CiliumNetworkPolicies, which Cilium doesn't add to the `admin` role by default. A cluster administrator has to aggregate them into `admin` first.
+
+## Clusters
+
+[Clusters](/configuration/clusters/) need no cluster-wide RBAC of k8shell's own, but they need [Kamaji](https://kamaji.clastix.io/) in the cluster, and [Sveltos](https://projectsveltos.github.io/sveltos/) for plans with add-ons. A cluster administrator installs those. In the workspace namespaces, the Provisioner then also gets these rights:
+
+- Kamaji's `TenantControlPlanes`: the clusters' control planes.
+- `EndpointSlices`: the workers behind each cluster's ingress Service.
+- With add-ons, Sveltos' `SveltosClusters` and `ClusterSummaries`: the clusters' registrations and their status.
+
+Kubernetes' built-in `admin` role doesn't hold the Kamaji and Sveltos resources unless they are aggregated into it, so a namespace administrator can install clusters only after a cluster administrator has done so.
 
 ## Installation modes of the Quick Start
 

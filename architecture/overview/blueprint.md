@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 4
 see_also:
   - label: "User Guide Overview"
     href: /user-guide/overview
@@ -28,6 +28,8 @@ When a user creates a workspace — over SSH, the Console, or the API — the Pr
 **Custom blueprints** are defined by developers in their repositories, in a file called `.k8shell`. A custom blueprint names a blueprint to build on and overrides some of its settings, so teams can tailor their workspace without admin access to the platform.
 
 A blueprint marked `isTemplate: true` is a **template**: it isn't offered to users directly and exists only to be built on. Templates factor out common configuration, so other blueprints stay focused on their specific differences.
+
+An organization blueprint names the **roles** whose users may create workspaces from it. A global blueprint names none: each organization gives it its own roles. Administrators and organization administrators may use every blueprint they see. See [Roles](/user-guide/administration/workspaces/blueprints#roles).
 
 ## Inheritance
 

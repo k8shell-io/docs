@@ -24,7 +24,7 @@ rows:
     - "Sign-in methods (\`user:auth\`), user accounts (\`user:create\`, \`user:delete\`, \`user:exists\`, \`user:list\`, \`user:read\`, \`user:write\`), and personal access tokens (\`token:create\`, \`token:read\`, \`token:write\`, \`token:delete\`)."
     - "API Server, Identity, SSH Proxy"
   - - "[Workspace](/architecture/authz/domain-workspace#workspace)"
-    - "Workspace lifecycle (\`workspace:provision\`, \`create\`, \`list\`, \`read\`, \`update\`, \`delete\`, \`start:force\`), connections (\`workspace:connect\`), files (\`workspace:files\`), and apps (\`workspace:app\`)."
+    - "Workspace lifecycle (\`workspace:provision\`, \`create\`, \`list\`, \`read\`, \`update\`, \`delete\`, \`start:force\`), connections (\`workspace:connect\`), files (\`workspace:files\`), commands run through the API (\`workspace:exec\`), and apps (\`workspace:app\`)."
     - "API Server, Provisioner"
   - - "[Session](/architecture/authz/domain-ssh#sessions)"
     - "Which sessions are recorded (\`session:record\`), listing sessions (\`session:list\`), and reading or overriding recordings (\`session:recording:read\`, \`session:recording:override\`)."
@@ -45,8 +45,17 @@ rows:
     - "\`blueprints:read\`, \`blueprints:write\`."
     - "API Server"
   - - "[Git](/architecture/authz/domain-workspace#git)"
-    - "Using the git proxy: \`git:fetch\`, \`git:push\`."
-    - "API Server"
+    - "Using git with stored credentials: \`git:fetch\`, \`git:push\`."
+    - "Gateway, API Server"
+  - - "[Registry](/architecture/authz/domain-workspace#registry)"
+    - "Using registries with stored credentials: \`registry:pull\`, \`registry:push\`."
+    - "Gateway"
+  - - "[Kubernetes](/architecture/authz/domain-workspace#kubernetes)"
+    - "Using the Kubernetes API with stored credentials: \`kubernetes:proxy\`."
+    - "Gateway"
+  - - "[HTTP](/architecture/authz/domain-workspace#http)"
+    - "Using HTTPS APIs with stored credentials: \`http:request\`."
+    - "Gateway"
   - - "[Node](/architecture/authz/domain-admin#license-audit-announcement-node)"
     - "Node capacity and usage: \`node:usage:read\`."
     - "API Server"
@@ -58,6 +67,12 @@ rows:
     - "API Server"
   - - "[Announcement](/architecture/authz/domain-admin#license-audit-announcement-node)"
     - "Publishing announcements: \`announcement:write\`."
+    - "API Server"
+  - - "[Cluster](/architecture/authz/domain-workspace#cluster)"
+    - "Clusters: \`cluster:create\`, \`list\`, \`read\`, \`kubeconfig\`, \`proxy\`, \`delete\`. Cluster plans: \`clusterplans:list\`, \`clusterplans:write\`."
+    - "API Server"
+  - - "[Machine](/architecture/authz/domain-workspace#machine)"
+    - "The hosts organizations bring for their clusters: \`machine:register\`, \`read\`, \`update\`, \`delete\`, \`enrol\`, \`list\`."
     - "API Server"
   - - "[Threat](/architecture/authz/domain-workspace#threat)"
     - "Threat detection in workspaces by [Worktrace](/architecture/worktrace/): \`threat:detect\`, \`threat:list\`, \`threat:detection:override\`."
@@ -103,11 +118,15 @@ k8shell uses **attribute-based access control (ABAC)**. The engine has no built-
 - **`admin`**: full access to the whole platform.
 - **`org-admin`**: administers every user and workspace in their own organization.
 - **`<group>-admin`**: administers the users who hold the matching `<group>-user` role in their organization.
-- **`developer`**: may inject workspaces into existing workloads.
+- **`local-standalone`**, **`local-inject`**: may create standalone workspaces, or inject workspaces into existing workloads, in the k8shell cluster.
+- **`cluster-standalone`**, **`cluster-inject`**: the same in their own clusters.
+- **`clusters`**: may create clusters of their own and use them.
 - **`git-workspace`**: may browse the repositories of their identity provider and create workspaces from git.
 - **`record-<type>`** (`record-shell`, `record-exec`, `record-tcpip`, `record-sftp`): the user's sessions of that type are recorded.
 - **`session-recorder`**: may read their own recordings and override the recording of their own workspaces.
 - **`detect-<category>`** (`detect-all` for every category): Worktrace watches the user's workspaces for that category of threat.
+
+Which of these roles exist from the start, and which you create, is in [Roles](/configuration/basic-configuration/adding-users#roles).
 :::
 
 ## Subject claims

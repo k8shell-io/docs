@@ -64,7 +64,7 @@ deny if {
 
 <CallerBadge services="SSH Proxy, API Server" />
 
-Decides what to record for a new session. It is not an access check: whether the session may start is decided by the SSH contracts above or by `workspace:connect`. The SSH Proxy asks for SSH sessions, the API Server for web terminals. See [Session Recording](/architecture/session/recording).
+Decides what to record for a new session. It is not an access check: whether the session may start is decided by the SSH contracts above or by `workspace:connect` and `workspace:exec`. The SSH Proxy asks for SSH sessions, the API Server for web terminals and commands run through the API. See [Session Recording](/architecture/session/recording).
 
 <StandardInlineTable data={`
 columns:

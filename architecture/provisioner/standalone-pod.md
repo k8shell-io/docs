@@ -7,7 +7,7 @@ see_also:
 
 # Standalone Pod
 
-In the standalone model the Provisioner creates the workspace as its own pod, by installing the embedded `workspace` Helm chart with the resolved blueprint. The release is installed in the organization's namespace, see [Organization namespaces](#organization-namespaces). The chart creates the following Kubernetes resources:
+In the standalone model the Provisioner creates the workspace as its own pod, by installing the embedded `workspace` Helm chart with the resolved blueprint. The release is installed in the organization's namespace, see [Organization namespaces](#organization-namespaces); in a user's cluster, in its namespace `k8shell-workspaces`, see [Workspaces in Clusters](/architecture/clusters/workspaces#standalone). The chart creates the following Kubernetes resources:
 
 <StandardInlineTable data={`
 columns:
@@ -26,7 +26,7 @@ rows:
   - - PersistentVolumeClaims
     - "One PVC per [storage volume](/architecture/provisioner/blueprint#storage) defined in the blueprint."
   - - NetworkPolicy
-    - "The [network policy](/architecture/provisioner/blueprint#network) class selected by the blueprint. For the \`system\` class on a cluster with Cilium, also a \`CiliumNetworkPolicy\`."
+    - "The [network policy](/architecture/provisioner/blueprint#network) class selected by the blueprint. For the \`system\` class or limited internet access on a cluster with Cilium, also a \`CiliumNetworkPolicy\`."
   - - Certificate
     - "A TLS certificate for the \`k8shelld\` gRPC server, when cert-manager is enabled."
 `} />
@@ -83,6 +83,8 @@ rows:
     - "SHA-256 hash of the resolved blueprint."
   - - "\`k8shell.io/egress-rules\`"
     - "The egress rules applied to the workspace, as JSON."
+  - - "\`k8shell.io/internet\`"
+    - "The internet access applied to the workspace, as JSON."
   - - "\`k8shell.io/web-proxy-port\`, \`k8shell.io/web-proxy-roles\`"
     - "The port published through the web proxy and the roles allowed to reach it."
   - - "\`k8shell.io/web-proxy-alias-message\`"

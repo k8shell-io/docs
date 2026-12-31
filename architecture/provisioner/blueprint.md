@@ -6,12 +6,14 @@ see_also:
   - label: "GPUs"
     href: /user-guide/workspaces/working/gpus
   - label: "Blueprints (Administration)"
-    href: /user-guide/administration/blueprints
+    href: /user-guide/administration/workspaces/blueprints
 ---
 
 # Blueprint
 
 A blueprint is the configuration template from which workspaces are provisioned. It describes everything the Provisioner needs to create a workspace: the container image, compute resources, network policy, persistent volumes, environment variables, and optional services. Blueprints are organized into [inheritance hierarchies](blueprint-manager.md#inheritance-resolution) and can be composed layer by layer, allowing common configuration to be defined once and reused across many concrete blueprints.
+
+Not every setting applies to every kind of workspace: injected workspaces and workspaces in users' clusters go without some. See [Blueprint settings by model](/architecture/workspace/deployment-models#blueprint-settings-by-model).
 
 ## Platform blueprint fields
 
@@ -34,6 +36,9 @@ rows:
   - - "\`isTemplate\`"
     - bool
     - "Marks as a base template; cannot be provisioned directly. Default: \`false\`."
+  - - "\`roles\`"
+    - list
+    - "Organization blueprints only: the roles whose users may create workspaces from the blueprint; \`*\` for every user of the organization. Empty: only admins and org-admins. Not inherited, and not part of the revision. A global blueprint from the chart values may not set it: each organization gives it roles in the Console. See [Roles](/user-guide/administration/workspaces/blueprints#roles)."
   - - "\`template\`"
     - string
     - "Parent blueprint name to inherit from."
@@ -86,6 +91,9 @@ rows:
   - - "\`extFiles\`"
     - map
     - "External files to mount into the workspace container."
+  - - "\`credentials\`"
+    - string
+    - "How the workspace uses the user's stored credentials: \`proxy\` keeps them out of the workspace, \`helpers\` gives them to the tools in it. Not available in custom blueprints. Default: \`provisioner.credentials\` of the installation. See [Workspaces and the Gateway](/architecture/gateway/workspaces)."
   - - "\`enableApps\`"
     - bool
     - "Enable in-workspace app management. Default: \`false\`."
@@ -230,6 +238,12 @@ rows:
   - - "\`allowEgressToPods\`"
     - list
     - "Pod label selectors to permit outbound traffic to."
+  - - "\`internet\`"
+    - string
+    - "Internet access: \`allow\`, \`deny\`, or \`allowlist\`. Default: \`allow\`. See [Internet access](/architecture/workspace/access#internet-access)."
+  - - "\`allowEgressToDomains\`"
+    - list
+    - "Domains the workspace may reach with \`internet: allowlist\`, such as \`example.com\` or \`*.example.com\`. An empty list drops the ones inherited from a template."
   - - "\`webProxy.port\`"
     - int
     - "A TCP port inside the workspace to publish through the web proxy, at \`<port>--<workspace>.<domain>\`."
@@ -241,7 +255,7 @@ rows:
     - "Optional friendly name for the route, unique in the organization. Supports CEL expressions. If another workspace holds it, the workspace starts without the alias."
 `} />
 
-What each network policy class allows, and how the egress rules and the web proxy work, is described in [Access](/architecture/workspace/access#network-policy).
+What each network policy class allows, and how internet access, the egress rules and the web proxy work, is described in [Access](/architecture/workspace/access#network-policy).
 
 ## Storage
 

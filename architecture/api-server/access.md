@@ -80,6 +80,6 @@ rows:
 
 ## Git proxy
 
-The API Server also proxies git's smart HTTP protocol under `/git/<host>/<repository>`, so git in a workspace can push and pull with a [personal access token](/architecture/api-server/authentication#git-proxy) scoped to `git:fetch` or `git:push`, while the user's git credential stays in Identity. See [Credential Helpers](/architecture/identity/credential-helpers#git-proxy).
+The API Server forwards git's smart HTTP protocol under `/git/<host>/<repository>` with the user's stored git credential, for git that is pointed at it by hand; see [The git proxy](/user-guide/workspaces/working/git-and-credentials#the-git-proxy). It follows the same rules as the [Gateway](/architecture/gateway/), which serves the workspaces that keep credentials out.
 
-The proxy only accepts requests from the pod address of one of the token owner's running workspaces, so workspaces reach it through the API Server's Service inside the cluster, not through the Ingress. It refuses to connect to private, loopback and link-local addresses. The API Server can allow internal networks for self-hosted git servers (`gitProxy.allowedCIDRs`), but the Helm chart doesn't expose that setting yet.
+It accepts requests only from the pod address of one of the token owner's running workspaces, so workspaces reach it through the API Server's Service inside the cluster, not through the Ingress. It refuses to connect to private, loopback and link-local addresses, except to the networks in [`apiServer.gitProxy.allowedCIDRs`](/configuration/helm-charts/service-values#apiservergitproxy).

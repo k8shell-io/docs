@@ -84,7 +84,7 @@ For example, `allowed=false` shows only denied decisions and `scope=user:auth:ss
 
 Two other pages open the list already filtered:
 
-- **Decisions** next to the tabs of a user's page shows that user's decisions; see [A user's page](/user-guide/administration/users#a-users-page).
+- **Decisions** under **Lists** on a user's **Profile** tab shows that user's decisions; see [A user's page](/user-guide/administration/users#a-users-page).
 - **View decisions**, the icon next to a token on a user's **Access tokens** tab, shows the decisions of requests made with that token; see [Access Tokens](/user-guide/account/access-tokens).
 
 ## A decision's details
@@ -111,7 +111,7 @@ When a user reports that something was refused:
 * **Look up the policy.** `package` names the policy domain. Its page lists who may do what by default; see [Policy Domains](/architecture/authz/policy-domains).
 :::
 
-Typical causes are a role that doesn't grant the blueprint, a resource of another organization, or a sign-in method the user may not use. **Eval error** means the policy failed rather than denied: check your own policies if you replaced the defaults.
+Typical causes are a blueprint that names none of the user's roles, a resource of another organization, or a sign-in method the user may not use. **Eval error** means the policy failed rather than denied: check your own policies if you replaced the defaults.
 
 ## Organization administrators
 

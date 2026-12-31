@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 7
 title: Adding Blueprints
 ---
 
@@ -39,14 +39,14 @@ blueprints:
 
 - `template: base` inherits the chart's base template; a blueprint with `isTemplate: true` can serve as a template for others. See [Inheritance](/architecture/overview/blueprint#inheritance).
 - `!cel` values are evaluated when a workspace is provisioned. See [CEL evaluation](/architecture/provisioner/blueprint-manager#cel-evaluation).
-- All fields are listed in the [blueprint reference](/architecture/provisioner/blueprint). For images, storage and Podman see [Container Images](./container-images), [Configuring Storage](./configuring-storage) and [Configuring Podman](./configuring-podman).
+- All fields are listed in the [blueprint reference](/architecture/provisioner/blueprint). For images, storage and Podman see [Container Images](/configuration/workspaces/container-images), [Configuring Storage](/configuration/workspaces/configuring-storage) and [Configuring Podman](/configuration/workspaces/configuring-podman).
 
 ## Load the blueprints
 
 :::NumberedList
 * **Create the ConfigMap.** Create it from the directory in the release namespace. The keys become file names and must end in `.yaml` or `.yml`.
 * **Reference it.** Add the ConfigMap to `provisioner.blueprintFilesConfigMaps` and upgrade the release. The ConfigMap must exist first: the Provisioner doesn't start without it.
-* **Grant access.** Users can provision the blueprints granted to their roles. `admin` and `org-admin` have all of them; grant the new blueprints to other roles in the Console. See [Roles](/architecture/identity/user-management#roles).
+* **Give access.** Users can provision the blueprints that name one of their roles. `admin` and `org-admin` may use all of them. A global blueprint from the chart names no roles: each organization gives it its roles on the blueprint's **Roles** tab in the Console; see [Roles](/user-guide/administration/workspaces/blueprints#roles). See [Roles](/architecture/identity/user-management#roles).
 :::
 
 ```bash

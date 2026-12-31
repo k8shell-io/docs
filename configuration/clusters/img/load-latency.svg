@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="k8c" viewBox="0 0 760 270" role="img" aria-labelledby="t d" style="width:100%;height:auto;max-width:760px">
+<title id="t">Response time, milliseconds</title><desc id="d">Per minute: the median and 95th percentile response time of the median shop, and the 95th percentile of the slowest shop that minute. Median shop p95 11 to 16 ms; slowest shop p95 at most 64 ms.</desc>
+<style>
+.k8c { --k8c-1:#257de0; --k8c-2:#f47230; --k8c-3:#00b894; --k8c-text:#191919; --k8c-text2:#666666; --k8c-grid:#e4e4e4; --k8c-axis:#b8b8b8; font-family: var(--ifm-font-family-base, sans-serif); }
+[data-theme='dark'] .k8c { --k8c-1:#338ced !important; --k8c-2:#e76624 !important; --k8c-3:#00a888 !important; --k8c-text:#efefef !important; --k8c-text2:#9c9c9c !important; --k8c-grid:#333333 !important; --k8c-axis:#555555 !important; }
+.k8c .hit { fill: transparent; }
+.k8c .hit:hover { fill: var(--k8c-text2); fill-opacity: .15; }
+</style>
+<line x1="56" x2="590" y1="230.0" y2="230.0" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="234.0" text-anchor="end" font-size="12" fill="var(--k8c-text2)">0</text>
+<line x1="56" x2="590" y1="199.1" y2="199.1" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="203.1" text-anchor="end" font-size="12" fill="var(--k8c-text2)">10</text>
+<line x1="56" x2="590" y1="168.3" y2="168.3" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="172.3" text-anchor="end" font-size="12" fill="var(--k8c-text2)">20</text>
+<line x1="56" x2="590" y1="137.4" y2="137.4" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="141.4" text-anchor="end" font-size="12" fill="var(--k8c-text2)">30</text>
+<line x1="56" x2="590" y1="106.6" y2="106.6" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="110.6" text-anchor="end" font-size="12" fill="var(--k8c-text2)">40</text>
+<line x1="56" x2="590" y1="75.7" y2="75.7" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="79.7" text-anchor="end" font-size="12" fill="var(--k8c-text2)">50</text>
+<line x1="56" x2="590" y1="44.9" y2="44.9" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="48.9" text-anchor="end" font-size="12" fill="var(--k8c-text2)">60</text>
+<line x1="56" x2="590" y1="14.0" y2="14.0" stroke="var(--k8c-grid)" stroke-width="1"/>
+<text x="48" y="18.0" text-anchor="end" font-size="12" fill="var(--k8c-text2)">70</text>
+<line x1="56" x2="590" y1="230" y2="230" stroke="var(--k8c-axis)" stroke-width="1"/>
+<line x1="56.0" x2="56.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="56.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">0</text>
+<line x1="145.0" x2="145.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="145.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">20</text>
+<line x1="234.0" x2="234.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="234.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">40</text>
+<line x1="323.0" x2="323.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="323.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">60</text>
+<line x1="412.0" x2="412.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="412.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">80</text>
+<line x1="501.0" x2="501.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="501.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">100</text>
+<line x1="590.0" x2="590.0" y1="230" y2="234" stroke="var(--k8c-axis)"/>
+<text x="590.0" y="248" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">120</text>
+<text x="323.0" y="266" text-anchor="middle" font-size="12" fill="var(--k8c-text2)">minutes into the test</text>
+<polyline points="60.5,114.9 64.9,101.6 69.3,101.3 73.8,97.0 78.2,124.5 82.7,123.5 87.2,122.0 91.6,102.6 96.0,103.2 100.5,108.7 105.0,111.8 109.4,117.7 113.8,98.2 118.3,102.9 122.8,99.5 127.2,106.6 131.7,137.1 136.1,123.9 140.6,132.5 145.0,118.9 149.4,101.9 153.9,91.8 158.3,32.8 162.8,138.0 167.2,127.2 171.7,113.4 176.2,90.8 180.6,93.0 185.1,101.9 189.5,135.0 193.9,138.4 198.4,119.8 202.8,101.6 207.3,118.9 211.8,110.6 216.2,140.5 220.7,138.4 225.1,134.0 229.6,142.1 234.0,142.4 238.4,127.6 242.9,138.4 247.3,124.2 251.8,133.7 256.2,121.4 260.7,132.5 265.1,114.0 269.6,82.2 274.1,120.5 278.5,133.1 282.9,130.0 287.4,102.6 291.9,110.9 296.3,117.4 300.8,106.3 305.2,104.4 309.6,123.9 314.1,120.1 318.6,69.5 323.0,100.1 327.4,97.3 331.9,114.3 336.4,123.5 340.8,143.0 345.2,139.9 349.7,144.2 354.1,121.7 358.6,124.2 363.1,131.3 367.5,109.7 371.9,93.9 376.4,112.7 380.9,128.8 385.3,123.2 389.8,119.2 394.2,100.4 398.6,114.3 403.1,123.2 407.6,91.1 412.0,107.5 416.4,104.4 420.9,119.8 425.4,135.3 429.8,114.0 434.2,120.8 438.7,126.3 443.1,137.1 447.6,100.4 452.1,88.1 456.5,129.7 460.9,122.0 465.4,134.3 469.9,124.5 474.3,114.3 478.8,111.5 483.2,147.6 487.6,131.6 492.1,142.7 496.6,94.8 501.0,110.9 505.4,86.5 509.9,99.5 514.4,139.0 518.8,144.8 523.2,138.4 527.7,137.4 532.1,103.2 536.6,84.0 541.0,98.9 545.5,114.3 550.0,135.9 554.4,143.0 558.9,150.7 563.3,114.9 567.8,129.1 572.2,121.1 576.6,129.1 581.1,117.4 585.5,97.6 590.0,76.0" fill="none" stroke="var(--k8c-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="60.5,191.0 64.9,194.2 69.3,193.3 73.8,193.0 78.2,191.6 82.7,190.0 87.2,192.5 91.6,194.2 96.0,194.5 100.5,192.8 105.0,191.0 109.4,192.5 113.8,191.3 118.3,194.1 122.8,193.1 127.2,192.7 131.7,192.2 136.1,192.7 140.6,191.7 145.0,191.9 149.4,194.2 153.9,191.0 158.3,194.7 162.8,196.1 167.2,194.2 171.7,194.5 176.2,192.0 180.6,192.5 185.1,191.9 189.5,190.2 193.9,191.7 198.4,191.1 202.8,189.9 207.3,191.1 211.8,192.2 216.2,191.7 220.7,190.0 225.1,189.1 229.6,189.6 234.0,191.1 238.4,191.9 242.9,191.1 247.3,192.7 251.8,190.7 256.2,192.8 260.7,192.2 265.1,191.4 269.6,192.7 274.1,191.6 278.5,190.0 282.9,188.8 287.4,191.3 291.9,188.8 296.3,192.8 300.8,191.4 305.2,188.3 309.6,189.4 314.1,183.7 318.6,182.0 323.0,183.7 327.4,185.7 331.9,188.0 336.4,187.9 340.8,187.3 345.2,189.9 349.7,189.3 354.1,189.1 358.6,184.2 363.1,188.2 367.5,189.3 371.9,189.1 376.4,188.2 380.9,189.9 385.3,189.1 389.8,189.0 394.2,188.0 398.6,183.1 403.1,184.6 407.6,184.6 412.0,185.9 416.4,188.2 420.9,189.4 425.4,189.4 429.8,188.7 434.2,190.8 438.7,190.2 443.1,189.0 447.6,188.3 452.1,185.4 456.5,187.7 460.9,188.3 465.4,189.3 469.9,189.3 474.3,189.4 478.8,185.6 483.2,190.0 487.6,188.8 492.1,189.3 496.6,190.2 501.0,188.2 505.4,188.2 509.9,186.5 514.4,186.0 518.8,189.3 523.2,184.3 527.7,186.0 532.1,187.7 536.6,186.0 541.0,187.7 545.5,183.9 550.0,186.3 554.4,185.7 558.9,187.4 563.3,184.9 567.8,187.0 572.2,186.2 576.6,188.0 581.1,187.7 585.5,187.4 590.0,186.6" fill="none" stroke="var(--k8c-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="60.5,208.4 64.9,208.4 69.3,207.9 73.8,207.9 78.2,207.2 82.7,207.5 87.2,207.8 91.6,208.2 96.0,208.6 100.5,208.1 105.0,207.9 109.4,207.6 113.8,207.6 118.3,208.1 122.8,207.8 127.2,207.5 131.7,207.6 136.1,207.6 140.6,208.4 145.0,208.4 149.4,208.6 153.9,208.4 158.3,209.0 162.8,209.6 167.2,209.3 171.7,209.3 176.2,209.3 180.6,208.6 185.1,208.7 189.5,208.7 193.9,208.4 198.4,207.6 202.8,207.2 207.3,207.9 211.8,208.1 216.2,207.6 220.7,207.0 225.1,205.5 229.6,206.9 234.0,208.4 238.4,208.7 242.9,208.1 247.3,208.1 251.8,208.1 256.2,208.1 260.7,208.2 265.1,208.4 269.6,208.7 274.1,208.4 278.5,208.2 282.9,207.6 287.4,208.4 291.9,208.4 296.3,209.0 300.8,209.3 305.2,207.5 309.6,206.9 314.1,206.1 318.6,204.4 323.0,204.9 327.4,206.1 331.9,207.0 336.4,208.4 340.8,208.9 345.2,207.8 349.7,207.8 354.1,207.5 358.6,205.8 363.1,207.8 367.5,207.9 371.9,207.3 376.4,207.6 380.9,207.8 385.3,207.3 389.8,207.6 394.2,206.9 398.6,204.7 403.1,205.2 407.6,205.9 412.0,206.1 416.4,207.0 420.9,207.8 425.4,207.6 429.8,207.9 434.2,208.1 438.7,208.1 443.1,208.7 447.6,208.6 452.1,207.9 456.5,207.6 460.9,207.9 465.4,207.5 469.9,207.2 474.3,208.4 478.8,207.3 483.2,208.1 487.6,207.6 492.1,208.1 496.6,208.2 501.0,207.9 505.4,206.9 509.9,206.9 514.4,207.2 518.8,207.8 523.2,206.7 527.7,207.2 532.1,207.5 536.6,206.9 541.0,207.0 545.5,206.1 550.0,206.5 554.4,207.0 558.9,207.2 563.3,207.2 567.8,206.2 572.2,206.5 576.6,208.1 581.1,207.6 585.5,207.2 590.0,207.6" fill="none" stroke="var(--k8c-3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="598" x2="610" y1="76.0" y2="76.0" stroke="var(--k8c-2)" stroke-width="2"/>
+<text x="615" y="80.0" font-size="12" fill="var(--k8c-text)">p95, slowest shop</text>
+<line x1="598" x2="610" y1="186.6" y2="186.6" stroke="var(--k8c-1)" stroke-width="2"/>
+<text x="615" y="190.6" font-size="12" fill="var(--k8c-text)">p95, median shop</text>
+<line x1="598" x2="610" y1="207.6" y2="207.6" stroke="var(--k8c-3)" stroke-width="2"/>
+<text x="615" y="211.6" font-size="12" fill="var(--k8c-text)">p50, median shop</text>
+<rect class="hit" x="58.2" y="14" width="4.5" height="216"><title>minute 1: p95, slowest shop: 37 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="62.7" y="14" width="4.5" height="216"><title>minute 2: p95, slowest shop: 42 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="67.1" y="14" width="4.5" height="216"><title>minute 3: p95, slowest shop: 42 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="71.6" y="14" width="4.5" height="216"><title>minute 4: p95, slowest shop: 43 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="76.0" y="14" width="4.5" height="216"><title>minute 5: p95, slowest shop: 34 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="80.5" y="14" width="4.5" height="216"><title>minute 6: p95, slowest shop: 34 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="84.9" y="14" width="4.5" height="216"><title>minute 7: p95, slowest shop: 35 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="89.4" y="14" width="4.5" height="216"><title>minute 8: p95, slowest shop: 41 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="93.8" y="14" width="4.5" height="216"><title>minute 9: p95, slowest shop: 41 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="98.3" y="14" width="4.5" height="216"><title>minute 10: p95, slowest shop: 39 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="102.7" y="14" width="4.5" height="216"><title>minute 11: p95, slowest shop: 38 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="107.2" y="14" width="4.5" height="216"><title>minute 12: p95, slowest shop: 36 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="111.6" y="14" width="4.5" height="216"><title>minute 13: p95, slowest shop: 43 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="116.1" y="14" width="4.5" height="216"><title>minute 14: p95, slowest shop: 41 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="120.5" y="14" width="4.5" height="216"><title>minute 15: p95, slowest shop: 42 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="125.0" y="14" width="4.5" height="216"><title>minute 16: p95, slowest shop: 40 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="129.4" y="14" width="4.5" height="216"><title>minute 17: p95, slowest shop: 30 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="133.9" y="14" width="4.5" height="216"><title>minute 18: p95, slowest shop: 34 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="138.3" y="14" width="4.5" height="216"><title>minute 19: p95, slowest shop: 32 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="142.8" y="14" width="4.5" height="216"><title>minute 20: p95, slowest shop: 36 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="147.2" y="14" width="4.5" height="216"><title>minute 21: p95, slowest shop: 42 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="151.7" y="14" width="4.5" height="216"><title>minute 22: p95, slowest shop: 45 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="156.1" y="14" width="4.5" height="216"><title>minute 23: p95, slowest shop: 64 ms; p95, median shop: 11 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="160.6" y="14" width="4.5" height="216"><title>minute 24: p95, slowest shop: 30 ms; p95, median shop: 11 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="165.0" y="14" width="4.5" height="216"><title>minute 25: p95, slowest shop: 33 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="169.5" y="14" width="4.5" height="216"><title>minute 26: p95, slowest shop: 38 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="173.9" y="14" width="4.5" height="216"><title>minute 27: p95, slowest shop: 45 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="178.4" y="14" width="4.5" height="216"><title>minute 28: p95, slowest shop: 44 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="182.8" y="14" width="4.5" height="216"><title>minute 29: p95, slowest shop: 42 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="187.3" y="14" width="4.5" height="216"><title>minute 30: p95, slowest shop: 31 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="191.7" y="14" width="4.5" height="216"><title>minute 31: p95, slowest shop: 30 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="196.2" y="14" width="4.5" height="216"><title>minute 32: p95, slowest shop: 36 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="200.6" y="14" width="4.5" height="216"><title>minute 33: p95, slowest shop: 42 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="205.1" y="14" width="4.5" height="216"><title>minute 34: p95, slowest shop: 36 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="209.5" y="14" width="4.5" height="216"><title>minute 35: p95, slowest shop: 39 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="214.0" y="14" width="4.5" height="216"><title>minute 36: p95, slowest shop: 29 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="218.4" y="14" width="4.5" height="216"><title>minute 37: p95, slowest shop: 30 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="222.9" y="14" width="4.5" height="216"><title>minute 38: p95, slowest shop: 31 ms; p95, median shop: 13 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="227.3" y="14" width="4.5" height="216"><title>minute 39: p95, slowest shop: 28 ms; p95, median shop: 13 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="231.8" y="14" width="4.5" height="216"><title>minute 40: p95, slowest shop: 28 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="236.2" y="14" width="4.5" height="216"><title>minute 41: p95, slowest shop: 33 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="240.7" y="14" width="4.5" height="216"><title>minute 42: p95, slowest shop: 30 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="245.1" y="14" width="4.5" height="216"><title>minute 43: p95, slowest shop: 34 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="249.6" y="14" width="4.5" height="216"><title>minute 44: p95, slowest shop: 31 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="254.0" y="14" width="4.5" height="216"><title>minute 45: p95, slowest shop: 35 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="258.5" y="14" width="4.5" height="216"><title>minute 46: p95, slowest shop: 32 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="262.9" y="14" width="4.5" height="216"><title>minute 47: p95, slowest shop: 38 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="267.4" y="14" width="4.5" height="216"><title>minute 48: p95, slowest shop: 48 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="271.8" y="14" width="4.5" height="216"><title>minute 49: p95, slowest shop: 36 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="276.3" y="14" width="4.5" height="216"><title>minute 50: p95, slowest shop: 31 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="280.7" y="14" width="4.5" height="216"><title>minute 51: p95, slowest shop: 32 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="285.2" y="14" width="4.5" height="216"><title>minute 52: p95, slowest shop: 41 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="289.6" y="14" width="4.5" height="216"><title>minute 53: p95, slowest shop: 39 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="294.1" y="14" width="4.5" height="216"><title>minute 54: p95, slowest shop: 36 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="298.5" y="14" width="4.5" height="216"><title>minute 55: p95, slowest shop: 40 ms; p95, median shop: 12 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="303.0" y="14" width="4.5" height="216"><title>minute 56: p95, slowest shop: 41 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="307.4" y="14" width="4.5" height="216"><title>minute 57: p95, slowest shop: 34 ms; p95, median shop: 13 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="311.9" y="14" width="4.5" height="216"><title>minute 58: p95, slowest shop: 36 ms; p95, median shop: 15 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="316.3" y="14" width="4.5" height="216"><title>minute 59: p95, slowest shop: 52 ms; p95, median shop: 16 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="320.8" y="14" width="4.5" height="216"><title>minute 60: p95, slowest shop: 42 ms; p95, median shop: 15 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="325.2" y="14" width="4.5" height="216"><title>minute 61: p95, slowest shop: 43 ms; p95, median shop: 14 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="329.7" y="14" width="4.5" height="216"><title>minute 62: p95, slowest shop: 38 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="334.1" y="14" width="4.5" height="216"><title>minute 63: p95, slowest shop: 34 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="338.6" y="14" width="4.5" height="216"><title>minute 64: p95, slowest shop: 28 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="343.0" y="14" width="4.5" height="216"><title>minute 65: p95, slowest shop: 29 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="347.5" y="14" width="4.5" height="216"><title>minute 66: p95, slowest shop: 28 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="351.9" y="14" width="4.5" height="216"><title>minute 67: p95, slowest shop: 35 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="356.4" y="14" width="4.5" height="216"><title>minute 68: p95, slowest shop: 34 ms; p95, median shop: 15 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="360.8" y="14" width="4.5" height="216"><title>minute 69: p95, slowest shop: 32 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="365.3" y="14" width="4.5" height="216"><title>minute 70: p95, slowest shop: 39 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="369.7" y="14" width="4.5" height="216"><title>minute 71: p95, slowest shop: 44 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="374.2" y="14" width="4.5" height="216"><title>minute 72: p95, slowest shop: 38 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="378.6" y="14" width="4.5" height="216"><title>minute 73: p95, slowest shop: 33 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="383.1" y="14" width="4.5" height="216"><title>minute 74: p95, slowest shop: 35 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="387.5" y="14" width="4.5" height="216"><title>minute 75: p95, slowest shop: 36 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="392.0" y="14" width="4.5" height="216"><title>minute 76: p95, slowest shop: 42 ms; p95, median shop: 14 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="396.4" y="14" width="4.5" height="216"><title>minute 77: p95, slowest shop: 38 ms; p95, median shop: 15 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="400.9" y="14" width="4.5" height="216"><title>minute 78: p95, slowest shop: 35 ms; p95, median shop: 15 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="405.3" y="14" width="4.5" height="216"><title>minute 79: p95, slowest shop: 45 ms; p95, median shop: 15 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="409.8" y="14" width="4.5" height="216"><title>minute 80: p95, slowest shop: 40 ms; p95, median shop: 14 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="414.2" y="14" width="4.5" height="216"><title>minute 81: p95, slowest shop: 41 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="418.7" y="14" width="4.5" height="216"><title>minute 82: p95, slowest shop: 36 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="423.1" y="14" width="4.5" height="216"><title>minute 83: p95, slowest shop: 31 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="427.6" y="14" width="4.5" height="216"><title>minute 84: p95, slowest shop: 38 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="432.0" y="14" width="4.5" height="216"><title>minute 85: p95, slowest shop: 35 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="436.5" y="14" width="4.5" height="216"><title>minute 86: p95, slowest shop: 34 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="440.9" y="14" width="4.5" height="216"><title>minute 87: p95, slowest shop: 30 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="445.4" y="14" width="4.5" height="216"><title>minute 88: p95, slowest shop: 42 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="449.8" y="14" width="4.5" height="216"><title>minute 89: p95, slowest shop: 46 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="454.3" y="14" width="4.5" height="216"><title>minute 90: p95, slowest shop: 32 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="458.7" y="14" width="4.5" height="216"><title>minute 91: p95, slowest shop: 35 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="463.2" y="14" width="4.5" height="216"><title>minute 92: p95, slowest shop: 31 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="467.6" y="14" width="4.5" height="216"><title>minute 93: p95, slowest shop: 34 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="472.1" y="14" width="4.5" height="216"><title>minute 94: p95, slowest shop: 38 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="476.5" y="14" width="4.5" height="216"><title>minute 95: p95, slowest shop: 38 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="481.0" y="14" width="4.5" height="216"><title>minute 96: p95, slowest shop: 27 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="485.4" y="14" width="4.5" height="216"><title>minute 97: p95, slowest shop: 32 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="489.9" y="14" width="4.5" height="216"><title>minute 98: p95, slowest shop: 28 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="494.3" y="14" width="4.5" height="216"><title>minute 99: p95, slowest shop: 44 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="498.8" y="14" width="4.5" height="216"><title>minute 100: p95, slowest shop: 39 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="503.2" y="14" width="4.5" height="216"><title>minute 101: p95, slowest shop: 46 ms; p95, median shop: 14 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="507.7" y="14" width="4.5" height="216"><title>minute 102: p95, slowest shop: 42 ms; p95, median shop: 14 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="512.1" y="14" width="4.5" height="216"><title>minute 103: p95, slowest shop: 30 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="516.6" y="14" width="4.5" height="216"><title>minute 104: p95, slowest shop: 28 ms; p95, median shop: 13 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="521.0" y="14" width="4.5" height="216"><title>minute 105: p95, slowest shop: 30 ms; p95, median shop: 15 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="525.5" y="14" width="4.5" height="216"><title>minute 106: p95, slowest shop: 30 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="529.9" y="14" width="4.5" height="216"><title>minute 107: p95, slowest shop: 41 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="534.4" y="14" width="4.5" height="216"><title>minute 108: p95, slowest shop: 47 ms; p95, median shop: 14 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="538.8" y="14" width="4.5" height="216"><title>minute 109: p95, slowest shop: 42 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="543.3" y="14" width="4.5" height="216"><title>minute 110: p95, slowest shop: 38 ms; p95, median shop: 15 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="547.7" y="14" width="4.5" height="216"><title>minute 111: p95, slowest shop: 30 ms; p95, median shop: 14 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="552.2" y="14" width="4.5" height="216"><title>minute 112: p95, slowest shop: 28 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="556.6" y="14" width="4.5" height="216"><title>minute 113: p95, slowest shop: 26 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="561.1" y="14" width="4.5" height="216"><title>minute 114: p95, slowest shop: 37 ms; p95, median shop: 15 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="565.5" y="14" width="4.5" height="216"><title>minute 115: p95, slowest shop: 33 ms; p95, median shop: 14 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="570.0" y="14" width="4.5" height="216"><title>minute 116: p95, slowest shop: 35 ms; p95, median shop: 14 ms; p50, median shop: 8 ms</title></rect>
+<rect class="hit" x="574.4" y="14" width="4.5" height="216"><title>minute 117: p95, slowest shop: 33 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="578.9" y="14" width="4.5" height="216"><title>minute 118: p95, slowest shop: 36 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="583.3" y="14" width="4.5" height="216"><title>minute 119: p95, slowest shop: 43 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+<rect class="hit" x="587.8" y="14" width="4.5" height="216"><title>minute 120: p95, slowest shop: 50 ms; p95, median shop: 14 ms; p50, median shop: 7 ms</title></rect>
+</svg>

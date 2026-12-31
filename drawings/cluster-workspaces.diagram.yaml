@@ -1,0 +1,44 @@
+# Workspaces in users' clusters: created and reached through the cluster's API server
+# (steps match the list on the page). All boxes 8x3, columns at x 1.5 / 14 / 32,
+# rows at y 2 / 9. Arrows meet a box side at its middle.
+title: Workspaces in clusters
+nodes:
+  - id: access
+    label: SSH Proxy
+    sub: and API Server
+    category: access
+    at: [1.5, 2]
+    size: [8, 3]
+    link: /architecture/ssh-proxy/
+  - id: prov
+    label: Provisioner
+    category: core
+    at: [14, 2]
+    size: [8, 3]
+    link: /architecture/provisioner/
+  - id: cp
+    label: Control plane
+    sub: API server
+    category: infra
+    at: [14, 9]
+    size: [8, 3]
+    link: /architecture/clusters/
+  - id: ws
+    label: Workspace
+    sub: k8shelld :2822
+    category: workspace
+    at: [32, 9]
+    size: [8, 3]
+    link: /architecture/workspace/
+groups:
+  - label: k8shell cluster
+    at: [0, 0]
+    size: [23.5, 13.5]
+  - label: Owner's cluster, worker
+    at: [30.5, 7]
+    size: [11, 6.5]
+edges:
+  - {from: prov.bottom, to: cp.top, label: creates, step: 1}
+  - {from: access.right, to: prov.left, label: token, step: 2}
+  - {from: access.bottom, to: cp.left, via: [[5.5, 10.5]], label: port-forward, step: 3}
+  - {from: cp.right, to: ws.left, label: konnectivity, step: 4}

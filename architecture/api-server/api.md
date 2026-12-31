@@ -7,8 +7,8 @@ title: API
 
 The API Server exposes a REST API over HTTP, versioned under `/api/v1`. The Console and the k8shell CLI use it for everything they do, and it is available to automation and integrations.
 
-:::tip Go SDK
-[k8shell-go](https://github.com/k8shell-io/k8shell-go) is the official Go client for this API. If you are building automation or tooling in Go, use it instead of calling the REST endpoints directly.
+:::tip SDKs
+The [SDKs](/sdk/) for Python, TypeScript and Go wrap this API for programs and AI agents.
 :::
 
 ## OpenAPI description
@@ -55,10 +55,10 @@ rows:
     - "User administration: the same data as \`me\` for any user, and creating and deleting users."
   - - "organizations"
     - "\`/api/v1/organizations\`"
-    - "Organizations, their environment variables, node selectors, quotas, roles, blueprints and onboarding rules."
+    - "Organizations, their environment variables, node selectors, quotas, roles, blueprints, cluster plans and onboarding rules."
   - - "workspaces"
     - "\`/api/v1/workspaces\`"
-    - "Workspace lifecycle, details, resources, network, schedule, blueprint and its changes, usage, logs, apps, and recording and detection overrides."
+    - "Workspace lifecycle, details, resources, network, schedule, blueprint and its changes, usage, logs, apps, [running commands](/user-guide/workspaces/connecting/api-exec), and recording and detection overrides."
   - - "interactive"
     - "\`/api/v1/workspaces/{name}/interactive\`, \`/files\`"
     - "WebSocket terminal and file manager sessions, and file transfer."
@@ -68,6 +68,12 @@ rows:
   - - "blueprints"
     - "\`/api/v1/blueprints\`"
     - "The blueprint catalog, validation, and organization blueprints."
+  - - "clusters"
+    - "\`/api/v1/clusters\`"
+    - "Clusters, their nodes, kubeconfig, Ingresses, add-ons and usage, the plans users may create them from, and the namespaces and workloads workspaces can be injected into in them."
+  - - "machines"
+    - "\`/api/v1/machines\`"
+    - "Machines for the clusters, their enrolment and usage."
   - - "inject"
     - "\`/api/v1/inject\`"
     - "Namespaces and workloads a workspace can be injected into."
@@ -89,6 +95,12 @@ rows:
   - - "git"
     - "\`/git\`"
     - "The git proxy for workspaces, using the user's stored git credentials."
+  - - "registry"
+    - "\`/registry\`"
+    - "The registry proxy for workspaces, using the user's stored registry credentials."
+  - - "kubernetes"
+    - "\`/kubernetes\`"
+    - "The Kubernetes proxy for workspaces, using the user's stored Kubernetes credentials."
 `} />
 
-Lists of users, organizations, workspaces, blueprints, sessions, announcements, audit records and threats can be searched: `POST <group>/_query` takes filters, sorting and paging, and `GET <group>/_schema` describes the fields that can be used.
+Lists of users, organizations, workspaces, blueprints, clusters, cluster plans, machines, sessions, announcements, audit records and threats can be searched: `POST <group>/_query` takes filters, sorting and paging, and `GET <group>/_schema` describes the fields that can be used.

@@ -94,12 +94,12 @@ docker system prune
 
 ## Private registries
 
-To pull from and push to a private registry, add a registry credential in the Console; `docker` then gets the password from k8shell when it needs it. See [Container registries](/user-guide/workspaces/working/git-and-credentials#container-registries).
+To pull from and push to a private registry, add a registry credential in the Console; k8shell then signs in for `docker` when it needs it. See [Container registries](/user-guide/workspaces/working/git-and-credentials#container-registries).
 
-`docker login` in the workspace reports success, but k8shell doesn't keep what you entered. Use a registry credential instead.
+Don't use `docker login`: it leaves the password you enter in the workspace. Use a registry credential instead.
 
 ## Reaching containers from your browser
 
 A server in a container, once it's on a port of the workspace, opens in the Console like any other port. See [Applications](/user-guide/workspaces/workspace-home/applications#connect-to-app).
 
-For the administrator's side, see [Configuring Podman](/configuration/basic-configuration/configuring-podman).
+For the administrator's side, see [Configuring Podman](/configuration/workspaces/configuring-podman).

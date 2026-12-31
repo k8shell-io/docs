@@ -1,0 +1,10 @@
+{
+  "label": "Infrastructure",
+  "position": 5.5,
+  "collapsible": true,
+  "collapsed": true,
+  "link": {
+    "type": "doc",
+    "id": "user-guide/administration/infrastructure/index"
+  }
+}

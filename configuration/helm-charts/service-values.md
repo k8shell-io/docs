@@ -267,7 +267,7 @@ rows:
 
 #### identity.roles
 
-Global roles that Identity creates at startup if missing, besides the built-in `admin` and `org-admin`. Existing roles are left untouched. The defaults are `developer`, which the default policies allow to inject workspaces into existing workloads, and `git-workspace`, which they allow the repositories and git workspaces of the identity providers. See [Roles](/architecture/identity/user-management#roles).
+Global roles that Identity creates at startup if missing, besides the built-in `admin` and `org-admin`. Existing roles are left untouched. The defaults are `local-standalone` and `local-inject`, which the default policies allow to create workspaces in the k8shell cluster, standalone or injected into existing workloads, and `git-workspace`, which they allow the repositories and git workspaces of the identity providers. With `provisioner.clusters.enabled`, the chart adds `clusters`, `cluster-standalone` and `cluster-inject`, unless they are declared here. See [Roles](/architecture/identity/user-management#roles).
 
 <StandardInlineTable data={`
 columns:
@@ -330,7 +330,7 @@ rows:
   - - "\`shell\`"
     - "Login shell. Not applied yet: every local user gets \`/bin/bash\` ([k8shell#36](https://github.com/k8shell-io/k8shell/issues/36)). Default: \`/bin/bash\`"
   - - "\`roles\`"
-    - "Roles, for example \`admin\` or \`developer\`. Default: none"
+    - "Roles, for example \`admin\` or \`local-standalone\`. Default: none"
   - - "\`organization\`"
     - "Required. One of the organizations of \`identity.organizations\`."
   - - "\`password\`"
@@ -461,6 +461,8 @@ rows:
     - "ConfigMaps with additional blueprint files, mounted next to the defaults. With \`idpGithub.enabled\`, the ConfigMap \`git-blueprints\` is added. File names and blueprint names must be unique across all of them. Default: \`[]\`"
   - - "\`defaultCustomBlueprint\`"
     - "The blueprint used when a git repository defines no custom blueprint. Empty: \`git-dev\` with \`idpGithub.enabled\`, otherwise \`base\`. Default: empty"
+  - - "\`credentials\`"
+    - "How workspaces use their user's stored credentials when the blueprint doesn't say: \`proxy\` keeps them out of the workspace, \`helpers\` gives them to the tools in it. Empty: \`proxy\`, and \`helpers\` where the [Gateway](#gateway) can't be used. Applies to new workspaces. See [Workspaces and the Gateway](/architecture/gateway/workspaces). Default: empty"
   - - "\`injectNamespaces\`"
     - "Namespaces where workspaces may be injected into existing workloads. Each listed namespace gets a Role; \`*\` allows every namespace, with a ClusterRole. Empty: injection is off. See [Workload Injection](/architecture/provisioner/workload-injection). Default: not set"
   - - "\`injectDevrun.enabled\`"
@@ -513,7 +515,7 @@ rows:
 
 #### provisioner.schedule
 
-How workspace run schedules are read. See [Schedules](/architecture/provisioner/provisioning-flow#schedules) and the blueprint's [schedule](/architecture/provisioner/blueprint#schedule).
+How workspace run schedules are read and enforced. See [Schedules](/architecture/provisioner/provisioning-flow#schedules) and the blueprint's [schedule](/architecture/provisioner/blueprint#schedule).
 
 <StandardInlineTable data={`
 columns:
@@ -521,6 +523,10 @@ columns:
     width: 260px
   - header: Description
 rows:
+  - - "\`enforcement\`"
+    - "\`enforce\`, \`dry-run\` or \`off\`: whether the Provisioner warns, stops and deletes workspaces whose schedule has ended, only logs it, or does nothing. See [Schedules](/architecture/provisioner/provisioning-flow#schedules). Default: \`enforce\`"
+  - - "\`interval\`"
+    - "How often schedules are checked, for example \`1m\`, at least \`1s\`. Empty: \`30s\`. Default: empty"
   - - "\`timezone\`"
     - "IANA time zone, for example \`Europe/Prague\`, for schedule times without an offset, unless the blueprint sets its own. Empty: the Provisioner's local zone, UTC in the container. Default: empty"
   - - "\`forceStartDuration\`"
@@ -529,7 +535,7 @@ rows:
 
 #### provisioner.nodeUsage
 
-The node usage view in the Console (Performance, Usage). Each flag adds the cluster-wide rules it needs to the Provisioner's ClusterRole. If a permission is missing anyway, the Provisioner logs a warning and leaves that part out.
+The node usage view in the Console (Performance, Node usage). Each flag adds the cluster-wide rules it needs to the Provisioner's ClusterRole. If a permission is missing anyway, the Provisioner logs a warning and leaves that part out.
 
 <StandardInlineTable data={`
 columns:
@@ -588,12 +594,12 @@ columns:
   - header: Description
 rows:
   - - "\`host\`"
-    - "The registry of blueprint images given without a registry host. A plain string. See [Default registry](/configuration/basic-configuration/container-images#default-registry). Default: empty"
+    - "The registry of blueprint images given without a registry host. A plain string. See [Default registry](/configuration/workspaces/container-images#default-registry). Default: empty"
 `} />
 
 #### provisioner.privateRegistry
 
-Credentials for pulling workspace images from a private registry. The Provisioner creates the image pull secret in the workspace namespaces, see [Registry credentials](/architecture/provisioner/standalone-pod#registry-credentials) and [Private registry](/configuration/basic-configuration/container-images#private-registry).
+Credentials for pulling workspace images from a private registry. The Provisioner creates the image pull secret in the workspace namespaces, see [Registry credentials](/architecture/provisioner/standalone-pod#registry-credentials) and [Private registry](/configuration/workspaces/container-images#private-registry).
 
 <StandardInlineTable data={`
 columns:
@@ -610,7 +616,7 @@ rows:
   - - "\`password\`"
     - "Registry password; a secret field. Default: \`{}\`"
   - - "\`cert\`"
-    - "CA certificate of the registry (PEM), for a registry with a self-signed or internal certificate; a secret field. See [Registry with a private CA](/configuration/basic-configuration/container-images#registry-with-a-private-ca). Default: \`{}\`"
+    - "CA certificate of the registry (PEM), for a registry with a self-signed or internal certificate; a secret field. See [Registry with a private CA](/configuration/workspaces/container-images#registry-with-a-private-ca). Default: \`{}\`"
 `} />
 
 #### provisioner.shells
@@ -647,6 +653,60 @@ rows:
     - "Cache the tokens to save calls. Default: \`false\`"
 `} />
 
+#### provisioner.clusters
+
+Users' own Kubernetes clusters. See [Clusters](/configuration/clusters/) and [Machines](/configuration/clusters/machines).
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 260px
+  - header: Description
+rows:
+  - - "\`enabled\`"
+    - "Turn on clusters. Needs Kamaji in the cluster; without it the Provisioner keeps them off and logs a warning. Default: \`false\`"
+  - - "\`maxPerUser\`"
+    - "Clusters a user may have at a time. Default: \`1\`"
+  - - "\`agentSecret\`"
+    - "Secret in the release namespace with the Provisioner's client certificate for the host agents: \`tls.crt\`, \`tls.key\`, and \`ca.crt\`, the agents' CA. Default: \`hostagent-client\`"
+  - - "\`agentIssuer.kind\`, \`agentIssuer.name\`"
+    - "The cert-manager issuer that signs the agents' certificates when they enrol and renew: a \`ClusterIssuer\` or an \`Issuer\` in the release namespace, of the CA in \`agentSecret\`'s \`ca.crt\`. Without a name, machines can't enrol. Default: \`ClusterIssuer\`, no name"
+  - - "\`agentIssuer.duration\`"
+    - "How long the agents' certificates are valid, at least \`1h\`; they are renewed when a third is left. Default: \`2160h\`"
+  - - "\`controlPlane.address\`"
+    - "IP of a k8shell cluster node at which the machines reach the control planes' NodePorts. Never a public address."
+  - - "\`controlPlane.nodePortRange\`"
+    - "NodePorts the control planes use, \`min-max\`. Each cluster takes two."
+  - - "\`controlPlane.dataStore\`"
+    - "Kamaji DataStore for the control planes. Empty: Kamaji's default."
+  - - "\`images\`"
+    - "Node image per Kubernetes version, for example \`v1.35.11: <registry>/cluster-node:v1.35.11\`."
+  - - "\`dnsServers\`"
+    - "DNS servers of the worker nodes. Empty: the machines' own."
+  - - "\`reconcileInterval\`"
+    - "How often clusters are reconciled. Default: \`30s\`"
+  - - "\`workerRestartAfter\`"
+    - "A worker that stays stopped, or whose node stays not ready, this long is restarted. Default: \`5m\`"
+  - - "\`workerReplaceAfter\`"
+    - "A restarted worker that still isn't healthy this long after is replaced by a new one, and its disk is lost. Default: \`5m\`"
+  - - "\`plans\`"
+    - "Global plans users create clusters from, the same in every organization and read-only in the Console; each organization sets who may use them and can add plans of its own. See [Plans](/configuration/clusters/plans#plans). Default: \`[]\`"
+  - - "\`ingress.enabled\`"
+    - "Give the owner's workspaces and browser access to each cluster's ingress controller. Needs a worker block on the machine. Default: \`true\`"
+  - - "\`ingress.nodePort\`"
+    - "The NodePort at which the plans' add-ons expose the ingress controller's HTTP port. Default: \`30080\`"
+  - - "\`workspaces.enabled\`"
+    - "Let owners run workspaces in their clusters, standalone or injected. See [Workspaces in clusters](/configuration/clusters/workspaces). Default: \`false\`"
+  - - "\`workspaces.apiServerURL\`"
+    - "Where \`k8shelld\` in a cluster reaches the API Server, as the workers reach it: usually the Console's HTTPS URL. Empty: without the API Server."
+  - - "\`workspaces.apiServerCA\`"
+    - "PEM CA bundle trusted for \`apiServerURL\` besides the system's, for a certificate from a private CA."
+  - - "\`workspaces.apiServerAddress\`"
+    - "IPv4 address of \`apiServerURL\`'s host as the workers reach it, for an installation at a private address. Needs \`apiServerURL\`."
+  - - "\`workspaces.accessCallers\`"
+    - "Service accounts in the release namespace that may connect to workspaces in clusters. Default: \`[]\`, the SSH Proxy and the API Server"
+`} />
+
 ### frontend
 
 The Console, the web UI of k8shell. See [Console](/user-guide/console-tour).
@@ -675,7 +735,7 @@ rows:
 
 #### frontend.sessionCookie
 
-The Console's session cookie, `k8shell-session`. The API Server sets it for the domain `.<frontend.host>`. See [Session lifetime](/architecture/api-server/authentication#session-lifetime).
+The Console's session cookie, by default `k8shell-session`. The API Server sets it for the domain `.<frontend.host>`. See [Session lifetime](/architecture/api-server/authentication#session-lifetime).
 
 <StandardInlineTable data={`
 columns:
@@ -683,6 +743,8 @@ columns:
     width: 260px
   - header: Description
 rows:
+  - - "\`name\`"
+    - "Cookie name. Change it when this k8shell runs where another k8shell's cookie also arrives, for example inside a cluster behind the other k8shell's browser route. Default: \`k8shell-session\`"
   - - "\`secure\`"
     - "Set the \`Secure\` flag, for \`https\`. Default: \`false\`"
   - - "\`httpOnly\`"
@@ -737,6 +799,64 @@ rows:
     - "The domain of the workspaces' SSH and VS Code Remote connection strings: the host users reach the SSH Proxy at. See [Host and port](/user-guide/workspaces/connecting/#host-and-port). Default: \`app.k8shell.dev\`"
   - - "\`frontendHost\`"
     - "The Console's origin, scheme and host, for example \`https://k8shell.example.com\`. A failed request to a workspace app redirects there, and its host name is the domain workspace apps are served under. Default: \`https://app.k8shell.dev\`"
+`} />
+
+#### apiServer.gitProxy
+
+The [git proxy](/architecture/api-server/access#git-proxy) connects only to public addresses unless you allow others.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 260px
+  - header: Description
+rows:
+  - - "\`allowedCIDRs\`"
+    - "Internal networks of git servers it may connect to, for example \`[10.20.0.0/24]\`. Default: \`[]\`"
+`} />
+
+### gateway
+
+The [Gateway](/architecture/gateway/) adds the users' stored credentials to the requests of their workspaces. It requires the API Server and NATS. Without it, workspaces use the credential helpers unless `credentials` says `proxy`.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 260px
+  - header: Description
+rows:
+  - - "\`enabled\`"
+    - "Install the Gateway. Default: \`true\`"
+  - - "\`replicas\`"
+    - "Number of pods. Default: \`1\`"
+  - - "\`image.repository\`"
+    - "Image repository. Default: \`ghcr.io/k8shell-io/gateway\`"
+  - - "\`image.tag\`"
+    - "Image tag. Default: the Gateway's version in this release"
+  - - "\`git.allowedCIDRs\`"
+    - "Internal networks of git servers it may connect to, for example \`[10.20.0.0/24]\`. Default: \`[]\`"
+  - - "\`registry.allowedCIDRs\`"
+    - "Internal networks of container registries it may connect to. Default: \`[]\`"
+  - - "\`httpProxy.allowedCIDRs\`"
+    - "Internal networks of the APIs of HTTP credentials it may connect to. Default: \`[]\`"
+`} />
+
+#### gateway.redirect
+
+The [redirect with Cilium](/architecture/gateway/workspaces#with-cilium), which every program in a workspace can use and HTTP credentials need. It needs Cilium as the cluster's network, with its Envoy configuration turned on (Cilium's Helm value `envoyConfig.enabled: true`; `envoy.enabled: true` is recommended), and cluster-wide objects; see [Permissions](/installation/permissions). Workspaces use it from the next time they are created.
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 260px
+  - header: Description
+rows:
+  - - "\`enabled\`"
+    - "Redirect the workspaces' connections. Default: \`false\`"
+  - - "\`caSecretName\`"
+    - "An existing Secret with the certificate authority of the Gateway (\`tls.crt\`, \`tls.key\`), self-signed. Empty: the chart makes one and keeps it across upgrades. Set it when a tool only renders the chart, such as Argo CD, or each sync makes a new one. Default: empty"
+  - - "\`kubernetesPort\`"
+    - "The port of the Kubernetes API servers themselves, not of their Service. Default: \`6443\`"
 `} />
 
 ### session

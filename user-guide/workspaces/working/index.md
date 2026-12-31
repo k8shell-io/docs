@@ -6,8 +6,8 @@ see_also:
     href: /architecture/workspace/storage
   - label: "Podman Sidecar"
     href: /architecture/workspace/podman-sidecar
-  - label: "Credential Helpers"
-    href: /architecture/identity/credential-helpers
+  - label: "Credential Gateway"
+    href: /architecture/gateway/
   - label: "Blueprint"
     href: /architecture/overview/blueprint
 ---
@@ -27,7 +27,7 @@ rows:
   - - "[Containers](/user-guide/workspaces/working/containers)"
     - "Building images and running containers with a client such as \`docker\`, when the blueprint turns on the Podman sidecar."
   - - "[Git and Credentials](/user-guide/workspaces/working/git-and-credentials)"
-    - "How \`git\`, \`docker\` and \`kubectl\` get their passwords and tokens from k8shell, without secrets in your files."
+    - "How \`git\`, \`docker\`, \`kubectl\` and other tools use your passwords and tokens, without secrets in the workspace."
   - - "[Environment Variables](/user-guide/workspaces/working/environment)"
     - "The variables your shells, apps and init scripts get from the blueprint, your organization and your own account."
   - - "[GPUs](/user-guide/workspaces/working/gpus)"

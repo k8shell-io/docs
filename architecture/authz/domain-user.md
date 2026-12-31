@@ -125,7 +125,7 @@ rows:
   - - "\`context.data_type\`"
     - "The part of the account, see the table below. Required."
   - - "\`context.credential_type\`"
-    - "\`kubernetes\`, \`git\`, or \`registry\`. Required when \`data_type\` is \`credentials\`, so a policy can allow one credential type and not the others."
+    - "\`kubernetes\`, \`git\`, \`registry\`, or \`http\`. Required when \`data_type\` is \`credentials\`, so a policy can allow one credential type and not the others."
 `} />
 
 <StandardInlineTable data={`
@@ -145,7 +145,7 @@ rows:
   - - "\`credentials\`"
     - "yes"
     - "yes"
-    - "[Credential helper](/architecture/identity/credential-helpers) records, per credential type."
+    - "Stored [credentials](/architecture/identity/credential-helpers), per credential type."
   - - "\`keys\`"
     - "yes"
     - "yes"
@@ -182,8 +182,8 @@ rows:
 
 **Default policy:**
 
-- **Own account:** users read every part of their own account (`repos` only with the `git-workspace` role and an identity provider with repositories), and change their profile, password, keys, environment variables, logins, and their git and registry credentials.
-- **`<group>-admin` and org-admin:** read the accounts they manage, and change their profile, password, sudo, lock and logins, and their git and registry credentials. Org-admins also change roles in their organization. Neither can touch an admin's account.
+- **Own account:** users read every part of their own account (`repos` only with the `git-workspace` role and an identity provider with repositories), and change their profile, password, keys, environment variables, logins, and their git, registry and HTTP credentials.
+- **`<group>-admin` and org-admin:** read the accounts they manage, and change their profile, password, sudo, lock and logins, and their git, registry and HTTP credentials. Org-admins also change roles in their organization. Neither can touch an admin's account.
 - **Admin:** reads and changes everything, including Kubernetes credentials, organization and UID/GID.
 - **Never:** SSH keys and environment variables are only ever changed by their owner, and nobody unlocks their own account.
 

@@ -60,7 +60,9 @@ rows:
 
 The list is sorted by priority. The filter bar works as on the workspace list; see [Filtering](/user-guide/workspaces/#filtering). For example, `status=pending` shows the waitlist and `action=allow` the rules that let users in.
 
-Select a row to see the rule with its **Created** and **Decided** times and to change it. You can change everything except the identity provider and the organization; to change those, add a new rule and delete the old one. Select **Save changes** to save.
+Select a row to see the rule and change it. You can change everything except the identity provider and the organization; to change those, add a new rule and delete the old one. Select **Save changes** to save, or **Cancel** to go back to the list.
+
+The column on the right shows when the rule was **Created**, its **Status**, and when it was **Decided**. Below, it shows what the users this rule lets in get through its saved roles: the blueprints they may use, the plans they may create clusters from and the announcements they see. A rule that rejects shows that its users get nothing.
 
 To delete rules, select their checkboxes and then **Delete rules**.
 

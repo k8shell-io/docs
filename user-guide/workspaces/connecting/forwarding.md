@@ -46,7 +46,7 @@ ssh -N -D 1080 hbenes~jupyter@k8shell.example.com
 curl --socks5-hostname localhost:1080 http://my-service.team-a:8080/
 ```
 
-What the workspace can reach beyond itself is set by its network policy; see [Network policy and egress](/user-guide/workspaces/workspace-home/settings#network-policy-and-egress).
+What the workspace can reach beyond itself is set by its network policy; see [Network policy](/user-guide/workspaces/workspace-home/settings#network-policy).
 
 ## Unix socket forwarding
 
@@ -78,7 +78,7 @@ git clone git@github.com:brightline/routing.git
 
 `SSH_AUTH_SOCK` in the shell points to the forwarded agent. The agent is available in interactive shells only, not to remote commands. `ForwardAgent yes` in your SSH config turns it on every time.
 
-Anyone who can use the socket in the workspace while you're connected, for example an administrator, can sign in elsewhere with your keys. Forward your agent only when you need it. For `git` over HTTPS, k8shell's credential helpers need no keys in the workspace; see [Credential Helpers](/architecture/identity/credential-helpers).
+Anyone who can use the socket in the workspace while you're connected, for example an administrator, can sign in elsewhere with your keys. Forward your agent only when you need it. For `git` over HTTPS, your stored credentials need no keys in the workspace; see [Git and Credentials](/user-guide/workspaces/working/git-and-credentials).
 
 ## Limits
 

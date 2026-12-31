@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 2
 see_also:
   - label: "Organizations (Administration)"
     href: /user-guide/administration/organizations
@@ -16,7 +16,7 @@ Security is a first-class concern in k8shell. The platform is built for environm
 - [**Authentication**](#authentication) — SSH public keys, single sign-on, and passwords for local users
 - [**Tokens and policy enforcement**](#user-authentication-and-authorization--tokens-and-policy-enforcement) — short-lived tokens, OPA policies, audit trail
 - [**Web sessions**](#web-sessions) — limited session lifetime in the Console
-- [**No credentials stored in workspaces**](#no-credentials-stored-in-workspaces) — credential helpers and SSH agent forwarding
+- [**No credentials stored in workspaces**](#no-credentials-stored-in-workspaces) — a gateway adds them outside the workspace
 - [**Tenant isolation**](#tenant-isolation--organizations) — a namespace, quota, and node pools per organization
 - [**Least-privileged workspace containers**](#least-privileged-workspace-containers) — workspaces run without elevated privileges
 - [**Detection of malicious activities**](#detection-of-malicious-activities--worktrace) — eBPF-based threat detection in workspaces
@@ -53,13 +53,13 @@ A Console session ends after a period of inactivity, and after at most 7 days in
 
 ## No credentials stored in workspaces
 
-No credentials are written to the workspace filesystem. Instead, k8shell provides credential helpers for the tools that need them — git, Docker, and kubectl retrieve credentials on-demand by calling the API Server, which checks the workspace's token and returns the appropriate credential. Credentials are not cached on disk.
+Workspaces use their user's credentials for git, container registries, Kubernetes and other HTTPS APIs without getting them. Their requests go through the [Gateway](../gateway/), which checks the policy and adds the credential outside the workspace. Programs in the workspace, AI agents included, can use the credentials, but not read them or take them away.
 
-Git can also go through the API Server's git proxy: the workspace then never sees the git credential at all, only its own token.
+Where a tool must have the credential itself, a blueprint can switch to credential helpers: git, Docker and kubectl then retrieve credentials on demand, and nothing is written to disk. A policy can rule this out. See [Workspaces and the Gateway](../gateway/workspaces.md).
 
-The workspace's own token is a personal access token that k8shell creates when the workspace starts and deletes when it stops. It is in the workspace's environment, and its scopes cover what the workspace needs: the user's profile, sessions and credentials, and git.
+The workspace's own token is a personal access token that k8shell creates when the workspace starts and deletes when it stops. It is in the workspace's environment, and its scopes cover what the workspace needs: the user's profile and sessions, and either only the use of the credentials through the Gateway or, with the helpers, the credentials.
 
-For more details, see [Credential Helpers](/architecture/workspace/access#credential-helpers).
+For more details, see [Credentials](/architecture/workspace/access#credentials).
 
 For SSH authentication to external hosts, k8shell supports standard SSH agent forwarding (`ssh -A`). When enabled, signing requests are forwarded back to the agent on the client machine — the private key never leaves the client.
 
@@ -67,7 +67,7 @@ For more details, see [Agent Forwarding](/architecture/ssh-proxy/communication-f
 
 ## Tenant isolation — organizations
 
-Each organization's workspaces run in their own namespace. Administrators can give an organization a quota for CPU, memory, GPUs, and the number of running workspaces, and limit its workspaces to selected node pools. Network policies, selected per blueprint, control which workspaces and services each workspace can reach.
+Each organization's workspaces run in their own namespace. Administrators can give an organization a quota for CPU, memory, GPUs, and the number of running workspaces, and limit its workspaces to selected node pools. Network policies, selected per blueprint, control which workspaces and services each workspace can reach, and whether it reaches the internet: freely, not at all, or [only the listed domains](/architecture/workspace/access#internet-access).
 
 ## Least-privileged workspace containers
 

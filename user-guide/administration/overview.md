@@ -15,7 +15,7 @@ see_also:
 
 This part of the User Guide is for the people who run k8shell for others: administrators of the whole installation and administrators of an organization. It covers the administration pages of the Console. Installing and configuring k8shell with Helm is in [Installation](/installation/) and [Configuration](/configuration/basic-configuration/); how the services work is in [Architecture](/architecture/overview/).
 
-![An administrator's Console](./img/admin-home.light.webp "An administrator's Console, with the Administration, Security and Performance sections")
+![An administrator's Console](./img/admin-home.light.webp "An administrator's Console, with the Administration, Infrastructure, Security and Performance sections")
 
 ## Who administers
 
@@ -35,7 +35,7 @@ Only `admin` and `org-admin` are built in. The group level comes from the defaul
 
 ## Where things are in the Console
 
-Administrators and organization administrators get up to three more sections in the sidebar, below their own **Home**, **Workspaces** and **Sessions**. An entry appears only when you're allowed to use it.
+Administrators and organization administrators get up to four more sections in the sidebar, below their own **Home**, **Workspaces** and **Sessions**. An entry appears only when you're allowed to use it.
 
 <StandardInlineTable data={`
 columns:
@@ -49,17 +49,26 @@ rows:
     - "[Organizations](/user-guide/administration/organizations)"
     - "Organizations with their roles, environment variables, onboarding rules, node pools and quota."
   - - ""
-    - "[Blueprints](/user-guide/administration/blueprints)"
-    - "The blueprints workspaces are created from."
-  - - ""
-    - "[Announcements](/user-guide/administration/platform/announcements)"
-    - "Messages shown to users in the Console and by email."
-  - - ""
     - "[Users](/user-guide/administration/users/)"
     - "Users, their roles and accounts."
   - - ""
     - "[Workspaces](/user-guide/administration/workspaces/)"
     - "Everybody's workspaces, not only your own."
+  - - ""
+    - "[Blueprints](/user-guide/administration/workspaces/blueprints)"
+    - "The blueprints workspaces are created from."
+  - - ""
+    - "[Announcements](/user-guide/administration/platform/announcements)"
+    - "Messages shown to users in the Console and by email."
+  - - "**[Infrastructure](/user-guide/administration/infrastructure/)**"
+    - "[Clusters](/user-guide/administration/infrastructure/clusters)"
+    - "Everybody's clusters, when clusters are turned on."
+  - - ""
+    - "[Plans](/user-guide/administration/infrastructure/plans)"
+    - "The plans clusters are created from, and who may use them."
+  - - ""
+    - "[Machines](/user-guide/administration/infrastructure/machines)"
+    - "The machines organizations bring for their clusters."
   - - "**Security**"
     - "[Sessions](/user-guide/administration/workspaces/sessions)"
     - "Everybody's sessions and recordings."
@@ -70,8 +79,11 @@ rows:
     - "[Threats](/user-guide/administration/monitoring/threats)"
     - "Threats detected in workspaces, when the installation runs Worktrace."
   - - "**Performance**"
-    - "[Usage](/user-guide/administration/monitoring/usage)"
+    - "[Node usage](/user-guide/administration/monitoring/usage)"
     - "The nodes' capacity and usage, when node usage is enabled."
+  - - ""
+    - "[Machine usage](/user-guide/administration/monitoring/machine-usage)"
+    - "Each organization's machines with their capacity and the clusters on them, when clusters are turned on."
   - - "User menu"
     - "[License](/user-guide/administration/platform/license)"
     - "The installation's license."
@@ -106,21 +118,33 @@ rows:
   - - "**Workspaces**, **Sessions**"
     - "Everybody's."
     - "Those of their organization."
+  - - "**Clusters**"
+    - "Everybody's; create clusters for any user."
+    - "Those of their organization's users, except administrators'; create clusters for them."
+  - - "**Plans**"
+    - "All plans; add them for any organization, and set each organization's roles of the global plans."
+    - "Their organization's plans and the global ones; add, change and delete their own, and set their organization's roles of the global plans."
+  - - "**Machines**"
+    - "All machines; register them for any organization."
+    - "The machines of their organization; register, change and delete them."
   - - "**Decisions**"
     - "All records."
     - "The records of their organization."
   - - "**Threats**"
     - "All threats."
     - "The threats of their organization."
-  - - "**Usage**"
+  - - "**Node usage**"
     - "All nodes."
     - "The nodes their organization's workspaces may run on."
+  - - "**Machine usage**"
+    - "All machines."
+    - "The machines of their organization."
   - - "**License**"
     - "View, upload and remove the license."
     - "View the license."
 `} />
 
-Organization administrators can't raise their organization's quota or change its node pools, so they can't take a bigger share of the cluster. Group administrators see **Users**, **Workspaces**, **Sessions** and **Usage** for the users of their group, and no **Decisions**. The full list of actions and who may do them is in the [administration domain](/architecture/authz/domain-admin).
+Organization administrators can't raise their organization's quota or change its node pools, so they can't take a bigger share of the cluster. Group administrators see **Users**, **Workspaces**, **Sessions** and **Node usage** for the users of their group, and no **Decisions**. The full list of actions and who may do them is in the [administration domain](/architecture/authz/domain-admin).
 
 ## Giving someone a role
 

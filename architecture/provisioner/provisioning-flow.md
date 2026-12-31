@@ -58,16 +58,33 @@ Stopping a workspace deletes its pod and keeps everything else: the Helm release
 
 A workspace that was stopped because its schedule ended can only be started with **force** (see the `workspace:start:force` [policy](/architecture/authz/domain-workspace#workspacestartforce)). It then gets a new expiry, by default one hour later (`provisioner.schedule.forceStartDuration`).
 
-Administrators can also change a running workspace: its CPU and memory, its network policy and egress rules, and its schedule. With `provisioner.liveResize` (default) the Provisioner resizes the running pod; otherwise the new resources take effect the next time the workspace is provisioned. Provisioning the workspace again applies its current blueprint and discards these changes.
+Administrators can also change a running workspace: its CPU and memory, its network policy, internet access and egress rules, and its schedule. With `provisioner.liveResize` (default) the Provisioner resizes the running pod; otherwise the new resources take effect the next time the workspace is provisioned. Provisioning the workspace again applies its current blueprint and discards these changes.
 
 ## Schedules
 
-When a workspace's blueprint sets a [schedule](blueprint.md#schedule), the Provisioner checks all workspaces regularly:
+When a workspace's blueprint sets a [schedule](blueprint.md#schedule), the workspace can't be provisioned or started before `from` or after `to`, unless the start is forced.
 
-- before `from`, or after `to`, the workspace can't be provisioned or started;
+The Provisioner also checks all workspaces regularly (every 30 seconds by default) and enforces their schedules:
+
 - when `to` is reached, the owner is notified that the workspace expires;
 - after the stop grace period (`stopGrace`), the workspace is stopped;
 - after the terminate grace period (`terminateGrace`), the stopped workspace is deleted.
+
+The chart value [`provisioner.schedule.enforcement`](/configuration/helm-charts/service-values#provisionerschedule) decides what this regular check does:
+
+<StandardInlineTable data={`
+columns:
+  - header: Mode
+    width: 160px
+  - header: What happens
+rows:
+  - - "\`enforce\` (default)"
+    - "Users are warned, and workspaces are stopped and deleted as their schedule says."
+  - - "\`dry-run\`"
+    - "The Provisioner only logs what it would do. Use it to try schedules before enforcing them."
+  - - "\`off\`"
+    - "Nothing is checked regularly. Schedules still decide whether a workspace can be started."
+`} />
 
 Administrators can override the schedule of a running workspace, or revert it to the blueprint's. Injected workspaces are never stopped or deleted by a schedule, because their pod belongs to someone else's workload.
 
