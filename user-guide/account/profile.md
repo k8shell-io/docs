@@ -36,7 +36,7 @@ rows:
     - "Your SSH public keys"
     - "[SSH keys](/user-guide/workspaces/connecting/authentication#ssh-keys)"
   - - "**Credentials**"
-    - "Git, registry and Kubernetes credentials for your workspaces"
+    - "Git, registry, Kubernetes and HTTP credentials for your workspaces"
     - "[Git and Credentials](/user-guide/workspaces/working/git-and-credentials)"
   - - "**Access tokens**"
     - "Tokens for scripts, the API and git"

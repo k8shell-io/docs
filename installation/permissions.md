@@ -30,6 +30,9 @@ rows:
   - - "Injection into every namespace"
     - '\`provisioner.injectNamespaces: ["*"]\`'
     - "The injection rights in every namespace. Namespaces listed explicitly get a Role each instead."
+  - - "Redirect to the [Gateway](/architecture/gateway/workspaces#with-cilium)"
+    - "\`gateway.redirect.enabled\` (default \`false\`)"
+    - "Create a CiliumClusterwideEnvoyConfig; read CiliumNodes."
 `} />
 
 With organizations off there is a single organization, the only entry of `identity.organizations`; it can't be deleted, and no other can be added. Its workspaces run in `organizations.defaultNamespace.name` (default `<provisioner.targetNamespace>-<organization>`), which the chart sets up with a Role. The Console shows which features are turned off.

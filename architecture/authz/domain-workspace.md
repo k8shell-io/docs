@@ -12,7 +12,7 @@ see_also:
 
 # Workspaces
 
-This page covers the domains around workspaces: the **Workspace** domain (Rego package `workspace`) for the workspace lifecycle and access, the **Blueprint** domain (`blueprint`) for the blueprint catalog, the **Git**, **Registry** and **Kubernetes** domains (`git`, `registry`, `kubernetes`) for the [credential proxies](/architecture/identity/credential-helpers#credential-proxies), the **Threat** domain (`threat`) for threat detection by [Worktrace](/architecture/worktrace/), the **Cluster** domain (`cluster`) for users' own Kubernetes clusters, and the **Machine** domain (`machine`) for the machines they run on. Every contract also receives the subject, see [Subject claims](./policy-domains.md#subject-claims).
+This page covers the domains around workspaces: the **Workspace** domain (Rego package `workspace`) for the workspace lifecycle and access, the **Blueprint** domain (`blueprint`) for the blueprint catalog, the **Git**, **Registry**, **Kubernetes** and **HTTP** domains (`git`, `registry`, `kubernetes`, `http`) for the [Gateway](/architecture/gateway/), the **Threat** domain (`threat`) for threat detection by [Worktrace](/architecture/worktrace/), the **Cluster** domain (`cluster`) for users' own Kubernetes clusters, and the **Machine** domain (`machine`) for the machines they run on. Every contract also receives the subject, see [Subject claims](./policy-domains.md#subject-claims).
 
 ## Workspace
 
@@ -183,9 +183,9 @@ rows:
 
 ### `git:fetch`, `git:push`
 
-<CallerBadge services="API Server" />
+<CallerBadge services="Gateway, API Server" />
 
-Decide access to repositories through the git proxy: `git:fetch` for clone, fetch and pull, `git:push` for push.
+Decide access to repositories with the user's git credentials, through the Gateway or the API Server's git proxy: `git:fetch` for clone, fetch and pull, `git:push` for push.
 
 <StandardInlineTable data={`
 columns:
@@ -198,7 +198,7 @@ rows:
   - - "\`resource.attributes.host\`"
     - "The repository host, for example \`github.com\`."
   - - "\`context.workspace\`"
-    - "The workspace the request comes from, when the API Server could identify it. Optional."
+    - "The workspace the request comes from, when it could be identified. Optional."
   - - "\`context.workspace_owner\`"
     - "The owner of that workspace. Set whenever \`context.workspace\` is."
 `} />
@@ -211,9 +211,9 @@ The proxy only ever reaches repositories the user has a git credential for, what
 
 ### `registry:pull`, `registry:push`
 
-<CallerBadge services="API Server" />
+<CallerBadge services="Gateway" />
 
-Decide access to image repositories through the registry proxy: `registry:pull` for reading images and tags, `registry:push` for everything that changes the repository, including deletes.
+Decide access to image repositories with the user's registry credentials: `registry:pull` for reading images and tags, `registry:push` for everything that changes the repository, including deletes.
 
 <StandardInlineTable data={`
 columns:
@@ -239,9 +239,9 @@ As with git, only registries the user has a credential for can be reached, whate
 
 ### `kubernetes:proxy`
 
-<CallerBadge services="API Server" />
+<CallerBadge services="Gateway" />
 
-Decides access to the Kubernetes API through the Kubernetes proxy.
+Decides access to the Kubernetes API with the user's Kubernetes credentials.
 
 <StandardInlineTable data={`
 columns:
@@ -261,8 +261,38 @@ What the request may do in the cluster is decided by the RBAC of the credential'
 
 **Default policy:** allowed only from a workspace the user owns.
 
+## HTTP
+
+### `http:request`
+
+<CallerBadge services="Gateway" />
+
+Decides on each request to an HTTPS API with one of the user's [HTTP credentials](/architecture/gateway/#https-apis).
+
+<StandardInlineTable data={`
+columns:
+  - header: Field
+    width: 230px
+  - header: Description
+rows:
+  - - "\`resource.id\`"
+    - "Host and path without the query, for example \`api.example.com/v1/items\`. The resource type is \`url\`."
+  - - "\`resource.attributes.host\`"
+    - "The host, with the port unless it is 443."
+  - - "\`resource.attributes.path\`"
+    - "The path, for example \`/v1/items\`. It is normalized: no empty, \`.\` or \`..\` segments, and only characters that need it are escaped."
+  - - "\`resource.attributes.method\`"
+    - "The method, for example \`GET\`."
+  - - "\`context.workspace\`, \`context.workspace_owner\`"
+    - "The workspace the request comes from, and its owner."
+`} />
+
+Requests that no credential covers are not sent with one and don't reach the policy; the workspace's network policy decides on them.
+
+**Default policy:** allowed only from a workspace the user owns. A policy can narrow it, for example to reading; see [Limit an HTTP credential](#limit-an-http-credential).
+
 :::note
-An installation with its own policy set (`authz.policiesConfigMap`) must add the packages `registry` and `kubernetes`; without them, both proxies refuse every request.
+An installation with its own policy set (`authz.policiesConfigMap`) must add the packages `registry`, `kubernetes` and `http`; without them, the Gateway refuses these requests.
 :::
 
 ## Threat
@@ -492,7 +522,7 @@ The internet access can't be changed on a running workspace that got it this way
 
 ### Keep credentials out of workspaces
 
-An obligation on `patch:/credentials` sets how new workspaces use the user's [stored credentials](/architecture/identity/credential-helpers#credential-proxies), whatever their blueprint says. This rule keeps them out of every workspace created from a blueprint in a git repository:
+An obligation on `patch:/credentials` sets how new workspaces use the user's [stored credentials](/architecture/gateway/workspaces), whatever their blueprint says. This rule keeps them out of every workspace created from a blueprint in a git repository:
 
 ```rego
 obligations["patch:/credentials"] := "proxy" if {
@@ -502,3 +532,15 @@ obligations["patch:/credentials"] := "proxy" if {
 ```
 
 As with the internet access, a workspace that already exists gets the rule when it is deleted and created again.
+
+### Limit an HTTP credential
+
+In the package `http`, this rule lets everyone read from `api.example.com` but not change anything there:
+
+```rego
+deny if {
+    input.action == "http:request"
+    input.resource.attributes.host == "api.example.com"
+    not input.resource.attributes.method in {"GET", "HEAD"}
+}
+```

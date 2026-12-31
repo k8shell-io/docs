@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 see_also:
   - label: "User Guide Overview"
     href: /user-guide/overview

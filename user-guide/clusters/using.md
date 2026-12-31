@@ -27,6 +27,10 @@ kubectl get nodes
 kubectl config use-context default
 ```
 
+:::note
+By default, workspaces [keep credentials out](/architecture/gateway/workspaces), and `kbox cluster use` is refused there: the kubeconfig holds admin credentials. Use a workspace whose blueprint has `credentials: helpers`, or [one in the cluster itself](/user-guide/clusters/workspaces). Ask your administrator if you have no such blueprint.
+:::
+
 Your other contexts stay. `kbox cluster create --use` does the same right after creating a cluster, and `kbox cluster delete` removes the context again.
 
 The kubeconfig holds the cluster's admin credentials. The **Home** tab of the cluster's page shows the `kbox cluster use` command to copy. To write the kubeconfig to a file instead, use `kbox cluster kubeconfig lab -o lab.yaml`. Keep it private: anyone with it can do anything in the cluster.

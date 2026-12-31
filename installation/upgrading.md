@@ -20,6 +20,8 @@ Keep the SSH Proxy's host key, the JWT signing key and the database and NATS pas
 ## From 26.11.3
 
 - **Roles for creating workspaces.** Creating a workspace needs a role for where and how it runs: `local-standalone` or `local-inject` in the k8shell cluster, `cluster-standalone` or `cluster-inject` in a user's cluster. The chart creates the roles, but existing users don't get them and there is no migration: give them to your users, and add them to your onboarding rules, so that users can go on creating workspaces. `developer` no longer allows anything, and `clusters` no longer allows workspaces in clusters; remove them where they're not needed. Administrators need none of the new roles. The administrator in the chart's default `identity.users` has only the role `admin`.
+- **Credentials stay out of workspaces.** The new [Gateway](/architecture/gateway/) adds the users' stored credentials to the requests of new workspaces, which don't get them any more. git, Docker and Kubernetes clients work as before; tools that read the credentials themselves don't, nor does `kbox cluster use` in a workspace. Set `credentials: helpers` in the blueprints that need the old way, or `provisioner.credentials: helpers` for all. Existing workspaces and those in users' clusters keep the helpers.
+- **Own authorization policies.** With `authz.policiesConfigMap`, add the packages `registry`, `kubernetes` and `http` from the chart's default policies, or the Gateway refuses these requests.
 
 ## From 26.11.2 to 26.11.3
 

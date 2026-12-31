@@ -14,7 +14,7 @@ When the workspace starts, `k8shelld` creates the user in the image. For that an
 - **`useradd`** (shadow-utils, as in Debian, Ubuntu or RHEL images) or **`adduser`** (BusyBox, as in Alpine images).
 - **`/bin/sh`**. Users get `/bin/bash` as their login shell when the image has it, `/bin/sh` otherwise.
 - **`sudo`**, for users with sudo.
-- **`git`**, for the git credential helper; it is configured only when `git` is installed.
+- **`git`**, for git repositories; it is configured only when `git` is installed.
 - **A Docker or Podman client**, for workspaces with the [Podman sidecar](/configuration/workspaces/configuring-podman).
 
 The workspace user's UID must not belong to another user of the image.
@@ -78,7 +78,7 @@ provisioner:
 
 The Provisioner creates the pull secret `regcred` in each organization's workspace namespace, and workspace pods use it for all their images. Each field takes a value or a reference to a Secret you manage, see [Secret fields](/configuration/helm-charts#secret-fields). All Provisioner values are listed in the [values reference](/configuration/helm-charts/service-values#provisioner).
 
-`provisioner.privateRegistry` is for the images of workspace pods. For images users pull and push themselves with Docker or Podman, users add registry credentials in the Console. See [Credential helpers](/architecture/identity/credential-helpers).
+`provisioner.privateRegistry` is for the images of workspace pods. For images users pull and push themselves with Docker or Podman, users add registry credentials in the Console. See [Credentials](/architecture/workspace/access#credentials).
 
 ## Registry with a private CA
 

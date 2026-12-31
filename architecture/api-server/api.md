@@ -27,7 +27,7 @@ All endpoints except sign-in, the health check, versions and the OpenAPI descrip
 
 - **Session cookie**: the browser session the Console gets at sign-in.
 - **Bearer token**: `Authorization: Bearer <token>` with a [personal access token](/architecture/identity/tokens#personal-access-token-pat) (`k8sh_…`), limited by its scopes.
-- **Basic authentication**: for the credential proxies only, with a personal access token as the password.
+- **Basic authentication**: for the git proxy only, with a personal access token as the password.
 
 What a caller may do is decided by the [authorization policies](/architecture/authz/policy-domains). See [Authentication](authentication.md) for the details.
 

@@ -42,10 +42,6 @@ API clients, such as scripts, integrations and the k8shell CLI, send a [personal
 
 The k8shell CLI signs users in through the browser: it opens the provider's sign-in page and polls the API Server (`GET /api/v1/auth/token`) until the sign-in completes. The API Server then returns a personal access token for the CLI, which by default expires after 24 hours.
 
-## Credential proxies
+## Git proxy
 
-The [credential proxies](/architecture/identity/credential-helpers#credential-proxies) accept only personal access tokens, sent from one of the token owner's running workspaces:
-
-- **Scopes**: `git:fetch`, `git:push`, `registry:pull`, `registry:push` and `kubernetes:proxy`.
-- **Basic authentication**: the token is the password, with any username; git supports nothing else with a credential helper.
-- **Bearer authentication**: the token in the `Authorization: Bearer` header, as Kubernetes clients send it.
+The [git proxy](access.md#git-proxy) accepts only personal access tokens, sent from one of the token owner's running workspaces. git sends the token as the password of HTTP Basic authentication, with any username. Its scopes must include `git:fetch` or `git:push`.

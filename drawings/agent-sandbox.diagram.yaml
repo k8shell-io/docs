@@ -1,0 +1,75 @@
+# How a workspace becomes a sandbox for an AI agent (steps match the list on the page)
+# All boxes 9x3 on a grid of three columns: who uses the sandbox on the left, what it reaches on the right.
+title: Agent sandbox
+groups:
+  - {label: "own pod or VM", at: [14, 7], size: [13, 7]}
+nodes:
+  - id: provisioner
+    label: Provisioner
+    sub: blueprint, policy
+    category: core
+    at: [16, 0]
+    size: [9, 3]
+    link: /architecture/provisioner/
+  - id: automation
+    label: Automation
+    sub: API
+    category: access
+    at: [0, 6]
+    size: [9, 3]
+    link: /user-guide/workspaces/connecting/api-exec
+  - id: person
+    label: Person
+    sub: SSH, Console
+    category: access
+    at: [0, 12]
+    size: [9, 3]
+    link: /user-guide/workspaces/connecting/
+  - id: agent
+    label: Workspace
+    sub: AI agent
+    category: workspace
+    at: [16, 9]
+    size: [9, 3]
+    link: /architecture/workspace/
+  - id: internet
+    label: Internet
+    category: infra
+    at: [32, 6]
+    size: [9, 3]
+    link: /architecture/workspace/access#internet-access
+  - id: gateway
+    label: Gateway
+    category: access
+    at: [32, 12]
+    size: [9, 3]
+    link: /architecture/gateway/
+  - id: session
+    label: Session
+    sub: recordings
+    category: core
+    at: [0, 19]
+    size: [9, 3]
+    link: /architecture/session/recording
+  - id: worktrace
+    label: Worktrace
+    sub: Tetragon, eBPF
+    category: core
+    at: [16, 19]
+    size: [9, 3]
+    link: /architecture/worktrace/
+  - id: services
+    label: Services
+    sub: "git, registry,\nKubernetes, any HTTPS"
+    category: infra
+    at: [32, 19]
+    size: [9, 3]
+edges:
+  - {from: provisioner.bottom, to: agent.top, via: [[20.5, 7]], label: "limits", step: 1, labelAt: start}
+  - {from: automation.right, to: agent.left@0.25, via: [[12, 7.5], [12, 9.75]], step: 2}
+  - {from: person.right, to: agent.left@0.75, via: [[12, 13.5], [12, 11.25]], step: 3}
+  - {from: agent.right@0.25, to: internet.left, via: [[29, 9.75], [29, 7.5]], step: 4}
+  - {from: agent.right@0.75, to: gateway.left, via: [[29, 11.25], [29, 13.5]], step: 5}
+  - {from: gateway.bottom, to: services.top, label: "request with\ncredential"}
+  - {from: agent.bottom@0.25, to: session.top, via: [[18.25, 17], [4.5, 17]], label: "sessions", step: 6}
+  - {from: agent.bottom@0.75, to: worktrace.top@0.75, label: "kernel events", step: 7, labelAt: end}

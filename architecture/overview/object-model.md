@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 7
 title: Object Model
 see_also:
   - label: "Administration Overview"
