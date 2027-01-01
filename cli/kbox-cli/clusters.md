@@ -102,17 +102,17 @@ Nodes (2/2 ready):
 
 ## kbox cluster use
 
-Only workspaces with the blueprint setting `credentials: helpers` can get a kubeconfig. By default, workspaces [keep credentials out](/architecture/gateway/workspaces) and the command is refused.
-
 Adds the cluster to your kubeconfig (`~/.kube/config`, or the first file in `KUBECONFIG`) as a context and makes it the current one. Other contexts are kept; the workspace's own is `default`.
 
 ```
 kbox cluster use <name> [--context <name>]
 ```
 
+In workspaces that [keep credentials out](/architecture/gateway/workspaces), the default, the context leads through the Gateway and holds no credentials of the cluster. If `kubectl` can't connect after the workspace was restarted, run the command again.
+
 ## kbox cluster kubeconfig
 
-Only workspaces with the blueprint setting `credentials: helpers` can get a kubeconfig. By default, workspaces [keep credentials out](/architecture/gateway/workspaces) and the command is refused.
+Only for workspaces with the blueprint setting `credentials: helpers`. By default, workspaces [keep credentials out](/architecture/gateway/workspaces) and the command is refused; use `kbox cluster use`.
 
 Prints the cluster's admin kubeconfig, or writes it to a file with mode `0600`. It holds the cluster's admin credentials: keep it private. `kbox cluster use` is usually simpler.
 

@@ -143,7 +143,49 @@ With an HTTP credential, call the API without a token; k8shell adds it:
 curl https://api.example.com/v1/items
 ```
 
-A program that insists on a token or key can be given any placeholder: the header is replaced. The API's answer comes without cookies.
+The API's answer comes without cookies.
+
+### Programs that insist on a token
+
+Some programs don't start without a token or key of their own. Give them any text as a placeholder: they send it, and k8shell replaces it with the credential on the way out. The real token never reaches the workspace.
+
+A program can do everything the token allows, so create one with only the rights you need. The credential applies to all your workspaces: a program there that is signed in to the same address with a token of its own gets yours instead.
+
+#### GitHub CLI
+
+Add an HTTP credential of the type bearer token for `https://api.github.com`, then:
+
+```bash
+# any text will do, it is replaced
+export GH_TOKEN=placeholder
+gh pr list
+```
+
+- **git commands**: `gh repo clone` and `gh pr checkout` use your git credential for `github.com`.
+- **Release files**: `gh release upload` needs a second HTTP credential, for `https://uploads.github.com`.
+
+#### Claude Code
+
+Add an HTTP credential for `https://api.anthropic.com`. Its type depends on how you pay for Claude:
+
+<StandardInlineTable data={`
+columns:
+  - header: You have
+    width: 180px
+  - header: HTTP credential
+  - header: In the workspace
+rows:
+  - - "A Claude subscription"
+    - "Bearer token, with the token that \`claude setup-token\` prints on your computer"
+    - "\`export CLAUDE_CODE_OAUTH_TOKEN=placeholder\`"
+  - - "An API key"
+    - "Custom header \`X-Api-Key\`, with the key"
+    - "\`export ANTHROPIC_API_KEY=placeholder\`"
+`} />
+
+Then start `claude`. Don't use `/login` in the workspace: it stores a login there, where every program can read it.
+
+### When it doesn't work
 
 If the API answers that you aren't signed in, no active credential covers the address, or your workspace was created before your installation supported HTTP credentials; create it again.
 
@@ -151,8 +193,8 @@ If the API answers that you aren't signed in, no active credential covers the ad
 
 - **git**: use `https://` addresses. Git LFS gets no credential.
 - **docker**: `docker login` isn't needed, and it would leave the password in the workspace.
-- **Other tools**: those that need a token of their own, such as `gh`, get none.
-- **kbox**: `kbox passwd`, `kbox credentials` and `kbox cluster use` are refused, as they would give the workspace a credential.
+- **Other tools**: those that need a token of their own, such as `gh`, get [an HTTP credential and a placeholder](#programs-that-insist-on-a-token).
+- **kbox**: `kbox passwd`, `kbox credentials` and `kbox cluster kubeconfig` are refused, as they would give the workspace a credential.
 
 The details are in [Workspaces and the Gateway](/architecture/gateway/workspaces).
 
@@ -166,7 +208,7 @@ The commands above work the same, with these differences:
 - **kubectl** uses only the credential for the workspace's own namespace.
 - **HTTP** credentials aren't used.
 - **docker login** reports success, but doesn't keep what you entered.
-- **kbox cluster use** works.
+- **kbox cluster kubeconfig** works.
 
 ### The git proxy
 
