@@ -54,7 +54,7 @@ The device flow needs no browser redirect. The SSH Proxy uses it when an unknown
 * The SSH Proxy calls `OnboardUserDeviceFlow`, specifying the username and the IdP.
 * Identity forwards the request to the IdP, which returns a device code and a verification URI.
 * The SSH Proxy shows the verification URI and user code in the terminal. The user opens the URI in a browser and authorizes the request on the IdP's site.
-* The SSH Proxy calls `CompleteUserDeviceFlow`. Identity resolves the user through the IdP, applies the onboarding rules, and, when the IdP provides git tokens, creates a dynamic [git credential](./credential-helpers.md) for the user.
+* The SSH Proxy calls `CompleteUserDeviceFlow`. Identity resolves the user through the IdP, applies the onboarding rules, and, when the IdP provides git tokens, creates a dynamic [git credential](./credentials.md) for the user.
 :::
 
 ### Web flow
@@ -65,7 +65,7 @@ The API Server uses the web flow for sign-in to the Console. All identity provid
 * The API Server calls `OnboardUserWebFlow`, specifying the IdP and a redirect URI. Identity forwards the request to the IdP, which returns an authorization URL.
 * The API Server redirects the user's browser to the authorization URL. The user signs in and consents on the IdP's site.
 * The IdP redirects the browser back to the Console with an authorization code and an opaque state. The API Server calls `CompleteUserWebFlow` with the code and state.
-* Identity decodes the state to find the IdP, has the IdP exchange the code for the user's profile, applies the onboarding rules, creates or updates the user record, issues a [JWT](./tokens.md), and, when the IdP provides git tokens, creates a dynamic [git credential](./credential-helpers.md).
+* Identity decodes the state to find the IdP, has the IdP exchange the code for the user's profile, applies the onboarding rules, creates or updates the user record, issues a [JWT](./tokens.md), and, when the IdP provides git tokens, creates a dynamic [git credential](./credentials.md).
 :::
 
 ### Onboarding rules

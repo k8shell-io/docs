@@ -91,9 +91,6 @@ rows:
   - - "\`extFiles\`"
     - map
     - "External files to mount into the workspace container."
-  - - "\`credentials\`"
-    - string
-    - "How the workspace uses the user's stored credentials: \`proxy\` keeps them out of the workspace, \`helpers\` gives them to the tools in it. Not available in custom blueprints. Default: \`provisioner.credentials\` of the installation. See [Workspaces and the Gateway](/architecture/gateway/workspaces)."
   - - "\`enableApps\`"
     - bool
     - "Enable in-workspace app management. Default: \`false\`."

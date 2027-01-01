@@ -9,33 +9,9 @@ see_also:
 
 # Workspaces and the Gateway
 
-Whether a workspace uses the [Gateway](index.md) is decided by its `credentials` setting:
+Every workspace uses its user's stored credentials through the [Gateway](index.md). It never holds a credential itself: only its own access token, which can't read one. How the requests get to the Gateway depends on the cluster's network and on where the workspace runs.
 
-<StandardInlineTable data={`
-columns:
-  - header: Setting
-    width: 120px
-  - header: Tools in the workspace
-  - header: What the workspace holds
-rows:
-  - - "\`proxy\`"
-    - "Their requests go through the Gateway, which adds the credential."
-    - "Its access token, which can't read a credential."
-  - - "\`helpers\`"
-    - "Get the credential from a [credential helper](/architecture/identity/credential-helpers) and connect to the service themselves."
-    - "Its access token, which can read the user's credentials."
-`} />
-
-The setting comes from, in order:
-
-- **A policy**: the obligation [`patch:/credentials`](/architecture/authz/domain-workspace#keep-credentials-out-of-workspaces), whatever the blueprint says;
-- **The platform blueprint**: its field [`credentials`](/architecture/provisioner/blueprint#platform-blueprint-fields); a `.k8shell` file can't set it;
-- **The installation**: the chart value [`provisioner.credentials`](/configuration/helm-charts/service-values#provisioner);
-- **The default**: `proxy`, or `helpers` for workspaces that can't use the Gateway: those in a user's [cluster](/architecture/clusters/workspaces), and all of them when the Gateway isn't installed.
-
-A workspace that can't use the Gateway but gets `proxy` from one of the first three runs without the stored credentials, and the provisioning log says so.
-
-A workspace keeps the setting it was created with, also when it is stopped and started.
+A workspace created before the Gateway runs without the stored credentials from its next start, and the provisioning log says so. Create it again to use them.
 
 ## With Cilium
 
@@ -77,7 +53,7 @@ columns:
   - header: Without Cilium
     width: 170px
 rows:
-  - - "git over HTTPS"
+  - - "git over HTTPS, with Git LFS"
     - "Yes"
     - "Yes"
   - - "Docker / Podman in the sidecar"
@@ -101,6 +77,24 @@ rows:
 - **With Cilium**: the context has the cluster's own address, which Cilium redirects as above. The token in it, `k8shell-cluster:<id>`, is only a name. A new cluster is redirected within about 20 seconds.
 - **Without Cilium**: the context leads to `k8shelld`, `https://127.0.0.1:2823/k8shell/clusters/<id>`, which forwards the requests. Its token is accepted only there and only until the workspace restarts. The address works in the workspace itself, not in containers started in it.
 
+## Workspaces in users' clusters
+
+A workspace can also run [in a user's cluster](/architecture/clusters/workspaces). Its pod address means nothing to the Gateway, so it proves itself with a token that only its own cluster can confirm:
+
+:::NumberedList
+* **Token.** Kubernetes gives the pod a service account token for the audience `k8shell-gateway`. It is valid for 10 minutes, is renewed by itself and ends with the pod. Only root can read it, which is how `k8shelld` runs.
+* **Request.** `k8shelld` sends the workspace's requests to the path `/credentials/` of the installation's public address, [`apiServerURL`](/configuration/clusters/workspaces), with the token and the cluster's ID.
+* **Check.** The Provisioner asks the cluster's API server whether the token is valid, and looks up the workspace of its pod. The Gateway keeps the answer for up to a minute.
+* **Service.** The Gateway goes on as for any other workspace, with the cluster's owner as the user.
+:::
+
+- **git**, with Git LFS, goes through `k8shelld` on `http://127.0.0.1:2823`; repositories keep their `https://` addresses.
+- **`kbox cluster use`** works as [without Cilium](#users-clusters).
+- **Registry, Kubernetes and HTTP credentials** aren't used there.
+- **Access tokens** are refused on that path, so a copied one is useless.
+- **Users with `sudo`** can read the pod's token. A copy works from elsewhere too, for the same requests, for up to 10 minutes, or a minute after the pod is gone.
+- **Cluster not reachable**: when the Provisioner can't reach the cluster, its workspaces' requests are refused until it can.
+
 ## Limits
 
 - **Use is not prevented.** A program in the workspace can do with a credential what the user could; give the credential only the rights the work needs.
@@ -108,8 +102,7 @@ rows:
 - **Users' clusters.** The workspace has admin rights there, so it can create a lasting credential for the cluster.
 - **Internet access.** The Gateway makes the connections, so the workspace reaches the credentials' hosts, for what the credentials cover, even when its internet access is `deny`.
 - **Echoed credentials.** An API that repeats the request's headers in its answer shows the credential to the workspace.
-- **kbox.** `kbox passwd`, `kbox credentials` and `kbox cluster kubeconfig` are refused, as they would give the workspace a credential.
-- **Git.** Only HTTPS addresses are covered, not SSH ones, and Git LFS gets no credential.
+- **Git.** Only HTTPS addresses are covered, not SSH ones.
 
 With Cilium also:
 

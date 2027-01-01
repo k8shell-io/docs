@@ -62,8 +62,9 @@ It can be stopped, which deletes its pod and keeps the release and its volumes, 
 - **The workspace's certificate.** cert-manager issues it in the k8shell cluster, in the organization's namespace, owned by the cluster's `TenantControlPlane`, so it goes with the cluster. The Provisioner copies its Secret into the workspace's namespace in the cluster; the workload's pods or the release mount the copy.
 - **The image pull secret,** so that the workers pull the workspace's images from the installation's registry.
 - **The workspace user's UID and GID 50000.** The cluster's nodes are Sysbox containers, which map only IDs 0 to 65535.
+- **A token for the [Gateway](/architecture/gateway/workspaces#workspaces-in-users-clusters),** mounted into the workspace's container, which proves which pod it is.
 
-`k8shelld` in the cluster reaches the API Server for the user's git credentials, profile and sessions at `workspaces.apiServerURL`, the installation's address as the workers see it, not at the API Server's in-cluster name. See [Workspaces in clusters](/configuration/clusters/workspaces).
+`k8shelld` in the cluster reaches the API Server and the Gateway at `workspaces.apiServerURL`, the installation's address as the workers see it, not at their in-cluster names. The user's stored credentials stay outside the cluster. See [Workspaces in clusters](/configuration/clusters/workspaces).
 
 ## Finding workspaces
 

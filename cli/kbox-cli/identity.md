@@ -1,9 +1,9 @@
 ---
-sidebar_label: Identity and Credentials
+sidebar_label: Identity
 sidebar_position: 5
 ---
 
-# Identity and Credentials
+# Identity
 
 ## kbox identity
 
@@ -25,19 +25,7 @@ kbox user name     # print just the username
 kbox user email    # print just the email address
 ```
 
-The `name` and `email` subcommands are used by the [init bootstrap](/architecture/workspace/init-bootstrap) to configure Git credentials automatically.
-
-## kbox credentials
-
-`kbox credentials` retrieves credentials for use with Docker and Git credential helpers. It proxies the request to the API Server via the Internal API (`GET /creds`), which returns short-lived credentials scoped to the current user and workspace.
-
-```
-kbox credentials
-```
-
-:::note
-`kbox credentials` requires the API Server to be enabled in the deployment. When the API Server is not available, this command is not functional. It is refused in workspaces that keep credentials out, which is the default; see [Workspaces and the Gateway](/architecture/gateway/workspaces).
-:::
+The `name` and `email` subcommands are used by the [init bootstrap](/architecture/workspace/init-bootstrap) to set git's user name and email.
 
 ## kbox last
 

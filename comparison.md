@@ -616,8 +616,8 @@ early access.
 ⁴ Coder's agent firewall, on the Premium and AI tiers, is being replaced by sandboxed agents.
 
 ⁵ The gateway covers git, container registries and the Kubernetes API, and with Cilium any HTTPS API
-(bearer token, basic authentication or a custom header). Workspaces in users' own clusters have no
-gateway and use credential helpers, whose credentials the workspace's processes can see.
+(bearer token, basic authentication or a custom header). In workspaces in users' own
+clusters it covers git and the users' clusters.
 
 ⁶ Coder's AI Gateway keeps the LLM keys and records prompts and tool calls, not terminal sessions.
 

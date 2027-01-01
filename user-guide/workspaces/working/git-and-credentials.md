@@ -4,15 +4,15 @@ title: Git and Credentials
 see_also:
   - label: Credential Gateway
     href: /architecture/gateway/
-  - label: Credential Helpers
-    href: /architecture/identity/credential-helpers
+  - label: Credentials
+    href: /architecture/identity/credentials
   - label: Tokens
     href: /architecture/identity/tokens
 ---
 
 # Git and Credentials
 
-`git`, `docker` and `kubectl` in a workspace use passwords and tokens that you keep in k8shell. You add the credentials once, in the Console, and every workspace you start uses them. The workspace never gets them: its requests go through k8shell, which adds the credential on the way. So no program in the workspace, an AI agent for example, can read them. Some workspaces work differently; see [Workspaces with credential helpers](#workspaces-with-credential-helpers).
+`git`, `docker` and `kubectl` in a workspace use passwords and tokens that you keep in k8shell. You add the credentials once, in the Console, and every workspace you start uses them. The workspace never gets them: its requests go through k8shell, which adds the credential on the way. So no program in the workspace, an AI agent for example, can read them.
 
 ## Credentials in the Console
 
@@ -50,8 +50,6 @@ rows:
     - "**Authentication**: **Bearer token**, **Username and password** or **Custom header**. **URL**: an \`https://\` address; the credential is used for it and everything below it. **Username** or **Header name**, for example \`X-Api-Key\`. **Secret**: the token, password or value of the header."
     - "Any program that calls the address."
 `} />
-
-Enter the **URL** of a Git or Registry credential exactly as in the table. Workspaces with credential helpers match it exactly, so `https://github.com/` or `github.com` doesn't match what git asks for.
 
 Select a credential to edit it. Its form is titled **Edit git credential**, for example. Leave **Secret** empty to keep the stored one. Select the checkboxes of several credentials for **Activate credentials**, **Deactivate credentials** and **Delete credentials**. An inactive credential is kept but not used.
 
@@ -115,7 +113,7 @@ With a Kubernetes credential for a namespace, `kubectl` acts there as the servic
 kubectl get pods
 ```
 
-The service account and its permissions are created by an administrator; see [Kubernetes credentials](/architecture/identity/credential-helpers#kubernetes-credentials). The workspace's namespace is in the **Namespace** column of the [workspace list](/user-guide/workspaces/#the-list).
+The service account and its permissions are created by an administrator; see [Kubernetes credentials](/architecture/identity/credentials#kubernetes-credentials). The workspace's namespace is in the **Namespace** column of the [workspace list](/user-guide/workspaces/#the-list).
 
 To use your own kubeconfig for another cluster, keep it under another name and select it with `KUBECONFIG`, so it doesn't collide with the file k8shell writes:
 
@@ -185,40 +183,49 @@ rows:
 
 Then start `claude`. Don't use `/login` in the workspace: it stores a login there, where every program can read it.
 
+#### Other tools
+
+<StandardInlineTable data={`
+columns:
+  - header: Tool
+    width: 180px
+  - header: HTTP credential
+  - header: In the workspace
+rows:
+  - - "GitLab CLI, \`glab\`"
+    - "Custom header \`PRIVATE-TOKEN\`, for \`https://gitlab.com/api\` or the same path on your own GitLab"
+    - "\`export GITLAB_TOKEN=placeholder\`, and \`GITLAB_HOST\` for your own GitLab"
+  - - "\`npm\`"
+    - "Bearer token, for the registry, such as \`https://registry.npmjs.org\`"
+    - "Nothing to install packages. To publish: \`npm config set //registry.npmjs.org/:_authToken placeholder\`"
+  - - "\`pip\`"
+    - "Basic, for the address of the package index"
+    - "\`--index-url\` or \`PIP_INDEX_URL\`, without a login in the address"
+  - - "Terraform, private modules"
+    - "Bearer token, for the registry's host"
+    - "Nothing"
+  - - "Terraform, state in the \`http\` backend"
+    - "Basic, for the address of the state"
+    - "Nothing"
+`} />
+
+Commands that ask whether you are signed in, such as `glab auth status`, may say no although the tool works. `glab auth login` accepts the placeholder too.
+
+#### Tools that sign their requests
+
+The AWS CLI never sends its secret key. It signs each request with it, so there is no token to replace, and an HTTP credential for an AWS address breaks its requests. The same goes for Terraform's AWS provider and its `s3` backend. These tools need a real key in the workspace, where every program can read it: use a temporary one with only the rights you need.
+
 ### When it doesn't work
 
 If the API answers that you aren't signed in, no active credential covers the address, or your workspace was created before your installation supported HTTP credentials; create it again.
 
 ## What to know
 
-- **git**: use `https://` addresses. Git LFS gets no credential.
+- **git**: use `https://` addresses. Git LFS works too, when the image has `git-lfs`.
 - **docker**: `docker login` isn't needed, and it would leave the password in the workspace.
+- **Your own clusters**: in a workspace there, `git` and `kbox cluster use` work as described; registry, Kubernetes and HTTP credentials aren't used.
 - **Other tools**: those that need a token of their own, such as `gh`, get [an HTTP credential and a placeholder](#programs-that-insist-on-a-token).
-- **kbox**: `kbox passwd`, `kbox credentials` and `kbox cluster kubeconfig` are refused, as they would give the workspace a credential.
+- **Your k8shell password**: change it in the Console; see [Changing your password](/user-guide/workspaces/connecting/authentication#changing-your-password).
+- **Older workspaces**: one created before your installation kept credentials out of workspaces runs without them; create it again.
 
 The details are in [Workspaces and the Gateway](/architecture/gateway/workspaces).
-
-## Workspaces with credential helpers
-
-An administrator can set up a blueprint so that its workspaces get the credentials: `git`, `docker` and `kubectl` then ask k8shell for them when they need them. Workspaces in your own clusters work this way too.
-
-The commands above work the same, with these differences:
-
-- **Any program** in the workspace can get the credentials.
-- **kubectl** uses only the credential for the workspace's own namespace.
-- **HTTP** credentials aren't used.
-- **docker login** reports success, but doesn't keep what you entered.
-- **kbox cluster kubeconfig** works.
-
-### The git proxy
-
-In these workspaces, you can send git through the proxy yourself, so that `git` doesn't get the token. Use the namespace k8shell runs in, which your administrator knows:
-
-```bash
-# send all GitHub traffic through the git proxy (namespace k8shell here)
-git config --global \
-  url."http://api-server.k8shell:9101/git/github.com/".insteadOf \
-  "https://github.com/"
-```
-
-When git asks, enter any user name and, as the password, an access token with the scope `git:fetch`, and `git:push` to push. The proxy accepts requests only from your own running workspaces. See [Git proxy](/architecture/api-server/access#git-proxy).

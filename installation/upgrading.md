@@ -20,7 +20,13 @@ Keep the SSH Proxy's host key, the JWT signing key and the database and NATS pas
 ## From 26.11.3
 
 - **Roles for creating workspaces.** Creating a workspace needs a role for where and how it runs: `local-standalone` or `local-inject` in the k8shell cluster, `cluster-standalone` or `cluster-inject` in a user's cluster. The chart creates the roles, but existing users don't get them and there is no migration: give them to your users, and add them to your onboarding rules, so that users can go on creating workspaces. `developer` no longer allows anything, and `clusters` no longer allows workspaces in clusters; remove them where they're not needed. Administrators need none of the new roles. The administrator in the chart's default `identity.users` has only the role `admin`.
-- **Credentials stay out of workspaces.** The new [Gateway](/architecture/gateway/) adds the users' stored credentials to the requests of new workspaces, which don't get them any more. git, Docker and Kubernetes clients work as before; tools that read the credentials themselves don't, nor does `kbox cluster kubeconfig` in a workspace. Set `credentials: helpers` in the blueprints that need the old way, or `provisioner.credentials: helpers` for all. Existing workspaces and those in users' clusters keep the helpers.
+- **Credentials stay out of workspaces.** The new [Gateway](/architecture/gateway/) adds the users' stored credentials to the workspaces' requests, and workspaces don't get them any more. The credential helpers are removed. git, Docker and Kubernetes clients work as before; tools that read the credentials themselves don't.
+  - **Existing workspaces** run without the stored credentials from their next start. Create them again to use them.
+  - **Removed from `kbox`:** `kbox passwd`, and `passwd` with it, `kbox credentials` and `kbox cluster kubeconfig`. Users change their password in the Console, and use their clusters with `kbox cluster use`.
+  - **Init scripts:** remove `credential.helper k8shell` from git's configuration where a script sets it.
+  - **Workspaces in users' clusters** use the Gateway at the path `/credentials/` of your installation's address; check that [your ingress](/configuration/clusters/workspaces#the-path-to-the-gateway) allows long uploads there.
+  - **API:** `GET /me/credentials/{service_name}` and the same call under `/users/{username}` are removed, as they returned the stored secret. The Go SDK's `ResolveUserCredential` is removed with them.
+  - **Values:** `provisioner.saToken.cacheTokens` is accepted but does nothing; remove it.
 - **Own authorization policies.** With `authz.policiesConfigMap`, add the packages `registry`, `kubernetes` and `http` from the chart's default policies, or the Gateway refuses these requests.
 
 ## From 26.11.2 to 26.11.3

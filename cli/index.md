@@ -22,7 +22,7 @@ k8shell has two command-line tools: one inside every workspace, one on your mach
 - **[Status and info](/cli/kbox-cli/status):** the workspace's state, resources and uptime.
 - **[Sessions](/cli/kbox-cli/sessions):** detach from a shell session and attach to it again.
 - **[Lifecycle](/cli/kbox-cli/lifecycle):** the workspace's logs, shutting it down.
-- **[Identity](/cli/kbox-cli/identity):** who you are, your recent sign-ins, git credentials.
+- **[Identity](/cli/kbox-cli/identity):** who you are and your recent sign-ins.
 - **[Apps](/cli/kbox-cli/apps):** install, start and stop apps in the workspace.
 - **[Clusters](/cli/kbox-cli/clusters):** create your clusters and use them with kubectl.
 

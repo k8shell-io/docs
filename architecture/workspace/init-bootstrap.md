@@ -75,7 +75,6 @@ initScripts:
     script: |
       git config --global user.name "$(kbox user name)"
       git config --global user.email "$(kbox user email)"
-      git config --global credential.helper "k8shell"
 
   - name: clone-repo
     script: |

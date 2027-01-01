@@ -87,11 +87,11 @@ A JWT is the main input to authorization. When the API Server or SSH Proxy recei
 
 ## Personal access token (PAT)
 
-PATs are opaque tokens, starting with `k8sh_`, for scripts, the CLI, and git. Users create them in the Console or through the API. A PAT always belongs to a user: it acts on that user's behalf and is subject to the same policies as the user's JWT. Each PAT has a name, a list of scopes, and an optional expiry; without an expiry it is valid until revoked.
+PATs are opaque tokens, starting with `k8sh_`, for scripts and the CLI. Users create them in the Console or through the API. A PAT always belongs to a user: it acts on that user's behalf and is subject to the same policies as the user's JWT. Each PAT has a name, a list of scopes, and an optional expiry; without an expiry it is valid until revoked.
 
 Identity stores only a SHA-256 hash of the token, so the token is shown once, when it is created. It also records when the token was last used. Expired tokens are deleted after a retention period.
 
-The API Server accepts a PAT as a bearer token, and its git proxy also accepts it as the password of HTTP Basic authentication. See [Authentication](/architecture/api-server/authentication#api-clients).
+The API Server accepts a PAT as a bearer token. See [Authentication](/architecture/api-server/authentication#api-clients).
 
 ### Scopes
 
@@ -163,7 +163,7 @@ rows:
     - "Publish platform announcements: \`announcement:write\`"
     - "—"
   - - "\`git\`"
-    - "Use git with the user's stored git credentials, through the Gateway or the API Server's git proxy. The token itself is never returned: \`git:fetch\`, \`git:push\`"
+    - "Use git with the user's stored git credentials, through the Gateway. They are never returned: \`git:fetch\`, \`git:push\`"
     - "\`git:*\`"
   - - "\`registry\`"
     - "Pull and push images with the user's stored registry credentials, through the Gateway. They are never returned: \`registry:pull\`, \`registry:push\`"

@@ -55,11 +55,9 @@ A Console session ends after a period of inactivity, and after at most 7 days in
 
 Workspaces use their user's credentials for git, container registries, Kubernetes and other HTTPS APIs without getting them. Their requests go through the [Gateway](../gateway/), which checks the policy and adds the credential outside the workspace. Programs in the workspace, AI agents included, can use the credentials, but not read them or take them away.
 
-Where a tool must have the credential itself, a blueprint can switch to credential helpers: git, Docker and kubectl then retrieve credentials on demand, and nothing is written to disk. A policy can rule this out. See [Workspaces and the Gateway](../gateway/workspaces.md).
+The workspace's own token is a personal access token that k8shell creates when the workspace starts and deletes when it stops. It is in the workspace's environment, and its scopes cover what the workspace needs: the user's profile, sessions and clusters, and the use of the credentials through the Gateway, but not the credentials themselves.
 
-The workspace's own token is a personal access token that k8shell creates when the workspace starts and deletes when it stops. It is in the workspace's environment, and its scopes cover what the workspace needs: the user's profile and sessions, and either only the use of the credentials through the Gateway or, with the helpers, the credentials.
-
-For more details, see [Credentials](/architecture/workspace/access#credentials).
+For more details, see [Workspaces and the Gateway](../gateway/workspaces.md).
 
 For SSH authentication to external hosts, k8shell supports standard SSH agent forwarding (`ssh -A`). When enabled, signing requests are forwarded back to the agent on the client machine — the private key never leaves the client.
 

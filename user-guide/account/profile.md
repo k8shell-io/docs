@@ -82,7 +82,7 @@ The column on the right shows what your roles give you: the **Blueprints they ma
 
 ![The Security tab](./img/profile-security.light.webp "The Security tab with the Password and Password lockout sections")
 
-**Password** changes the password you sign in with to the Console and over SSH. Enter your **Current password** and a **New password** of at least 8 characters, and select **Set password**. In a workspace, `passwd` does the same; see [Changing your password](/user-guide/workspaces/connecting/authentication#changing-your-password).
+**Password** changes the password you sign in with to the Console and over SSH. Enter your **Current password** and a **New password** of at least 8 characters, and select **Set password**.
 
 - A wrong **Current password** counts as a failed sign-in, toward the lockout below.
 - With sudo rights, you can leave **Current password** empty. That also sets a first password for an account that has none.

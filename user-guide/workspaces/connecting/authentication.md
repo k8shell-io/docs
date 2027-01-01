@@ -90,21 +90,9 @@ It's the same password you sign in to the Console with. After 5 wrong passwords 
 
 ### Changing your password
 
-In a workspace, run `passwd`, or `kbox passwd`, which is the same command. It asks for your current password, then the new one twice:
+Change your password in the Console: open **Profile** in the user menu, select the **Security** tab, enter your **Current password** and a **New password** of at least 8 characters, and select **Set password**. See [The Security tab](/user-guide/account/profile#the-security-tab).
 
-```bash
-passwd
-# Current password:
-# New password:
-# Retype new password:
-# passwd: password updated successfully
-```
-
-The password changes for your k8shell account, not only in this workspace. It must have at least 8 characters.
-
-With sudo rights, `sudo kbox passwd` doesn't ask for the current password, so it also sets a first password for an account that has none.
-
-You can also change your password in the Console: open **Profile** in the user menu, select the **Security** tab, enter your **Current password** and a **New password**, and select **Set password**.
+It can't be changed from a workspace.
 
 ## First sign-in over SSH
 

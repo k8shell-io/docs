@@ -14,10 +14,7 @@ Workspace access covers how tools in the workspace authenticate to other service
 
 ## Credentials
 
-Users store their credentials for git, container registries, Kubernetes and other HTTPS APIs once, and tools in all their workspaces use them. No long-lived secret is stored in a workspace. There are two ways, chosen by the `credentials` setting of the blueprint:
-
-- **`proxy`**, the default: requests go through the [Gateway](/architecture/gateway/), which adds the credentials. Programs in the workspace can use but not read them. See [Workspaces and the Gateway](/architecture/gateway/workspaces).
-- **`helpers`**: `k8shelld` configures credential helpers at startup, which give git, Docker, Podman and Kubernetes clients the credentials on demand. See [Credential Helpers](/architecture/identity/credential-helpers).
+Users store their credentials for git, container registries, Kubernetes and other HTTPS APIs once, and tools in all their workspaces use them. No credential is stored in a workspace: requests go through the [Gateway](/architecture/gateway/), which adds the credentials. Programs in the workspace can use but not read them. See [Workspaces and the Gateway](/architecture/gateway/workspaces).
 
 Users onboarded through GitHub get a git credential automatically. For Kubernetes, an administrator creates a service account and its RBAC, and the user adds a credential that names it; the service account is not mounted into the pod.
 
