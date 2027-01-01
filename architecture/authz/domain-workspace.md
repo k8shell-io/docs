@@ -355,7 +355,7 @@ rows:
 
 ### `cluster:read`, `cluster:kubeconfig`, `cluster:proxy`, `cluster:delete`
 
-<CallerBadge services="API Server" />
+<CallerBadge services="API Server, Gateway" />
 
 Decide access to an existing cluster. `resource.attributes.organization` holds the cluster's organization. No context and no obligations.
 
@@ -368,7 +368,7 @@ rows:
   - - "\`cluster:read\`"
     - "Seeing the cluster, its nodes, Ingresses and add-ons."
   - - "\`cluster:kubeconfig\`"
-    - "Getting the cluster's admin kubeconfig, that is, using the cluster."
+    - "Using the cluster: getting its admin kubeconfig, or sending requests through the [Gateway](/architecture/gateway/#users-clusters), which adds the credential."
   - - "\`cluster:proxy\`"
     - "Opening the cluster's Ingresses in the browser through the API Server."
   - - "\`cluster:delete\`"

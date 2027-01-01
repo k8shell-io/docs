@@ -38,6 +38,10 @@ Pulls and pushes for the registries, or the paths in them, that a registry crede
 
 Requests to the API of the cluster k8shell runs in. The Gateway sends each one with a short-lived token of the service account named in the user's credential for that namespace, and the RBAC of the service account decides what it may do. `exec`, `port-forward`, `logs -f` and `--watch` work too. The policy sees `kubernetes:proxy` with the namespace.
 
+## Users' clusters
+
+Requests to the API of the user's own [clusters](/architecture/clusters/). No stored credential is needed: the Gateway gets the cluster's admin kubeconfig from the Provisioner and uses it itself. Only the cluster's owner can use this. The policy sees `cluster:kubeconfig` with the cluster.
+
 ## HTTPS APIs
 
 An HTTP credential is for any HTTPS API. It covers an address and everything below it, for example `https://api.example.com/v1`. The Gateway adds it in one of three ways:
@@ -46,7 +50,7 @@ An HTTP credential is for any HTTPS API. It covers an address and everything bel
 - **Username and password**: HTTP Basic authentication.
 - **Custom header**: a header with the name you choose, for example `X-Api-Key`.
 
-It replaces that one header and leaves the rest of the request as the program sent it. Cookies are removed from the answer, because a session started with the credential would work without it. When several credentials cover a request, the one with the longest path is used; git and registry credentials come first.
+It replaces that one header, whatever the program put there, and leaves the rest of the request as the program sent it. So a program that insists on a token can be given [a placeholder](/user-guide/workspaces/working/git-and-credentials#programs-that-insist-on-a-token). Cookies are removed from the answer, because a session started with the credential would work without it. When several credentials cover a request, the one with the longest path is used; git and registry credentials come first.
 
 Paths are compared in one normalized form. A path with empty, `.` or `..` segments, in any encoding, never gets a credential, since servers read such paths differently. The policy sees `http:request` with the host, the path and the method; see [HTTP](/architecture/authz/domain-workspace#http).
 

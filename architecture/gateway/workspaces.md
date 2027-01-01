@@ -44,7 +44,7 @@ On a cluster with Cilium, the chart value [`gateway.redirect.enabled`](/configur
 ![Redirect with Cilium](diagram:drawings/gateway-redirect.diagram.yaml)
 
 :::NumberedList
-* **Policy.** The Provisioner gives each workspace a Cilium network policy with the hosts the user has credentials for. It follows the user's credentials within about 20 seconds.
+* **Policy.** The Provisioner gives each workspace a Cilium network policy with the hosts the user has credentials for and the user's clusters. It follows changes within about 20 seconds.
 * **Connection.** A program connects to the service. Cilium knows from the DNS answers which addresses belong to the hosts in the policy. A program that uses a fixed address without asking DNS gets no credential.
 * **Redirect.** Connections to these hosts go to Envoy, the proxy in Cilium. All others go out directly, as the [network policy](/architecture/workspace/access#network-policy) allows.
 * **Tunnel.** Envoy passes the connection to the Gateway, still encrypted, with the pod's address, the address the program connected to and a secret only the two share. The Gateway accepts tunnels only from Cilium's node addresses with this secret, so a workspace can't pretend to be another one.
@@ -94,22 +94,31 @@ rows:
     - "No"
 `} />
 
+## Users' clusters
+
+`kbox cluster use` adds a context for the user's [cluster](/architecture/clusters/). Its requests go through the Gateway, which adds the cluster's admin credential.
+
+- **With Cilium**: the context has the cluster's own address, which Cilium redirects as above. The token in it, `k8shell-cluster:<id>`, is only a name. A new cluster is redirected within about 20 seconds.
+- **Without Cilium**: the context leads to `k8shelld`, `https://127.0.0.1:2823/k8shell/clusters/<id>`, which forwards the requests. Its token is accepted only there and only until the workspace restarts. The address works in the workspace itself, not in containers started in it.
+
 ## Limits
 
 - **Use is not prevented.** A program in the workspace can do with a credential what the user could; give the credential only the rights the work needs.
 - **Kubernetes roles.** A service account that may read Secrets or create tokens, as with the built-in role `edit`, lets the workspace read those; use a narrower role.
+- **Users' clusters.** The workspace has admin rights there, so it can create a lasting credential for the cluster.
 - **Internet access.** The Gateway makes the connections, so the workspace reaches the credentials' hosts, for what the credentials cover, even when its internet access is `deny`.
 - **Echoed credentials.** An API that repeats the request's headers in its answer shows the credential to the workspace.
-- **Tokens in tools.** Tools that insist on a token of their own, such as `gh`, get none.
-- **kbox.** `kbox passwd`, `kbox credentials` and `kbox cluster kubeconfig` and `use` are refused, as they would give the workspace a credential.
+- **kbox.** `kbox passwd`, `kbox credentials` and `kbox cluster kubeconfig` are refused, as they would give the workspace a credential.
 - **Git.** Only HTTPS addresses are covered, not SSH ones, and Git LFS gets no credential.
 
 With Cilium also:
 
+- **Own kubeconfigs.** A kubeconfig for a user's cluster with the cluster's own certificate authority doesn't work, as the Gateway answers. Use `kbox cluster use`; a user with a token made in the cluster can be added to its context.
 - **Own certificate lists.** A program that doesn't use the system's certificates must be told about the Gateway's authority, `/run/k8shell-ca/bundle.pem` in containers. Node.js, Python's `requests` and OpenSSL are set up. In image builds based on Fedora or RHEL, set `CURL_CA_BUNDLE` to that file.
 - **Domain allowlists.** When an allowed domain shares its address with a credential's host that isn't on the list, connections to the allowed domain can be refused; add both to the list.
 - **Cilium restarts.** While the Cilium agent of a node restarts, new connections to redirected hosts fail there for a few seconds.
 
 Without Cilium also:
 
+- **Tokens in tools.** Tools that need a token of their own, such as `gh`, get none. With Cilium, an HTTP credential and [a placeholder](/user-guide/workspaces/working/git-and-credentials#programs-that-insist-on-a-token) work.
 - **Builds.** A build step that contacts a registry with a credential itself, for example with `curl`, doesn't trust `k8shelld`'s certificate.
