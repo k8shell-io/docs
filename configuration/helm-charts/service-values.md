@@ -161,7 +161,7 @@ rows:
 
 #### identity.kubernetes
 
-Kubernetes service account tokens for workspaces. See [Kubernetes credentials](/architecture/identity/credential-helpers#kubernetes-credentials).
+Kubernetes service account tokens for the users' Kubernetes credentials. See [Kubernetes credentials](/architecture/identity/credentials#kubernetes-credentials).
 
 <StandardInlineTable data={`
 columns:
@@ -461,8 +461,6 @@ rows:
     - "ConfigMaps with additional blueprint files, mounted next to the defaults. With \`idpGithub.enabled\`, the ConfigMap \`git-blueprints\` is added. File names and blueprint names must be unique across all of them. Default: \`[]\`"
   - - "\`defaultCustomBlueprint\`"
     - "The blueprint used when a git repository defines no custom blueprint. Empty: \`git-dev\` with \`idpGithub.enabled\`, otherwise \`base\`. Default: empty"
-  - - "\`credentials\`"
-    - "How workspaces use their user's stored credentials when the blueprint doesn't say: \`proxy\` keeps them out of the workspace, \`helpers\` gives them to the tools in it. Empty: \`proxy\`, and \`helpers\` where the [Gateway](#gateway) can't be used. Applies to new workspaces. See [Workspaces and the Gateway](/architecture/gateway/workspaces). Default: empty"
   - - "\`injectNamespaces\`"
     - "Namespaces where workspaces may be injected into existing workloads. Each listed namespace gets a Role; \`*\` allows every namespace, with a ClusterRole. Empty: injection is off. See [Workload Injection](/architecture/provisioner/workload-injection). Default: not set"
   - - "\`injectDevrun.enabled\`"
@@ -639,7 +637,7 @@ rows:
 
 #### provisioner.saToken
 
-The Kubernetes credential helper in workspaces. See [Kubernetes credentials](/architecture/identity/credential-helpers#kubernetes-credentials).
+[Kubernetes credentials](/architecture/identity/credentials#kubernetes-credentials) in workspaces.
 
 <StandardInlineTable data={`
 columns:
@@ -648,9 +646,7 @@ columns:
   - header: Description
 rows:
   - - "\`enabled\`"
-    - "Turn on the credential helper, which gets service account tokens from Identity. Default: \`true\`"
-  - - "\`cacheTokens\`"
-    - "Cache the tokens to save calls. Default: \`false\`"
+    - "Set up \`kubectl\` in new workspaces for the user's Kubernetes credentials. Default: \`true\`"
 `} />
 
 #### provisioner.clusters
@@ -801,23 +797,13 @@ rows:
     - "The Console's origin, scheme and host, for example \`https://k8shell.example.com\`. A failed request to a workspace app redirects there, and its host name is the domain workspace apps are served under. Default: \`https://app.k8shell.dev\`"
 `} />
 
-#### apiServer.gitProxy
-
-The [git proxy](/architecture/api-server/access#git-proxy) connects only to public addresses unless you allow others.
-
-<StandardInlineTable data={`
-columns:
-  - header: Field
-    width: 260px
-  - header: Description
-rows:
-  - - "\`allowedCIDRs\`"
-    - "Internal networks of git servers it may connect to, for example \`[10.20.0.0/24]\`. Default: \`[]\`"
-`} />
-
 ### gateway
 
-The [Gateway](/architecture/gateway/) adds the users' stored credentials to the requests of their workspaces. It requires the API Server and NATS. Without it, workspaces use the credential helpers unless `credentials` says `proxy`.
+The [Gateway](/architecture/gateway/) adds the users' stored credentials to the requests of their workspaces. It is installed with the API Server and requires NATS.
+
+With [workspaces in users' clusters](/configuration/clusters/workspaces#the-path-to-the-gateway) turned on, the chart also adds an Ingress for them, the path `/credentials/` on the Console's host.
+
+The chart makes a key for the links of Git LFS transfers, in the Secret `gateway-links`, and keeps it across upgrades. A tool that only renders the chart, such as Argo CD, makes a new one with each sync; exclude the Secret from the sync, or running LFS transfers fail.
 
 <StandardInlineTable data={`
 columns:
@@ -825,8 +811,6 @@ columns:
     width: 260px
   - header: Description
 rows:
-  - - "\`enabled\`"
-    - "Install the Gateway. Default: \`true\`"
   - - "\`replicas\`"
     - "Number of pods. Default: \`1\`"
   - - "\`image.repository\`"
@@ -834,7 +818,7 @@ rows:
   - - "\`image.tag\`"
     - "Image tag. Default: the Gateway's version in this release"
   - - "\`git.allowedCIDRs\`"
-    - "Internal networks of git servers it may connect to, for example \`[10.20.0.0/24]\`. Default: \`[]\`"
+    - "Internal networks of git servers, and of the storage of their Git LFS files, it may connect to, for example \`[10.20.0.0/24]\`. Default: \`[]\`"
   - - "\`registry.allowedCIDRs\`"
     - "Internal networks of container registries it may connect to. Default: \`[]\`"
   - - "\`httpProxy.allowedCIDRs\`"

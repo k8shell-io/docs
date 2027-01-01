@@ -78,5 +78,5 @@ An agent works with the rights of the workspace's owner. Give it a [local user](
 - **Use of credentials:** an agent can do with a credential whatever the credential and the policy allow.
 - **Credential hosts:** they stay reachable through the Gateway even when internet access is off.
 - **Injected workspaces:** they share the pod and the network of their workload, so use a workspace of its own for an agent.
-- **Users' own clusters:** workspaces there have no Gateway, and their tools see the credentials.
+- **Users' own clusters:** workspaces there use the Gateway for git and clusters only, and their network is the owner's.
 - **GPUs:** they can't be used with Kata Containers.

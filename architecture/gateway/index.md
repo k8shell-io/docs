@@ -2,8 +2,8 @@
 sidebar_label: Gateway
 title: Credential Gateway
 see_also:
-  - label: "Credential Helpers"
-    href: /architecture/identity/credential-helpers
+  - label: "Credentials"
+    href: /architecture/identity/credentials
   - label: "Git and Credentials"
     href: /user-guide/workspaces/working/git-and-credentials
 ---
@@ -17,8 +17,8 @@ The diagram below shows what a request goes through.
 ![Gateway architecture](diagram:drawings/gateway-architecture.diagram.yaml)
 
 :::NumberedList
-* **Request.** A program in the workspace connects to the service, and the connection ends at the Gateway. [Workspaces and the Gateway](workspaces.md) describes the two ways it gets there.
-* **Workspace.** The Gateway asks the Provisioner which workspace has the pod address the request comes from. Only running workspaces of the user are accepted, so neither a copied token nor another pod can use the credentials.
+* **Request.** A program in the workspace connects to the service, and the connection ends at the Gateway. [Workspaces and the Gateway](workspaces.md) describes the ways it gets there.
+* **Workspace.** The Gateway asks the Provisioner which workspace has the pod address the request comes from. Only running workspaces of the user are accepted, so neither a copied token nor another pod can use the credentials. A workspace [in a user's cluster](workspaces.md#workspaces-in-users-clusters) is recognized by a token of its pod instead.
 * **Policy.** The [authorization policies](/architecture/authz/domain-workspace#git) decide on the repository, image, namespace or URL. The user must also have an active credential that covers it.
 * **Credential.** Identity returns the credential. A Kubernetes credential is a short-lived token. The Gateway keeps a credential in memory for up to a minute and stores nothing.
 * **Service.** The Gateway sends the request on and streams the answer back. It logs the user, the workspace, the target and the result, never the credential.
@@ -29,6 +29,13 @@ A credential that is removed, deactivated or changed stops being used within a m
 ## Git
 
 Requests of git over HTTPS, for the repositories a git credential covers. Only git's own protocol is forwarded, so the credential can't be used for the git server's API. The policy sees `git:fetch` or `git:push` with the repository.
+
+Git LFS works the same way: downloads need `git:fetch`, uploads and file locks `git:push`. An LFS server tells the client where to transfer each file, and its answer can hold a signed address or the credential itself. So the Gateway gives the workspace links to itself instead and carries the files:
+
+- **One transfer each.** A link works for one file of one repository, in the workspace that asked for it, for 24 hours.
+- **Checked every time.** Each transfer needs the permission and the credential again.
+- **Storage.** LFS servers can keep files on another host. One at an internal address must be allowed with `gateway.git.allowedCIDRs`, like the git server.
+- **Public repositories.** When the server refuses the credential for a download, the Gateway tries once without it.
 
 ## Container registries
 

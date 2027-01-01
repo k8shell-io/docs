@@ -183,9 +183,9 @@ rows:
 
 ### `git:fetch`, `git:push`
 
-<CallerBadge services="Gateway, API Server" />
+<CallerBadge services="Gateway" />
 
-Decide access to repositories with the user's git credentials, through the Gateway or the API Server's git proxy: `git:fetch` for clone, fetch and pull, `git:push` for push.
+Decide access to repositories with the user's git credentials, through the Gateway: `git:fetch` for clone, fetch and pull, `git:push` for push. They cover Git LFS too: `git:fetch` for downloading files, `git:push` for uploading and locking them.
 
 <StandardInlineTable data={`
 columns:
@@ -203,7 +203,7 @@ rows:
     - "The owner of that workspace. Set whenever \`context.workspace\` is."
 `} />
 
-The proxy only ever reaches repositories the user has a git credential for, whatever the policy answers; the policy can only narrow that further, for example deny push to some hosts.
+The Gateway only ever reaches repositories the user has a git credential for, whatever the policy answers; the policy can only narrow that further, for example deny push to some hosts.
 
 **Default policy:** allowed only from a workspace the user owns.
 
@@ -519,19 +519,6 @@ obligations["patch:/network/internet"] := "deny" if {
 ```
 
 The internet access can't be changed on a running workspace that got it this way. A workspace that already exists gets the rule when it is deleted and created again, not when it is stopped and started.
-
-### Keep credentials out of workspaces
-
-An obligation on `patch:/credentials` sets how new workspaces use the user's [stored credentials](/architecture/gateway/workspaces), whatever their blueprint says. This rule keeps them out of every workspace created from a blueprint in a git repository:
-
-```rego
-obligations["patch:/credentials"] := "proxy" if {
-    input.action == "workspace:provision"
-    input.context.source == "git"
-}
-```
-
-As with the internet access, a workspace that already exists gets the rule when it is deleted and created again.
 
 ### Limit an HTTP credential
 

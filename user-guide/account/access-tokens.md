@@ -10,7 +10,7 @@ see_also:
 
 # Access Tokens
 
-A personal access token lets a script or a tool act as you: call k8shell's API, or fetch and push through the git proxy. It starts with `k8sh_`. A token has your permissions, narrowed by the scopes you give it; it never has more. See [Personal access token (PAT)](/architecture/identity/tokens#personal-access-token-pat).
+A personal access token lets a script or a tool act as you: for example to call k8shell's API. It starts with `k8sh_`. A token has your permissions, narrowed by the scopes you give it; it never has more. See [Personal access token (PAT)](/architecture/identity/tokens#personal-access-token-pat).
 
 Open the user menu under your name and select **Access tokens**, or the **Access tokens** tab of your [profile](/user-guide/account/profile).
 
@@ -51,8 +51,6 @@ columns:
     width: 280px
   - header: Check
 rows:
-  - - "Use the git proxy"
-    - "\`git:fetch\`, and \`git:push\` to push"
   - - "Manage your workspaces from a script"
     - "\`workspace:*\` with **:self**"
   - - "Read your profile"
@@ -80,8 +78,6 @@ curl -H "Authorization: Bearer $K8SHELL_TOKEN" \
 
 A request fails if the token has expired or is inactive, or if no scope of the token covers it. See [API](/architecture/api-server/api) and [API clients](/architecture/api-server/authentication#api-clients).
 
-For git, the token is the password; see [The git proxy](/user-guide/workspaces/working/git-and-credentials#the-git-proxy).
-
 ## Changing a token
 
 Select a token to open **Edit token**. You can change its scopes and **Active**; select **Save**. The name and the expiry can't be changed. For a different expiry, create a new token.
@@ -96,7 +92,7 @@ Expired tokens disappear from the list about 6 hours after they expire.
 
 ## Tokens you didn't create
 
-- **Your workspaces' tokens** are named after the workspace, for example `hbenes-1ebebb2`, and never expire. k8shell creates one when the workspace starts and deletes it when the workspace stops. The workspace uses it to use your credentials and for `passwd`. If you revoke or change it, these stop working in that workspace until it starts again.
+- **Your workspaces' tokens** are named after the workspace, for example `hbenes-1ebebb2`, and never expire. k8shell creates one when the workspace starts and deletes it when the workspace stops. The workspace uses it to use your credentials and for `kbox`. If you revoke or change it, these stop working in that workspace until it starts again.
 - **Tokens named `OAuth-`** followed by random characters come from signing in from a command-line client. They expire after 24 hours by default.
 
 Your organization's administrators can see and revoke your tokens, but nobody can create a token for you. See [token:read, token:write, token:delete](/architecture/authz/domain-user#tokenread-tokenwrite-tokendelete).

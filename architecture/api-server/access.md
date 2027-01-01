@@ -77,9 +77,3 @@ rows:
     - "HTTP/1.1"
     - "Delivers server-sent events and chunked output to the browser as soon as the upstream writes them."
 `} />
-
-## Git proxy
-
-The API Server forwards git's smart HTTP protocol under `/git/<host>/<repository>` with the user's stored git credential, for git that is pointed at it by hand; see [The git proxy](/user-guide/workspaces/working/git-and-credentials#the-git-proxy). It follows the same rules as the [Gateway](/architecture/gateway/), which serves the workspaces that keep credentials out.
-
-It accepts requests only from the pod address of one of the token owner's running workspaces, so workspaces reach it through the API Server's Service inside the cluster, not through the Ingress. It refuses to connect to private, loopback and link-local addresses, except to the networks in [`apiServer.gitProxy.allowedCIDRs`](/configuration/helm-charts/service-values#apiservergitproxy).

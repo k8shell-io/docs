@@ -27,7 +27,6 @@ All endpoints except sign-in, the health check, versions and the OpenAPI descrip
 
 - **Session cookie**: the browser session the Console gets at sign-in.
 - **Bearer token**: `Authorization: Bearer <token>` with a [personal access token](/architecture/identity/tokens#personal-access-token-pat) (`k8sh_…`), limited by its scopes.
-- **Basic authentication**: for the git proxy only, with a personal access token as the password.
 
 What a caller may do is decided by the [authorization policies](/architecture/authz/policy-domains). See [Authentication](authentication.md) for the details.
 
@@ -92,15 +91,6 @@ rows:
   - - "announcements"
     - "\`/api/v1/announcements\`"
     - "Announcements shown to users."
-  - - "git"
-    - "\`/git\`"
-    - "The git proxy for workspaces, using the user's stored git credentials."
-  - - "registry"
-    - "\`/registry\`"
-    - "The registry proxy for workspaces, using the user's stored registry credentials."
-  - - "kubernetes"
-    - "\`/kubernetes\`"
-    - "The Kubernetes proxy for workspaces, using the user's stored Kubernetes credentials."
 `} />
 
 Lists of users, organizations, workspaces, blueprints, clusters, cluster plans, machines, sessions, announcements, audit records and threats can be searched: `POST <group>/_query` takes filters, sorting and paging, and `GET <group>/_schema` describes the fields that can be used.

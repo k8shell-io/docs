@@ -28,14 +28,12 @@ kubectl config use-context default
 ```
 
 :::note
-By default, workspaces [keep credentials out](/architecture/gateway/workspaces). The context then leads through k8shell, which adds the cluster's admin credentials to your requests; the workspace never gets them. If `kubectl` can't connect after the workspace was restarted, run `kbox cluster use` again.
+The context leads through k8shell, which adds the cluster's admin credentials to your requests; the workspace never gets them. If `kubectl` can't connect after the workspace was restarted, run `kbox cluster use` again.
 :::
 
 Your other contexts stay. `kbox cluster create --use` does the same right after creating a cluster, and `kbox cluster delete` removes the context again.
 
 The **Home** tab of the cluster's page shows the `kbox cluster use` command to copy.
-
-In a workspace whose blueprint has `credentials: helpers`, the context holds the cluster's admin credentials, and `kbox cluster kubeconfig lab -o lab.yaml` writes them to a file. Keep it private: anyone with it can do anything in the cluster.
 
 The API server's address, for example `https://tc-3f9a1c2b7e.workspaces-acme.svc:31600`, works only inside k8shell: from your workspaces, not from your computer. The worker nodes have no control plane of their own, so `kubectl get nodes` lists only the workers.
 

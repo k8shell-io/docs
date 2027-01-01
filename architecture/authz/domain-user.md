@@ -145,7 +145,7 @@ rows:
   - - "\`credentials\`"
     - "yes"
     - "yes"
-    - "Stored [credentials](/architecture/identity/credential-helpers), per credential type."
+    - "Stored [credentials](/architecture/identity/credentials), per credential type."
   - - "\`keys\`"
     - "yes"
     - "yes"

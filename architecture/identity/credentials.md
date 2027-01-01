@@ -7,34 +7,22 @@ see_also:
     href: /user-guide/workspaces/working/git-and-credentials
 ---
 
-# Credential Helpers
+# Credentials
 
-Identity stores the users' credentials for external services, such as git servers, container registries and the Kubernetes API. Workspaces use them in one of two ways: through the [Gateway](/architecture/gateway/), which keeps them out of the workspace and is the default, or through the credential helpers described here.
-
-With the credential helpers, a tool in the workspace that needs to authenticate calls a helper, which gets the credential from Identity. Secrets stay off the workspace filesystem and out of environment variables, but the tool, and anything else that runs in the workspace, can see the credential. Which way a workspace uses is its [`credentials` setting](/architecture/gateway/workspaces).
+Identity stores the users' credentials for external services, such as git servers, container registries and the Kubernetes API. Workspaces use them through the [Gateway](/architecture/gateway/), which adds them to the workspaces' requests and never hands them out.
 
 There are four types of credentials:
 
 - **Git**: tokens for git hosts. For GitHub users, a git credential is created automatically at onboarding; other git credentials are added by the user.
 - **Registry**: stored credentials for container registries, added by the user.
 - **Kubernetes**: short-lived tokens for a Kubernetes service account, always requested from the Kubernetes API when needed.
-- **HTTP**: a bearer token, a username and password or a header for any [HTTPS API](/architecture/gateway/#https-apis), added by the user. Only the Gateway uses them; no helper returns them.
+- **HTTP**: a bearer token, a username and password or a header for any [HTTPS API](/architecture/gateway/#https-apis), added by the user.
 
 Users add, update and remove their credentials in the Console or through the API. Each type has its own permissions (`user:read:credentials:<type>` and `user:write:credentials:<type>`), so a policy or a [personal access token](./tokens.md) can allow, for example, registry credentials but not git ones.
 
-## Workspace setup
-
-With `credentials: helpers`, when a workspace starts and the API Server is deployed, `k8shelld` configures the helpers for the workspace user:
-
-- **git**: sets `credential.helper` to the k8shell helper, and sets `user.name` and `user.email`;
-- **Docker / Podman**: when the [Podman sidecar](/architecture/workspace/podman-sidecar) is enabled, creates `~/.docker/config.json` with the k8shell credential store;
-- **kubectl**: when Kubernetes credentials are enabled, creates `~/.kube/config` with an exec plugin that asks k8shell for a token.
-
-An existing `~/.docker/config.json` is left unchanged; `~/.kube/config` is written again at every start.
-
 ## Credential resolution
 
-A helper inside the workspace calls `k8shelld`, which calls the API Server. The API Server calls Identity's `GetUserCredential` RPC with the username, the credential type, and the target, such as a registry or git URL or a Kubernetes namespace. Identity resolves the matching credential according to its source, records when it was used, and returns the secret.
+The Gateway calls Identity's `GetUserCredential` RPC with the username, the credential type, and the target, such as a registry or git URL or a Kubernetes namespace. Identity resolves the matching credential according to its source, records when it was used, and returns the secret.
 
 ## Credential record
 
@@ -80,7 +68,7 @@ A Kubernetes credential names a namespace (`service_scope`) and a service accoun
 
 * Identity asks the Kubernetes API to create a token for the service account.
 * Kubernetes returns a short-lived bound token for the audience `https://kubernetes.default.svc.cluster.local`, valid for one hour by default (`identity.kubernetes.saToken.ttl`).
-* Identity returns the token and its expiry to the credential helper or the Gateway. The token is not stored.
+* Identity returns the token and its expiry to the Gateway. The token is not stored.
 
 :::info
 Identity doesn't create the service account or grant it any permissions. A Kubernetes administrator creates the service account and its RBAC first; the user then adds the credential that references it.

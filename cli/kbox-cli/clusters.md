@@ -108,19 +108,7 @@ Adds the cluster to your kubeconfig (`~/.kube/config`, or the first file in `KUB
 kbox cluster use <name> [--context <name>]
 ```
 
-In workspaces that [keep credentials out](/architecture/gateway/workspaces), the default, the context leads through the Gateway and holds no credentials of the cluster. If `kubectl` can't connect after the workspace was restarted, run the command again.
-
-## kbox cluster kubeconfig
-
-Only for workspaces with the blueprint setting `credentials: helpers`. By default, workspaces [keep credentials out](/architecture/gateway/workspaces) and the command is refused; use `kbox cluster use`.
-
-Prints the cluster's admin kubeconfig, or writes it to a file with mode `0600`. It holds the cluster's admin credentials: keep it private. `kbox cluster use` is usually simpler.
-
-```
-kbox cluster kubeconfig <name> [-o <file>] [--force]
-```
-
-`--force` overwrites an existing file.
+The context leads through the [Gateway](/architecture/gateway/workspaces#users-clusters) and holds no credentials of the cluster. If `kubectl` can't connect after the workspace was restarted, run the command again.
 
 ## kbox cluster delete
 
