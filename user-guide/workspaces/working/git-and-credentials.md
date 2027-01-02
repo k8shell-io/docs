@@ -51,7 +51,7 @@ rows:
     - "Any program that calls the address."
 `} />
 
-Select a credential to edit it. Its form is titled **Edit git credential**, for example. Leave **Secret** empty to keep the stored one. Select the checkboxes of several credentials for **Activate credentials**, **Deactivate credentials** and **Delete credentials**. An inactive credential is kept but not used.
+Select a credential to edit it. Its form is titled **Edit git credential**, for example. Leave **Secret** empty to keep the stored one; a new address needs the secret again. Select the checkboxes of several credentials for **Activate credentials**, **Deactivate credentials** and **Delete credentials**. An inactive credential is kept but not used.
 
 ### Who may add what
 
