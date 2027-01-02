@@ -26,6 +26,8 @@ Keep the SSH Proxy's host key, the JWT signing key and the database and NATS pas
   - **Init scripts:** remove `credential.helper k8shell` from git's configuration where a script sets it.
   - **Workspaces in users' clusters** use the Gateway at the path `/credentials/` of your installation's address; check that [your ingress](/configuration/clusters/workspaces#the-path-to-the-gateway) allows long uploads there.
   - **API:** `GET /me/credentials/{service_name}` and the same call under `/users/{username}` are removed, as they returned the stored secret. The Go SDK's `ResolveUserCredential` is removed with them.
+  - **Credentials in API answers** have no `secret` field, and neither have the SDKs' credential types.
+  - **Changing an address:** a git, registry or HTTP credential gets a new address only together with its secret, in the Console and in the API.
   - **Values:** `provisioner.saToken.cacheTokens` is accepted but does nothing; remove it.
 - **Own authorization policies.** With `authz.policiesConfigMap`, add the packages `registry`, `kubernetes` and `http` from the chart's default policies, or the Gateway refuses these requests.
 
